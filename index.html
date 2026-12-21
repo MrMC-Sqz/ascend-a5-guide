@@ -966,6 +966,222 @@ mark{background:#dcecff;color:#003e7a;padding:1px 0}
 #transfer #walk-ddr{display:block;background:transparent;color:var(--blue);font-size:15px;padding:6px 0}
 #transfer #walk-ddr:hover{text-decoration:underline}
 
+/* 交互实验室 · 与手册共用排版、导航与色彩 */
+.global .labs-link{color:white;font-size:14px;font-weight:500;line-height:44px}
+.global .frame{gap:22px}
+.global .labs-link svg{vertical-align:-3px;margin-right:6px}
+.global .lab-links{display:none}
+.in-lab .global .topic-list,.in-lab .global #menu{display:none}
+.in-lab .global .lab-links{display:flex;align-items:center;justify-content:space-evenly;flex:1;gap:12px}
+.in-lab .global .lab-links a{font-size:13px;position:relative}
+.global .lab-links [aria-current]:after,.in-lab .labs-link[aria-current]:after{content:"";position:absolute;bottom:1px;height:2px;background:#fff;left:0;right:0}
+.global .labs-link{position:relative}
+.in-lab{background:var(--soft)}
+.lab-shell{max-width:1440px;margin:auto;padding:0 var(--gutter) 44px;color:var(--ink);overflow-wrap:anywhere;--lab-edge:#dedee3;--lab-gray:#f5f5f7;font:400 16px/1.52 var(--sans)}
+.lab-title,.lab-actions,.lab-bar,.lab-seg,.lab-controls,.lab-boxhead,.lab-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab-title,.lab-controls,.lab-boxhead,.lab-foot{justify-content:space-between}
+.lab-title{padding:22px 0 20px;gap:14px}
+.lab-title h1{font:600 clamp(26px,2.6vw,36px)/1.18 var(--display);letter-spacing:-.035em;text-align:left;margin:0}
+.lab-title p{font-size:16px;color:var(--muted);letter-spacing:-.015em;margin:6px 0 0;line-height:1.45;text-wrap:pretty}
+.lab-title>div:first-child{flex:1;min-width:min(480px,100%)}
+.lab-title .lab-actions{margin-left:auto}
+.lab-frame h2{font:600 22px/1.22 var(--display);letter-spacing:-.02em;margin:0 0 10px}
+.lab-frame h3{font:600 17px/1.4 var(--sans);letter-spacing:-.01em;margin:14px 0 6px}
+.lab-frame p{color:var(--ink);font-size:16px;line-height:1.54;margin:9px 0}
+.lab-frame small,.lab-frame .lab-muted,.lab-muted{color:var(--muted);font-size:14px;line-height:1.56}
+.lab-frame .lab-bar h2,.lab-boxhead h2,.lab-boxhead h3{margin:0}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(350px,1fr);gap:18px;align-items:start}
+.lab-card{background:white;border-radius:18px;border:1px solid var(--rule);min-width:0;padding:22px}
+.lab-controls{margin:0 0 16px}
+.lab-foot{font-size:14px;margin-top:20px;padding:14px 0;border-top:1px solid #dadade;gap:12px;color:var(--muted)}
+.lab-foot a{padding-block:6px}
+.lab-frame{animation:appear .2s ease}
+.lab-frame>div,.lab-frame .lab-grid>*{min-width:0}
+:where(.lab-shell,.lab-popup) button,:where(.lab-shell,.lab-popup) select,.lab-link{
+ color:var(--ink);background:white;border:1px solid var(--lab-edge,#dedee3);padding:9px 16px;min-height:40px;border-radius:999px;font:400 15px/1.35 var(--sans);letter-spacing:-.014em;white-space:normal;cursor:pointer}
+:where(.lab-shell,.lab-popup) button:disabled{opacity:.43;cursor:default}
+:where(.lab-shell,.lab-popup) :is(button,select):enabled:hover,.lab-link:hover{border-color:#a8bcd4;color:var(--blue);text-decoration:none}
+.lab-shell .lab-primary,.lab-popup .lab-primary,.lab-link.lab-primary{background:var(--blue);color:white;border-color:transparent}
+.lab-shell .lab-primary:enabled:hover,.lab-popup .lab-primary:enabled:hover,.lab-link.lab-primary:hover{color:white;background:var(--focus);border-color:transparent}
+.lab-seg{display:inline-flex;gap:0;border-radius:12px;background:#e9e9ed;padding:3px;max-width:100%;min-width:0}
+.lab-seg button{flex:1 0 auto;border:0;padding:7px 15px;min-height:34px;color:#38383c;background:transparent;font-size:14px;border-radius:9px}
+.lab-seg button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #0001;font-weight:600}
+.lab-shell .lab-plain,#transfer .lab-plain{padding:6px 4px;color:var(--blue);background:none;white-space:nowrap;border:none;min-height:40px;font-size:14px}
+.lab-plain svg{vertical-align:-3px;margin-right:4px}
+.lab-shell :is(input,select){max-width:100%;accent-color:var(--blue)}
+.lab-shell input[type=number]{padding:6px;border-radius:9px;background:#fff;border:1px solid var(--lab-edge);font-size:16px}
+.lab-frame summary{color:var(--blue);font-size:15px;margin:10px 0}
+.lab-evidence{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.45;letter-spacing:0;color:#674518;background:#fcf2e1;white-space:nowrap;font-weight:500}
+.lab-evidence[data-level="源码确认"]{background:#eaf2fe;color:#1956a2}
+.lab-evidence[data-level="实机验证"]{background:#e2f5ee;color:#08674f}
+.lab-evidence[data-level="待验证"]{background:#f0f0f3;color:#55555d}
+.lab-code{background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;padding:10px 0;font:13px/1.65 var(--code);margin:12px 0;letter-spacing:-.02em}
+.lab-code :is(button,span){display:block;background:transparent;min-height:0;border:0;border-left:3px solid transparent;margin:0;text-align:left;border-radius:0;padding:4px 12px;width:100%;font:inherit;white-space:pre-wrap;color:var(--ink);overflow-wrap:anywhere}
+.lab-code button[aria-pressed=true],.lab-code .selected{background:#e0edff;border-left-color:var(--blue)}
+.lab-code button:focus-visible{outline-offset:-3px}
+.lab-code button:enabled:hover{background:#ebf3ff;color:var(--blue)}
+.lab-term,.lab-shell .lab-term{display:inline;vertical-align:baseline;border:0;border-bottom:1px dotted #8c96a2;border-radius:0;background:none;padding:0;min-height:0;line-height:1.15;color:inherit;font:inherit;letter-spacing:inherit;cursor:help}
+.lab-term:hover{color:var(--blue)}
+#term-pop{position:fixed;max-width:min(320px,calc(100vw - 24px));padding:14px 17px;background:#232326;color:white;box-shadow:0 4px 24px #0002;border-radius:14px;z-index:55;font:400 14px/1.6 var(--sans);pointer-events:none}
+#term-pop b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.lab-popup{width:min(690px,96vw);max-width:calc(100vw - 20px);max-height:92dvh;padding:22px;border-radius:22px}
+.lab-popup h2{margin:0;font-size:24px}
+.lab-popup p{font-size:15px;margin:10px 0}
+.lab-popup .lab-x{font-size:22px;padding:0;border:0;line-height:1;background:var(--soft);height:36px;min-height:36px;width:36px}
+.lab-mobile{display:none}
+.lab-hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lab-hub a{display:flex;flex-direction:column;align-items:flex-start;padding:0 20px 18px;min-width:0;background:white;border:1px solid var(--rule);border-radius:20px;color:var(--ink);transition:transform .22s,border .22s}
+.lab-hub a:hover{border-color:#91bcee;transform:translateY(-3px);text-decoration:none}
+.lab-hub a:hover svg{transform:scale(1.045)}
+.lab-hub svg{width:100%;max-height:154px;margin:12px auto;transition:transform .22s}
+.lab-hub a h2{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:21px;margin:0 0 6px}
+.lab-hub a span{color:var(--blue);font:400 20px/1 var(--sans)}
+.lab-hub a p{font-size:15px;line-height:1.5;color:var(--muted);margin:0}
+.hub-proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}.hub-proof small{display:block;margin-top:6px}.lab-hub a small{color:var(--blue);font-size:13px;margin-top:14px}
+.lab-shell[data-page=labs]{max-width:1320px}
+.lab-shell[data-page=labs] .lab-title{padding-top:36px;padding-bottom:24px}
+.lab-shell[data-page=labs] h1{font-size:clamp(30px,3.7vw,48px)}
+.lab-shell[data-page=labs] .lab-title p{font-size:18px}
+.lab-shell[data-page=labs] .lab-title .lab-seg{display:none}
+.lab-shell[data-page=labs] .lab-actions a{display:inline-flex}
+.lab-actions a{display:none}
+.lab-shell .lab-controls .lab-plain{font-size:15px}
+.lab-shell :is(.lab-card,.lab-bar)>:last-child{margin-bottom:0}
+body.lab-focus .global,body.lab-focus .lab-foot,body.lab-focus .lab-title p,body.lab-focus .walk-notes{display:none}
+body.lab-focus #transfer .walk-top{top:0}
+body.lab-focus .lab-title{padding-block:12px}
+body.lab-focus .lab-title h1{font-size:24px}
+body.lab-focus .lab-shell,body.lab-focus #transfer .walk-wrap{max-width:1600px}
+body.lab-focus #transfer .walk-grid{min-height:calc(100dvh - 250px)}
+body.lab-focus #transfer{min-height:100dvh}
+body.lab-focus .lab-shell{padding-bottom:12px}
+@media(max-width:1090px){
+ .in-lab .global .lab-links{gap:10px}
+ .in-lab .global .frame{gap:15px}
+ .in-lab .global .lab-links a{font-size:12px}
+ .lab-hub,.hub-proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:960px){
+ .lab-grid{grid-template-columns:minmax(0,1fr)}
+ .lab-shell{padding-inline:18px}
+ .lab-title{padding-block:16px}
+ .lab-card{padding:18px}
+ .global .lab-links,.in-lab .global .lab-links{display:none}
+ .in-lab .global .labs-link,.global .labs-link{margin-left:auto}
+ .lab-shell .lab-mobile{display:inline-flex}
+ .lab-shell .lab-actions{margin-left:0}
+ .lab-title>div:first-child{flex:auto;min-width:0}
+}
+@media(max-width:833px){
+ .global .frame{gap:10px}
+ .global .labs-link{font-size:13px}
+ .global .labs-link svg{display:none}
+ .global #menu{margin-right:0}
+}
+@media(max-width:640px){
+ .lab-shell{padding-inline:12px}
+ .lab-title{gap:10px;padding-block:12px}
+ .lab-title .lab-actions{width:100%;justify-content:space-between;gap:6px}
+ .lab-title p,.lab-shell[data-page=labs] .lab-title p{font-size:14px}
+ .lab-card{padding:14px;border-radius:16px}
+ .lab-hub{gap:10px}
+ .lab-hub a{padding:0 11px 12px;border-radius:16px}
+ .lab-hub a h2{font-size:16px;line-height:1.3}
+ .lab-hub a p{font-size:13px}
+ .lab-hub a span{font-size:15px}
+ .lab-hub svg{margin:8px auto}
+ .lab-shell[data-page=labs] .lab-title{padding-top:18px;padding-bottom:14px}
+ .lab-shell[data-page=labs] .lab-actions{display:none}
+ .lab-frame h2{font-size:20px}
+ .lab-frame .lab-hub h2{font-size:clamp(14px,4vw,18px)}
+ .lab-frame p{font-size:15px}
+ .lab-frame .lab-hub p{font-size:13px}
+ .lab-seg button{font-size:13px;padding:7px 10px}
+ .lab-controls{gap:10px;margin-bottom:10px}
+ .lab-grid{gap:12px}
+ .lab-popup{padding:14px}
+}
+@media(max-width:361px){.global .frame{gap:4px}.global a.brand-link{font-size:13px}.lab-hub a span{display:none}}
+
+#transfer .lab-picked,.duo-graph .lab-picked{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+#walk-code span:hover,#walk-code .lab-line{background:#cfe4ff;cursor:pointer}
+#transfer .walk-quick{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#transfer .walk-quick a,#transfer .walk-quick button{font-size:14px}
+#transfer .walk-quick button{padding-inline:0}
+#walk-pick-map{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 0}
+#walk-pick-map>div,#walk-pick-map>button:first-child{grid-column:1/-1;text-align:center}
+#walk-pick-map>div{color:var(--blue);border-block:2px solid #85b2ef;font-size:14px;padding:5px}
+#walk-pick-map button{font-weight:600;font-size:15px;border-radius:14px;padding:10px;background:#f1f6fc;position:relative}
+#walk-pick-map button[aria-pressed=true]{outline:2px solid var(--blue);color:var(--blue);background:#e0efff}
+#walk-pick-map button span{display:block;border-radius:7px;background:#fff1db;border:1px solid #f4ac62;box-shadow:0 3px white,0 4px #efa95f;color:#a24c0a;margin:8px auto 5px;padding:3px;max-width:152px}
+.duo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.duo-graph{margin-top:10px}
+.duo-graph svg{display:block;width:100%;max-height:min(36vh,356px)}
+.duo-graph svg [role=button]{cursor:pointer}
+.duo-graph svg [role=button]:hover{outline:2px solid var(--focus)}
+.duo-side{padding:18px;display:flex;flex-direction:column}
+.duo-side .lab-boxhead a{font-size:14px}
+.duo-side h3{margin:8px 0 0}
+.duo-side>p{margin:6px 0 12px}
+.duo-side>button{align-self:flex-start}
+.duo-side .lab-code{margin:6px 0}
+.duo-nav{display:flex;justify-content:space-between;align-items:center;gap:18px;position:sticky;bottom:0;z-index:3;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.duo-nav .lab-bar{flex-shrink:0}
+.duo-message{font-size:15px;max-width:770px}
+.duo-step{display:flex;margin:0 0 14px}
+.duo-step button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;border:0;background:none;border-radius:10px;color:var(--muted);padding:6px 0}
+.duo-step span{border-radius:50%;display:grid;place-items:center;width:24px;height:24px;border:1px solid #cacacd}
+.duo-step button[aria-current=step]{color:var(--blue);font-weight:600}
+.duo-step [aria-current=step] span{border-color:var(--blue);background:var(--blue);color:#fff}
+@media(max-width:1100px){#transfer .walk-quick{gap:10px}.duo-nav{gap:8px}}
+@media(max-width:1180px) and (min-width:671px){#transfer .walk-controls{flex-wrap:wrap}#transfer .walk-quick{order:3;flex-basis:100%;justify-content:center;gap:24px}}
+@media(max-width:880px){.duo-nav{flex-direction:column}.duo-grid{gap:10px}.duo-side{padding:12px}.duo-step button{flex-direction:column;font-size:12px;gap:5px}}
+@media(max-width:700px){
+ .duo-grid{grid-template-columns:minmax(0,1fr)}
+ .duo-nav{padding:8px 0;gap:7px}
+ .duo-message{font-size:13px;line-height:1.45}
+ .duo-nav button{font-size:14px;padding-inline:10px}
+ .duo-nav .lab-bar{gap:5px}
+ #walk-pick-map{gap:8px}
+ #walk-pick-map button{padding:8px 2px;font-size:13px}
+}
+@media(max-width:670px){
+ #transfer .walk-quick{margin:3px 0 0;justify-content:space-around}
+ #transfer .walk-modes{margin-top:2px}
+ #transfer .walk-quick button,#transfer .walk-quick a{font-size:13px}
+}
+
+
+
+@media(max-width:600px){
+ .duo-host .duo-graph .walk-part text[font-size="16.5"],
+ .duo-host .duo-graph .mem-hit text[font-size="16.5"]{display:none}
+ .duo-host .duo-graph [font-size="19.5"]{font-size:28px;transform:translateY(12px)}
+ .duo-host .duo-graph .mem-hit [font-size="19.5"]{font-size:32px}
+ .duo-host .duo-graph :is([data-part="主机 UB 端口"],[data-part="设备 UB 端口"],[data-part="CPU × 2"]) [font-size="19.5"]{font-size:23px}
+ .duo-host .duo-graph [font-size="16"]{font-size:21px}
+ .duo-host .duo-graph [font-size="19"]{font-size:26px}
+ .duo-host .duo-graph [font-size="17"]{font-size:22px}
+ .duo-host .duo-graph [font-size="18"]{font-size:22px}
+ .duo-host .duo-graph [font-size="22"],.duo-host .duo-graph [font-size="23"]{font-size:27px}
+}
+
+#walk-pick-title{font-size:clamp(17px,5vw,22px);flex:1;min-width:0}
+#transfer .walk-quick a{color:var(--blue)}
+#transfer .walk-quick button{font-weight:400}
+@media(max-width:850px){#walk-svg{scroll-margin-top:54px}}
+@media(max-width:380px){
+ #transfer .walk-modes small{font-size:11px;margin-left:1px}
+ .duo-step button{font-size:11px}
+}
+.lab-relation{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--soft);border-radius:14px;padding:15px 18px;margin:16px 0 28px;font-size:15px}
+.lab-relation span:first-child{font-weight:600;color:var(--ink)}
+.lab-relation span:nth-child(2){color:var(--muted);flex:1}
+.lab-relation span:last-child{white-space:nowrap}
+.lab-relation:hover{text-decoration:none;background:#edf4fc}
+@media(max-width:640px){.lab-relation{flex-wrap:wrap;gap:4px;font-size:14px;padding:12px}.lab-relation span:nth-child(2){flex-basis:100%;order:3}}
+@media print{.lab-relation,.lab-shell,.labs-link,#term-pop{display:none!important}}
+
 </style></head>
 <body>
 <div class="global">
@@ -974,6 +1190,8 @@ mark{background:#dcecff;color:#003e7a;padding:1px 0}
     <div class="topic-list" role="navigation" aria-label="主题">
       <a href="#ch01">从整机到核内</a><a href="#ch05">单卡与多卡</a><a href="#ch07">理解灵衢</a><a href="#ch11">沿接口读源码</a><a href="#ch16">读懂实机</a><a href="#ch19">回顾与速查</a>
     </div>
+    <div class="lab-links" role="navigation" aria-label="实验室导航"></div>
+    <a href="#labs" class="labs-link"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.4"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="10" y="1" width="5" height="5" rx="1"/><rect x="1" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/></svg>实验室</a>
     <button class="search" aria-label="搜索章节、术语和接口" title="搜索手册  /"><i class="ico searchicon"></i></button>
   </div>
 </div>
@@ -1196,6 +1414,7 @@ int main(int argc, char** argv)
         <label><span>目标</span><select id="walk-dst" aria-label="选择目标内存"></select></label>
         <b class="walk-volume">1 MiB</b>
       </div>
+      <div class="walk-quick"><button id="walk-pick" class="lab-plain" aria-haspopup="dialog">在图上选点</button><a href="#compare">双屏对比</a><button class="lab-plain" data-focus-lab></button></div>
       <div class="walk-modes" role="group" aria-label="搬运方式">
         <button data-mode="urma" aria-pressed="true">URMA <small>队列写入</small></button>
         <button data-mode="ubmem" aria-pressed="false">UBMem <small>映射写入</small></button>
@@ -1252,6 +1471,7 @@ int main(int argc, char** argv)
       <div class="walk-more cards-only"><a href="#ch08">Jetty 队列 ↗</a><a href="#ch09">地址映射 ↗</a><a href="#ch13">两条路径的源代码 ↗</a></div>
     </div>
   </div>
+  <dialog class="lab-popup" id="walk-picker" aria-labelledby="walk-pick-title"><div class="lab-boxhead"><h2 id="walk-pick-title"></h2><button class="lab-x" aria-label="关闭选点">×</button></div><p id="walk-pick-tip"></p><div id="walk-pick-map"></div><small>选择后可切换 URMA 和 UBMem。点「通路对照」查看依据和限制。</small></dialog>
   <dialog id="walk-matrix" aria-labelledby="matrix-title">
     <div class="matrix-head"><h2 id="matrix-title">哪些通路能走？</h2><button id="walk-dismiss" aria-label="关闭通路对照">×</button></div>
     <p>两种方式都能覆盖这三类方向，使用的资源和验证范围不同。点表里的操作，直接看这条路径。</p>
@@ -1272,6 +1492,19 @@ int main(int argc, char** argv)
   <dialog id="walk-zoom"><div><b>搬运路径</b><button aria-label="关闭大图">关闭　×</button></div><div class="walk-large"></div></dialog>
 </section>
 
+<section class="lab-shell" id="laboratory" hidden>
+  <div class="lab-title">
+    <div><h1 id="lab-name"></h1><p id="lab-lead"></p></div>
+    <div class="lab-actions">
+      <a href="#ch01" class="lab-link">阅读手册 ↗</a>
+      <div class="lab-seg" role="group" aria-label="讲解详细程度"><button data-level-set="basic">入门</button><button data-level-set="more">进阶</button></div>
+      <button class="lab-plain" data-focus-lab></button>
+    </div>
+  </div>
+  <div class="lab-frame" id="lab-stage"></div>
+  <div class="lab-foot"><a href="#ch01">←　学习手册</a><span>离线教学演示 · 不连接设备</span><a id="lab-forward"></a></div>
+</section>
+<div id="term-pop" role="tooltip" hidden></div>
 <dialog id="find"><div class="findbox"><i class="ico searchicon"></i><input type="search" id="query" placeholder="输入概念或函数名，如 Jetty、AIV、aclrt" aria-label="搜索章节"><button class="close">关闭</button></div><section id="results"></section><div class="search-keys"><span>↑ ↓　选择</span> <span>↵　打开</span> <span>esc　关闭</span></div></dialog>
 <dialog id="zoom"><div class="dialogbar"><b>图解</b><a class="walk-open" href="#transfer">搬运演示 →</a><button class="zoommore">放大</button><button class="zoomless">缩小</button><button class="close">关闭</button></div><section class="enlarged"></section></dialog>
 <script>const notes=[
@@ -1303,10 +1536,11 @@ function stop(){
   if(activeFigure){const p=activeFigure.querySelector('.play');p.textContent='演示';p.classList.remove('playing')}
   activeFigure=null;
 }
+function isLabPage(){return /^#(labs|explore|compute|transfer|compare|mapping|jetty|source|performance)$/.test(location.hash)}
 function openChapter(){
   stop();document.body.classList.remove('open');
   if(find.open)find.close();if(zoom.open)zoom.close();
-  if(location.hash==='#transfer')return;
+  if(isLabPage())return;
   document.body.classList.remove('in-lab');
   current=Math.max(0,chapters.findIndex(c=>'#'+c.id===location.hash));
   chapters.forEach((c,i)=>{
@@ -1390,6 +1624,7 @@ function renderResults(){
       excerpt.append((k>28?'…':'')+s.slice(Math.max(0,k-28),k),m,s.slice(k+q.length,k+q.length+43)+'…');a.append(excerpt)}
     a.onclick=()=>{find.close();if(i===current)window.scrollTo(0,0)};res.append(a)
   });
+  window.appendLabResults?.(q,res);
   if(!res.children.length)res.textContent='没有匹配章节，可以试试 Jetty、AIV、DDR 或函数名。'
 }
 function search(){document.body.classList.remove('open');$('#query').value='';renderResults();find.showModal();$('#query').focus()}
@@ -1398,7 +1633,7 @@ $('.search').onclick=search;
 $$('.close').forEach(x=>x.onclick=()=>x.closest('dialog').close());
 [zoom,find].forEach(x=>x.onclick=e=>{if(e.target===x)x.close()});
 document.addEventListener('keydown',e=>{
-  if(location.hash==='#transfer'||find.open||zoom.open||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
+  if(isLabPage()||find.open||zoom.open||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
   if(e.key==='Escape')document.body.classList.remove('open');
   if(e.target.tagName==='SELECT')return;
   if(e.key==='/'){e.preventDefault();search()}
@@ -1885,13 +2120,13 @@ Object.assign(hardware,{
 let previousPart=null;
 function showPart(part){
  if(previousPart===part&&!el('help').hidden){closePart();return}
- previousPart=part;el('ddr').hidden=part.dataset.part!=='DDR';
+ previousPart=part;highlight(part);el('ddr').hidden=part.dataset.part!=='DDR';
  const [name,detail]=hardware[part.dataset.part];
  el('name').textContent=name;el('meaning').textContent=detail;el('help').hidden=false;
  (el('ddr').hidden?el('hide'):el('ddr')).focus({preventScroll:true})
 }
 function closePart(){
- el('help').hidden=true;if(previousPart&&previousPart.isConnected)previousPart.focus({preventScroll:true})
+ highlight(null);el('help').hidden=true;if(previousPart&&previousPart.isConnected)previousPart.focus({preventScroll:true})
 }
 el('hide').onclick=closePart;
 el('ddr').onclick=()=>{
@@ -1931,7 +2166,7 @@ function render(){
  el('file').href=(hostRoute()?'':repo)+desc.ref[0]+'#L'+desc.ref[1];el('file').title=desc.ref.join(' · L');
  el('file').textContent='源码 L'+desc.ref[1]+' ↗';
  el('code').replaceChildren(...desc.code.map((line,i)=>{
-   const span=document.createElement('span');span.textContent=line;if(desc.mark.includes(i))span.className='keyline';return span
+   const span=document.createElement('span');span.textContent=line;span.tabIndex=0;span.role='button';span.title='查看这段代码对应的硬件';if(desc.mark.includes(i))span.className='keyline';return span
  }));
  el('slice').hidden=u||j!==4;el('block').textContent=state.block+' / 16';el('loop').value=state.block;
  el('prev').disabled=j===0;el('next').textContent=j===6?'再看一遍　↺':'下一步　→';
@@ -2036,17 +2271,74 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 function route(event){
  const active=location.hash==='#transfer',wasActive=!lab.hidden;
  if(!active&&!wasActive)return;
- pause();if(big.open)big.close();if(matrix.open)matrix.close();
+ pause();if(big.open)big.close();if(matrix.open)matrix.close();if(picker.open)picker.close();
  document.body.classList.toggle('in-lab',active);lab.hidden=!active;
  if(active){
   const before=event?new URL(event.oldURL).hash:'';
-  el('back').href=/^#ch\d\d$/.test(before)?before:'#ch01';
+  if(/^#ch\d\d$/.test(before))el('back').href=before;
   document.title='内存搬运演示 · URMA 与 UBMem · 昇腾 A5 图解';render();
  }else{
   const sel=document.querySelector('nav a.current');if(sel)sel.scrollIntoView({block:'nearest'})
  }
  window.scrollTo(0,0)
 }
+// 复用同一个搬运模型，双屏绘制后恢复单屏状态。
+window.a5Transfer={
+ current:()=>({...state}),
+ prepare(newState){pause();Object.assign(state,{index:0,block:1},newState)},
+ snapshot(options,id){
+  const old={...state};
+  try{
+   Object.assign(state,options);
+   const info=describe();
+   return {...info,href:(hostRoute()?'':repo)+info.ref[0]+'#L'+info.ref[1],svg:drawMachine().replaceAll('flow-',id+'-flow-')}
+  }finally{Object.assign(state,old)}
+ },
+ open(options,pick=false){
+  pause();Object.assign(state,options);render();
+  if(pick)window.addEventListener('hashchange',()=>{if(!lab.hidden)el('pick').click()},{once:true});
+  if(lab.hidden)location.hash='transfer'
+ },
+ pause,hardware
+};
+const picker=el('picker');
+let first=null;
+function chooseSource(n=null){
+ first=n;
+ const memBtn=i=>`<button data-end="${i}" aria-pressed="${i===n}">${i<0?'CPU':'NPU '+i}<span>${i<0?'DDR':'HBM'}</span></button>`;
+ el('pick-title').textContent=n===null?'先点一块源内存':'从 '+endpoint(n)+' 搬到哪里？';
+ el('pick-map').innerHTML=memBtn(-1)+'<div>UB 互联</div>'+Array.from({length:8},(_,i)=>memBtn(i)).join('');
+ el('pick-tip').textContent=n===null?'主机 DDR 和任意一张卡的 HBM 都能作为起点。':'再点一块目标内存。点已选中的内存可取消。'
+}
+el('pick').onclick=()=>{pause();chooseSource();picker.showModal()};
+el('pick-map').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const n=Number(b.dataset.end);
+ if(first===null||n===first){chooseSource(n===first?null:n);el('pick-map').querySelector('[data-end="'+n+'"]').focus({preventScroll:true});return}
+ picker.close();state.from=first;state.to=n;jump(0)
+};
+picker.querySelector('button').onclick=()=>picker.close();
+function highlight(part){
+ el('svg').querySelectorAll('[data-part],[data-card]').forEach(p=>p.classList.toggle('lab-picked',p===part));
+ for(const line of el('code').children)line.classList.toggle('lab-line',!!part&&part.querySelector('[data-active]')&&line.classList.contains('keyline'))
+}
+el('code').onclick=e=>{
+ const line=e.target.closest('span');if(!line)return;
+ pause();
+ const nodes=[...el('svg').querySelectorAll('[data-part], [data-card]')];
+ const active=nodes.filter(p=>p.querySelector('[data-active]'));
+ const byName=nodes.filter(p=>p.dataset.part&&line.textContent.includes(p.dataset.part));
+ const selected=byName.length?byName:active;
+ nodes.forEach(p=>p.classList.toggle('lab-picked',selected.includes(p)));
+ for(const s of el('code').children)s.classList.toggle('lab-line',s===line);
+ el('name').textContent=el('actor').textContent;
+ el('meaning').textContent='此段代码对应「'+el('title').textContent+'」。蓝框标出相关硬件。';
+ el('ddr').hidden=true;el('help').hidden=false;previousPart=null;
+ if(innerWidth<=850&&el('svg').getBoundingClientRect().top<142)el('svg').scrollIntoView({block:'start'})
+};
+el('code').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}};
+
+
 window.addEventListener('hashchange',route);route()
 
 })();
@@ -2056,7 +2348,7 @@ window.addEventListener('hashchange',route);route()
 (()=>{
  const compact=matchMedia('(max-width:1068px)'),phone=matchMedia('(max-width:833px)');
  const menu=$('#menu'),drawer=$('#side'),close=$('#closemenu'),input=$('#query'),topics=$$('.topic-list a');
- const isLab=()=>location.hash==='#transfer';
+ const isLab=isLabPage;
  function reflect(){
    const visible=compact.matches?document.body.classList.contains('open'):!document.body.classList.contains('wide-reading');
    menu.setAttribute('aria-expanded',String(visible));
@@ -2139,4 +2431,2087 @@ window.addEventListener('hashchange',route);route()
  adapt()
 })();
 
-</script></body></html>
+</script><script>
+(()=>{
+'use strict';
+const pages={
+ labs:['A5 交互实验室','从整机里选一块芯片，跟着一份数据，看计算与通信怎样配合。','实验室'],
+ explore:['整机探索','从主机和八张 NPU 出发，逐层查看芯片、计算核和内存。','整机探索'],
+ compute:['计算实验室','亲手换一组数字，跟着加法、跨卡传输和矩阵乘法看数据怎样变化。','计算'],
+ transfer:['搬运演示','点选两块内存，追踪 1 MiB 数据经过的硬件和调用的接口。','搬运'],
+ compare:['URMA 与 UBMem','用相同的起点和终点，对照队列请求和映射访问。','双屏对比'],
+ mapping:['地址映射','在 NPU 0 上建立通往 NPU 1 的地址映射。试试跳过授权会发生什么。','地址映射'],
+ jetty:['Jetty 通信实验室','自己提交 WRITE、READ 和 SEND，观察发送队列、接收缓冲和完成记录。','Jetty'],
+ source:['源码探索','从一行代码出发，逐层追到框架、运行时和硬件。','读源码'],
+ performance:['性能实验室','调整分块、核数和队列深度，观察计算、搬运和通信能否重叠。','性能']
+};
+const $=s=>document.querySelector(s),shell=$('#laboratory'),frame=$('#lab-stage');
+const modules={},register=(key,fn)=>modules[key]=fn;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const external=(href,label)=>`<a target="_blank" rel="noopener" href="${esc(href)}">${esc(label)} ↗</a>`;
+const terms={
+ CPU:'主机处理器。运行应用、准备内存、下发任务，最后检查结果。',
+ NPU:'神经网络处理器。拥有自己的计算核、设备内存和通信硬件。',
+ 'AI Core':'NPU 的主要计算单元。向量、矩阵运算和数据搬运由不同部件承担。',
+ DDR:'主机内存，存放 CPU 程序使用的数据。受支持的设备也可访问注册后的内存。',
+ HBM:'高带宽内存。这台机器上每张卡有自己的设备内存。',
+ UDMA:'设备侧通信搬运引擎。它可以执行队列里描述的读写任务。',
+ MTE:'核内数据搬运单元。向量核示例中 MTE2 读入，MTE3 写出。',
+ MTE2:'把全局内存中的数据搬到核内。具体目标取决于核类型与指令。',
+ MTE3:'这里负责把向量核内的暂存数据写出到全局内存。',
+ AIC:'矩阵计算核，含 Cube 矩阵运算单元，处理分块矩阵乘加等任务。',
+ AIV:'向量计算核，能做逐元素计算，也能指挥核内搬运单元。',
+ UB:'可能是芯片间的 UnifiedBus，也可能是向量核内的 Unified Buffer。看它指连线还是存储。',
+ UMMU:'统一内存管理单元，参与地址翻译与访问检查。',
+ GM:'全局内存的编程视图，通常覆盖设备内存，也可能包含可访问的映射。',
+ UBMem:'UB Memory 的简称。通过建立地址映射与权限，让支持的设备以访存方式访问对端资源。',
+ URMA:'统一远程内存访问。应用或库可以用工作请求描述传输，通过队列提交并取得完成记录。',
+ Jetty:'URMA 的组合通信端点，关联发送、接收和完成资源。',
+ JFS:'发送对象，管理发送工作请求。可独立使用，也与 Jetty 的发送能力相关。',
+ JFR:'接收对象。接收 SEND 前先提交可用的接收缓冲。',
+ JFC:'完成队列对象。程序从这里取得工作请求的完成记录。',
+ WR:'Work Request，软件提交的工作请求，描述一次操作。',
+ WQE:'队列里的工作项，由硬件按规定格式读取。一个请求与工作项数量并非总是一一对应。',
+ CQE:'完成队列中的记录，包含状态和请求标识等，不是原始数据。',
+ SGE:'一段缓冲区的描述，包括地址、长度及相关内存段信息。',
+ SQ:'发送队列，存放等待硬件处理的工作项。',CQ:'完成队列，存放硬件报告的结果。',
+ VA:'虚拟地址。不同进程可以用不同的地址访问同一块物理内存。',PA:'物理地址。教学图用编号指代物理块，应用一般看不到真实物理地址。',
+ IPC:'进程间通信。这里用它传递能标识同一份分配的共享句柄。',
+ HCCL:'昇腾集合通信库，为多设备提供 AllReduce 等集合操作。',
+ SHMEM:'共享内存编程模型。示例按参与者编号和对称内存偏移定位远端对象。',
+ Stream:'按顺序排队的一组设备任务。之前的任务未必在接口返回时完成。',
+ Doorbell:'门铃。通知硬件队列里有新工作，常由提交接口内部触发。'
+};
+const termList=Object.keys(terms).sort((a,b)=>b.length-a.length);
+const termRx=new RegExp('\\b('+termList.join('|')+')\\b','g');
+const tip=word=>terms[word]?`<button type="button" class="lab-term" data-term="${word}" aria-label="${word}，查看解释">${word}</button>`:esc(word);
+const bubble=$('#term-pop');
+function showTerm(btn){
+ bubble.innerHTML=`<b>${esc(btn.dataset.term)}</b>${esc(terms[btn.dataset.term])}`;bubble.hidden=false;
+ const box=btn.getBoundingClientRect(),w=bubble.offsetWidth,h=bubble.offsetHeight;
+ bubble.style.left=Math.max(12,Math.min(innerWidth-w-12,(box.left+box.right-w)/2))+'px';
+ bubble.style.top=(box.top>h+14?box.top-h-9:Math.min(innerHeight-h-10,box.bottom+9))+'px'
+}
+const hideTerm=()=>bubble.hidden=true;
+for(const event of ['pointerover','focusin','click'])document.addEventListener(event,e=>{
+ const btn=e.target.closest('[data-term]');if(btn)showTerm(btn);else if(event==='click')hideTerm()
+});
+for(const event of ['pointerout','focusout'])document.addEventListener(event,e=>{if(e.target.closest('[data-term]'))hideTerm()});
+addEventListener('scroll',hideTerm,true);addEventListener('resize',hideTerm);
+function annotate(node){
+ if(!node||node.dataset.glossed)return;
+ node.dataset.glossed='yes';const seen=new Set();
+ for(const p of node.querySelectorAll('p:not(.lead),figcaption,aside.tip')){
+  const tree=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),texts=[];
+  while(tree.nextNode())if(!tree.currentNode.parentElement.closest('button,a,code,pre,svg,summary'))texts.push(tree.currentNode);
+  for(const n of texts){
+   const parts=n.data.split(termRx);if(parts.length===1)continue;
+   n.replaceWith(...parts.map((w,i)=>{
+    if(i%2===0||seen.has(w))return w;
+    seen.add(w);const b=document.createElement('button');b.className='lab-term';b.dataset.term=w;b.textContent=w;b.setAttribute('aria-label',w+'，查看解释');return b
+   }))
+  }
+ }
+}
+const screenIcon='<svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12"/></svg>';
+function focusMode(on){
+ document.body.classList.toggle('lab-focus',on);
+ for(const b of document.querySelectorAll('[data-focus-lab]')){
+   b.innerHTML=screenIcon+'<span>'+(on?'退出全屏':'全屏')+'</span>';b.setAttribute('aria-label',on?'退出全屏':'全屏');b.setAttribute('aria-pressed',String(on))
+ }
+}
+document.addEventListener('fullscreenchange',()=>focusMode(!!document.fullscreenElement));
+function leaveFocus(){focusMode(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+document.querySelectorAll('[data-focus-lab]').forEach(b=>b.onclick=async()=>{
+ if(document.body.classList.contains('lab-focus'))return leaveFocus();
+ focusMode(true);scrollTo(0,0);
+ try{await document.documentElement.requestFullscreen?.()}catch{} // 嵌入式浏览器可保留专注布局
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+ if(!bubble.hidden){hideTerm();e.stopImmediatePropagation()}
+ else if(document.body.classList.contains('lab-focus')){e.stopImmediatePropagation();leaveFocus()}
+},true);
+const evidence=(level)=>`<span class="lab-evidence" data-level="${esc(level)}">${esc(level)}</span>`;
+const code=(lines,selected)=>`<pre class="lab-code">${lines.map(l=>{
+ const label=esc(typeof l==='string'?l:l.label);
+ return l.part?`<button type="button" data-code-part="${esc(l.part)}" aria-pressed="${l.part===selected}">${label}</button>`:`<span>${label||' '}</span>`
+}).join('')}</pre>`;
+const pills=(values,current,attr)=>`<div class="lab-seg">${values.map(([id,text])=>`<button data-${attr}="${id}" aria-pressed="${id===current}">${text}</button>`).join('')}</div>`;
+let advanced=false,draw=null,disposes=[];
+// 手册中的关联章节可以直接进入实验。保留每一章的阅读顺序和手册首页。
+const related={ch01:'explore',ch02:'explore',ch03:'compute',ch04:'compute',ch06:'performance',ch07:'compare',ch08:'jetty',ch09:'mapping',ch10:'transfer',ch11:'jetty',ch12:'source',ch13:'compare',ch14:'mapping',ch15:'source',ch16:'explore',ch17:'transfer',ch20:'labs'};
+for(const [chapter,key] of Object.entries(related)){
+ const part=$('#'+chapter+' .paper');
+ if(!part)continue;
+ const a=document.createElement('a');a.href='#'+key;a.className='lab-relation';
+ a.innerHTML=`<span>${pages[key][0]}</span><span>${pages[key][1]}</span><span>进入 →</span>`;
+ (part.querySelector('figure')||part.querySelector('p.lead')).after(a)
+}
+const ui={get advanced(){return advanced},refresh:fn=>draw=fn,cleanup:fn=>disposes.push(fn),tip,evidence,code};
+const setLevel=()=>{
+ shell.querySelectorAll('[data-level-set]').forEach(b=>b.setAttribute('aria-pressed',String(advanced===(b.dataset.levelSet==='more'))));
+ shell.classList.toggle('is-advanced',advanced);
+};
+shell.querySelectorAll('[data-level-set]').forEach(b=>b.onclick=()=>{advanced=b.dataset.levelSet==='more';setLevel();draw?.()});
+function useKeys(root,fn){
+ const key=e=>{if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||document.querySelector('dialog[open]'))return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();fn(e.key==='ArrowLeft'?-1:1)}};
+ document.addEventListener('keydown',key);ui.cleanup(()=>document.removeEventListener('keydown',key))
+}
+const labs=Object.keys(pages).slice(1);
+$('.lab-links').innerHTML=labs.map(k=>`<a href="#${k}">${pages[k][2]}</a>`).join('');
+const slots={};
+for(const key of Object.keys(pages)){
+ if(key==='transfer')continue;
+ const slot=document.createElement('section');
+ slot.id=key;slot.hidden=true;slot.setAttribute('aria-label',pages[key][0]);frame.append(slot);slots[key]=slot
+}
+function routeLab(){
+ const key=location.hash.slice(1),active=Object.prototype.hasOwnProperty.call(pages,key),special=active&&key!=='transfer';
+ hideTerm();leaveFocus();disposes.forEach(fn=>fn());disposes=[];draw=null;
+ document.querySelectorAll('.lab-popup[open]').forEach(x=>x.close());
+ document.body.classList.toggle('in-lab',active);
+ for(const a of document.querySelectorAll('.lab-links a,.labs-link')){if(a.hash===location.hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ shell.hidden=!special;
+ for(const slot of Object.values(slots)){slot.hidden=slot.id!==key;slot.replaceChildren()}
+ if(!special){if(!active)annotate(document.querySelector('article.shown'));return}
+ const [title,sub]=pages[key];shell.dataset.page=key;
+ document.title=title+' · 昇腾 A5 图解';$('#lab-name').textContent=title;$('#lab-lead').textContent=sub;
+ const next=labs[labs.indexOf(key)+1];
+ $('#lab-forward').href=next?'#'+next:'#labs';$('#lab-forward').textContent=next?'下一站　'+pages[next][0]+' →':'返回全部实验 →';
+ const root=document.createElement('div');root.className='lab-root';slots[key].append(root);setLevel();
+ modules[key]?.(root,ui);window.scrollTo(0,0)
+}
+window.appendLabResults=(q,res)=>{
+ for(const [k,[title,summary]] of Object.entries(pages)){
+   if(!q||![title,summary,k,({mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'AIV AIC CPU AI Core'})[k]||''].join(' ').toLowerCase().includes(q))continue;
+   const a=document.createElement('a');a.href='#'+k;a.innerHTML=`<b>实验室　${title}</b><small>${summary}</small>`;a.onclick=()=>$('#find').close();res.append(a)
+ }
+};
+
+
+// —— hub ——
+// 每张小图使用与实验相同的端口、内存叠层和箭头。
+function emblem(k){
+ const blue='#2467cc',teal='#067d6d',amber='#c16316',violet='#7356ba',ink='#29445f',edge='#91a8bc';
+ const box=(x,y,w,h,c,f,r=7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${c}" fill="${f}" stroke-width="1.5"/>`;
+ const text=(x,y,s,c=ink,b=13)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${b}" font-weight="600">${s}</text>`;
+ const line=(d,c=edge,w=2)=>`<path d="${d}" stroke="${c}" fill="none" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const chip=(x,y,s,c=teal)=>loop(6,i=>line(`M${x-5} ${y+7+i*6}h76M${x+13+i*8} ${y-4}v52`,edge,2.4))+box(x,y,66,44,c,c===teal?'#def7f2':'#eef3fc')+box(x+6,y+6,54,32,c,'white',5)+text(x+33,y+27,s,c,14);
+ const mem=(x,y,s)=>loop(3,i=>box(x,y+8-i*4,74,32,'#efa65e',i===2?'#fff2de':'white',5))+loop(4,i=>line(`M${x+7+i*3} ${y+8}v16`,amber,1.4))+text(x+46,y+21,s,amber,14);
+ const arrow=(x,y,w,c=blue)=>line(`M${x} ${y}h${w}m-6 -5l6 5-6 5`,c,2.7);
+ const queue=(x,y,c)=>loop(4,i=>box(x+i*23,y,19,21,c,i<2?c:'#fff',4));
+ const pic={
+  explore:line('M120 41v23M43 80V64H197V80M120 64V80',blue)+chip(87,9,'CPU',ink)+loop(3,i=>chip(i*77+10,78,'NPU')),
+  compute:mem(14,10,'HBM')+line('M51 54V76H120V54',amber)+chip(88,11,'AIV')+line('M120 77H193V53',teal)+mem(155,10,'HBM')+text(120,111,'[  −2,  3  ]   +   [  1,  4  ]',teal,18),
+  transfer:mem(9,44,'DDR')+mem(157,44,'HBM')+arrow(91,54,54)+line('M145 71H91l6 -5m-6 5l6 5',amber,2.7)+text(119,32,'UB',blue)+loop(3,i=>box(102+i*14,65,9,10,'#fff',amber,2)),
+  compare:queue(15,22,blue)+arrow(118,33,40)+chip(166,11,'UDMA',blue)+line('M15 65H229','#d2d2d7',1)+mem(24,78,'UB')+arrow(118,96,40,amber)+chip(166,75,'MTE'),
+  mapping:loop(3,i=>box(17,17+i*35,70,27,i===1?violet:edge,i===1?'#f3edff':'white',5)+text(52,35+i*35,'0x'+(i+7)+'000',i===1?violet:ink,12)+box(163,17+i*35,60,27,amber,i===2?'#ffead5':'white',5)+text(193,35+i*35,'HBM',amber,12))+line('M88 65C135 65 115 100 159 100l-6 -6m6 6l-6 6',violet,2.6),
+  jetty:queue(9,21,blue)+text(52,16,'SQ',blue)+line('M106 31H200V94H111l6 -5m-6 5l6 5',edge)+chip(132,42,'执行')+queue(9,83,teal)+text(52,121,'CQ',teal),
+  source:box(20,11,200,110,edge,'#f8fafc',10)+loop(3,i=>box(32+i*11,20,5,5,edge,edge,3))+text(118,53,'torch.add(a, b)',ink,17)+line('M120 61v16l-5 -5m5 5l5 -5',blue,2.3)+text(120,101,'aclnnAdd',blue,17),
+  performance:loop(4,i=>text(32,32+25*i,['读入','计算','写出','通信'][i],ink,12)+loop(4,j=>box(55+i*24+j*25,18+25*i,20,16,'none',[blue,teal,'#df8738',violet][i],4)))+line('M55 119H227l-6 -4',edge,1.5)
+ };
+ return `<svg viewBox="0 0 240 132" aria-hidden="true">${pic[k]}</svg>`
+}
+register('labs',root=>{
+ const names=['整机探索','计算实验室','搬运演示','双屏对比','地址映射','Jetty 通信','源码探索','性能实验室'];
+ root.innerHTML=`<div class="lab-hub">${labs.map((k,i)=>`<a href="#${k}">${emblem(k)}<h2>${names[i]}<span>→</span></h2><p>${pages[k][1]}</p></a>`).join('')}</div>
+ <div class="hub-proof">${[['实机验证','在指定机器上执行过对应检查'],['源码确认','能在给出的代码位置找到实现'],['架构推演','用简化模型解释硬件动作'],['待验证','还需要实际跟踪或测试']].map(([key,t])=>`<div>${evidence(key)}<small>${t}</small></div>`).join('')}</div>`
+});
+
+
+
+// —— explore ——
+register('explore', (root, ui) => {
+  // 每层分别表达一个问题。封装与功能分组使用独立视图，避免把逻辑部件当成裸片位置。
+  let scene = 'system', focus = 'machine', card = 0;
+  const ops = 'https://gitcode.com/cann/ops-nn/blob/d5ac5e23329489964019b0a99ba50bd7057a5af9/';
+  const cubeRef = ops + 'rnn/single_layer_lstm/op_kernel/arch35/cube_helper.h#L98';
+  const fixRef = ops + 'matmul/weight_quant_batch_matmul_v2/op_kernel/arch35/weight_quant_batch_matmul_v2_adaptive_sliding_window.h#L626';
+  const labNames = {system:'整机', host:'主机', chip:'NPU', core:'AI Core', aic:'AIC', aiv:'AIV', comm:'通信单元'};
+  const paths = {system:['system'],host:['system','host'],chip:['system','chip'],core:['system','chip','core'],
+    aic:['system','chip','core','aic'],aiv:['system','chip','core','aiv'],comm:['system','chip','comm']};
+  const home = {system:'machine',host:'cpu',chip:'device',core:'core',aic:'aic',aiv:'aiv',comm:'comm'};
+  const feature = {cpu:'host',device:'chip',core:'core',aic:'aic',aiv:'aiv',comm:'comm'};
+  const desc = {};
+  function note(key, name, place, job, user, memory, api, code, extra, page, source) {
+    desc[key] = {name,place,job,user,memory,api,code,extra,page,source};
+  }
+  note('machine','一台 A5 服务器','主机和 8 张昇腾 950DT',
+    'CPU 负责安排任务，每张 NPU 都能独立计算。点一张卡，打开它的芯片图。',
+    '应用从 CPU 启动，通过 CANN 选卡。',
+    '主机用 DDR，设备用各自的 HBM。跨设备访问需要相应的通信资源或映射。',
+    '先查询程序能看到几张卡。','aclrtGetDeviceCount(&count);',
+    '本机可见 8 张卡，28 对不同设备都报告 UB。连线只表示可达性，实际交换跳数未知。',16);
+  note('cpu','CPU · 主机处理器','主机上的两颗鲲鹏 950',
+    '运行 Python 或 C++ 程序，申请内存、提交任务并检查结果。',
+    '操作系统把应用线程安排到 CPU 核执行。',
+    '能直接使用本进程的主机地址。读设备结果通常要先拷回 DDR。',
+    '为当前线程选择要操作的设备。','aclrtSetDevice(id);',
+    '本机每颗 CPU 有 96 个物理核，每核两个硬件线程。系统共报告 384 个逻辑 CPU 和 4 个 NUMA 节点。',16);
+  note('cache','CPU Cache · 高速缓存','主机 CPU 内部',
+    '把近期使用的数据留在处理器附近，减少反复访问 DDR 的次数。',
+    'CPU 读写内存时，硬件自动处理缓存命中和替换。',
+    '这里画的是主机缓存。NPU 还有自己的缓存层次。',
+    '普通数组访问可能命中缓存。','float x = host[i];',
+    '缓存行、亲和性和访问模式都会影响主机访存代价。图中将多级缓存合画，未标注容量。',16);
+  note('ddr','DDR · 主机内存','主机的内存控制器一侧',
+    '存放 CPU 正在处理的数据，也可以作为与 NPU 交换数据的起点或终点。',
+    '应用分配缓冲区，CPU 读写，受支持的设备也能按权限访问。',
+    '注册映射后，AIV 可通过设备别名访问同一份主机数据。',
+    '给 CPU 申请一块主机内存。','aclrtMallocHost(&h, bytes);',
+    '本机约有 2.2 TiB 主存。8 张卡均通过了 1 MiB 的 AIV 映射读写校验。注册本身不复制数据。',17);
+  note('runtime','CANN Runtime · 运行时','运行在 CPU 的主机软件',
+    '管理设备上下文、内存和任务流，把应用的请求交给底层驱动。',
+    '应用和算子库通过 Runtime API 提交任务。',
+    '管理主机和设备两类地址。设备指针要交给匹配的接口。',
+    '创建一条有顺序的任务流。','aclrtCreateStream(&stream);',
+    '同一条流上的任务按约定有序推进。多条流之间的数据依赖通常要靠事件或同步建立。',4);
+  note('bus','UnifiedBus · 灵衢互联','主机和设备之间，以及设备之间',
+    '传递访问请求和实际数据。URMA 和 UB Memory 都能利用这套互联。',
+    '主机通信硬件、NPU 通信单元或设备上的访存单元发起操作。',
+    '端口传递请求。对端内存能否被访问，取决于注册、地址和权限。',
+    '查主机到当前设备的连接类型。','aclrtGetDeviceInfo(id,\n  ACL_DEV_ATTR_HD_CONNECT_TYPE, &v);',
+    '本机 8 张卡的查询结果都是 2，对应 UB。可能经过 UB Switch，拓扑表无法给出确切布线。',16);
+  note('device','NPU · 昇腾 950DT','主机下的一个逻辑设备',
+    '算子在这里执行。上方是 2 颗 AI 裸片、2 颗 I/O 裸片和 4 块高速内存，下方按任务拆开。',
+    'CPU 提交任务，设备调度器分给不同的执行单元。',
+    '两颗 AI 裸片共享整个封装的内存地址空间。',
+    '为所选设备创建上下文。','aclrtCreateContext(&ctx, id);',
+    '本机每卡可见 28 个 Cube、56 个 Vector、7 个 AI CPU。可见数量不能直接推出裸片上实际制造的核数。',2);
+  note('die','AI Die · 计算裸片','950DT 封装内部，共两颗',
+    '承载计算、缓存和调度等功能。两颗裸片能够通过封装内互联交换数据。',
+    '任务由设备侧调度，普通应用用逻辑设备号选卡。',
+    '两颗裸片均可访问卡上内存，跨裸片访问也可能有不同的局部性。',
+    '查整卡可见的矩阵核数。','aclrtGetDeviceInfo(id,\n  ACL_DEV_ATTR_CUBE_CORE_NUM, &v);',
+    'D2D 在封装图中指 Die 到 Die。Runtime 拷贝方向里的 D2D 常指 Device 到 Device。',2);
+  note('io','I/O Die · 连接裸片','950DT 封装两侧的接口部分',
+    '为芯片与外部节点交换信息提供连接能力。',
+    '片上的互联和传输逻辑使用这些接口。',
+    '数据经过端口传递，目标内存由地址和访问权限决定。',
+    '查看整机逻辑连接。','npu-smi info -t topo',
+    '本图按职责画出封装内外的边界，示意线条不代表实际 SerDes 数、物理端口或布线位置。',2);
+  note('hbm','HBM · 设备内存','NPU 封装内的高速内存',
+    '存放输入、权重和计算结果。算子通常分块把数据取进计算核。',
+    '主机请求分配。设备侧的计算核和搬运引擎按权限读写。',
+    '本卡张量通常在这里。另一张卡访问它需要建立通信或映射。',
+    '分配一段设备内存。','aclrtMalloc(&d, bytes,\n  ACL_MEM_MALLOC_HUGE_FIRST);',
+    '管理工具报告每卡 HBM 容量 98,304 MB。图中沿用工具字段名。核函数中的 GM 描述可见的全局地址空间。',2);
+  note('l2','L2 Cache · 二级缓存','两颗 AI 裸片的共享缓存层',
+    '临时保留计算核可能再次使用的数据。读到缓存中的值就能少一次访问高速内存。',
+    '访存硬件自动查找缓存，也有软件策略影响缓存行为。',
+    '在 AI Core 与设备全局内存访问路径上。程序不能像申请 HBM 那样直接分配一块 L2。',
+    '查设备报告的 L2 容量。','aclrtGetDeviceInfo(id,\n  ACL_DEV_ATTR_L2_CACHE_SIZE, &v);',
+    '本机报告每卡 128 MiB。两颗裸片间的 L2 一致性由硬件维护，访问仍可能有局部性差异。',17);
+  note('stars','STARS · 任务调度器','NPU 的控制路径',
+    '读取待执行的任务，处理依赖，在时机合适时交给计算核或搬运引擎。',
+    '主机 Runtime 和驱动提交任务，STARS 在设备侧调度。',
+    '调度涉及任务描述和同步状态，图中的控制线不传输整份输入数组。',
+    '在指定流上提交核函数。','mapped_copy<<<1, nullptr, stream>>>(src, dst);',
+    'STARS 2.0 可调度 AIC、AIV、SDMA、CCU 等。提交返回时设备可能还在执行，必要时等待流完成。',4);
+  note('aicpu','AI CPU · 片上通用核','NPU 内部的 CPU 子系统',
+    '执行设备侧的通用控制工作，也能运行部分 CPU 类算子。',
+    '设备系统软件和任务调度器安排工作。',
+    '可访问片上全局内存，有自己的 CPU 缓存层次。',
+    '查询当前设备对软件可见的 AI CPU 核数。','aclrtGetDeviceInfo(id,\n  ACL_DEV_ATTR_AICPU_CORE_NUM, &v);',
+    '本机每卡可见 7 个 AI CPU。它们与跑 Python 进程的主机 CPU 是两组不同的处理器。',2);
+  note('dvpp','DVPP · 媒体处理','NPU 内的图像和视频处理子系统',
+    '处理图像缩放、裁剪、格式转换和受支持的编解码任务。',
+    '主机应用或上层库提交媒体任务，设备调度器安排执行。',
+    '按接口约定使用支持的图像缓冲区。不要假设它能读取任意主机指针。',
+    '下面查询 DVPP 对注册主机内存的访问能力。','aclrtHostMemMapCapabilities(id,\n  ACL_RT_HAC_TYPE_DVPP, &cap);',
+    '本机 0 号卡查询这类 Host 注册映射时，DVPP 返回不支持。其他内存分配方式的支持范围需要单独确认。',2);
+  note('sdma','SDMA · 系统搬运','NPU 的系统级数据搬运单元',
+    '按任务描述在受支持的内存区域之间搬数据，计算核可以同时处理其他任务。',
+    'Runtime 和驱动选择实现，调度器可以下发 SDMA 任务。',
+    '具体范围取决于设备、地址类型和访问能力。',
+    '应用指定拷贝方向，底层选择引擎。','aclrtMemcpy(dst, n, src, n, kind);',
+    '这行调用不能证明选中了 SDMA。它也不同于向量核的 MTE，以及处理通信请求的 UDMA。',4);
+  note('core','AI Core · 计算子系统','NPU 内部，这里放大一组',
+    '一个 AIC 擅长矩阵乘加，两个 AIV 擅长逐元素计算。点任意一侧继续拆开。',
+    '核函数协调计算，设备调度器分配工作。',
+    '数据从全局内存分块进入局部缓冲，部分融合算子还能直接在核间交换数据。',
+    '查询每张卡报告的向量核数。','aclrtGetDeviceInfo(id,\n  ACL_DEV_ATTR_VECTOR_CORE_NUM, &v);',
+    '图按白皮书的一组 AI 子系统绘制。两个 AIV 各有工作空间，不等于每次核函数都会同时启用三个核。',3);
+  note('aic','AIC · 矩阵核','每组 AI 子系统中的 Cube Core',
+    '把输入矩阵分块，先放在 L1，再分别送入 L0A、L0B。Cube 做乘加，L0C 保存结果。',
+    '算子的矩阵核程序组织搬运和计算。',
+    '从全局内存取输入，在局部缓冲中周转，结果可写回或交给向量侧。',
+    '对已装入的两块矩阵做乘加。','AscendC::Mmad(c, a, b, params);',
+    '以 arch35 示例为线索。真实代码还需要处理布局、对齐、分块与流水线同步。',3,cubeRef);
+  note('l1','L1 Buffer · 输入暂存','AIC 内部，位于全局内存与 L0 之间',
+    '先保存即将参与运算的一批矩阵块，后续多次使用同一块时可以减少重复取数。',
+    '矩阵核程序显式安排数据搬入和复用。',
+    '这里从全局内存读入，再装载到 L0A 或 L0B。',
+    '把全局张量的一块搬入 L1。','AscendC::DataCopy(l1, gm, params);',
+    '白皮书表 4-2 按每个 AI Core 列出 512 KB L1 Buffer。这里是可编程缓冲，和 CPU L1 Cache 不同。',3,cubeRef);
+  for(const [key, letter, side] of [['l0a','A','左'],['l0b','B','右']]){
+    note(key,'L0'+letter+' · '+side+'矩阵输入','AIC 中靠近 Cube 的输入缓冲',
+      '暂存本次矩阵乘法需要的'+side+'矩阵片段。两个输入到齐后才能完成这次乘加。',
+      '矩阵核程序装载数据，Cube 读取输入。',
+      '示例从 L1 装载到 L0'+letter+'，由矩阵指令使用。',
+      '把对应片段按所需布局装入输入缓冲。','AscendC::LoadData('+key+', l1, params);',
+      '白皮书表 4-2 为 L0A 和 L0B 各列出 64 KB。具体搬运参数取决于数据类型和布局。',3,cubeRef);
+  }
+  note('cube','Cube · 矩阵乘加单元','AIC 内部，在两个输入缓冲之后',
+    '把一行和一列逐项相乘再相加。例如 [1, 2] 与 [10, 20] 得到 50。',
+    'AIC 里的矩阵乘加指令驱动它。',
+    '读取 L0A、L0B，结果累加到 L0C。',
+    '目标参数在最前面。','AscendC::Mmad(l0c, l0a, l0b, params);',
+    '要得到整个矩阵，需要处理多个输出块。每块还可能沿归约维分多次累加。',3,cubeRef);
+  note('l0c','L0C · 结果缓冲','AIC 内部，紧邻 Cube 输出端',
+    '保留乘加产生的中间和，直到相应分块算完。',
+    'Cube 写入，输出通路继续处理结果。',
+    '可写回全局内存。受支持的融合路径可把结果交给向量侧 UB。',
+    '示例将局部结果写回全局内存。','AscendC::Fixpipe(gm, l0c, params);',
+    '白皮书按每个 AI Core 列出 256 KB L0C。实际写出时还可能进行精度或布局转换。',3,fixRef);
+  note('aiv','AIV · 向量核','每组 AI 子系统中有两颗',
+    '读入一小块数据，执行逐元素运算，再写出结果。只搬运时也可以跳过向量运算。',
+    '设备调度器派发核函数，核内程序协调搬运与计算。',
+    '可用本核的 Unified Buffer 暂存数据，通过 MTE 访问全局内存。',
+    '给这一块输入留一块核内空间。','pipe.InitBuffer(tmp, tileBytes);',
+    'SIMD 可并行处理多个数据项，950 也支持 SIMT。此图以一颗 AIV 上的逐块运算为例。',3);
+  note('ub','Unified Buffer · 核内 UB','AIV 的本地工作空间',
+    '临时保存当前块的输入、输出和中间值。算完这一块，就能复用同一处空间。',
+    '核函数管理空间，向量运算和 MTE 使用其中的数据。',
+    '属于本核的局部内存。外部访问另一张卡时说的 UB 是 UnifiedBus。',
+    '从已初始化的 TBuf 取得局部张量。','auto buf = tmp.Get<uint8_t>();',
+    '这台机器每个 Vector Core 报告 216 KiB 最大可用空间。白皮书按 AI Core 统计，两种数字的口径不同。',17);
+  note('vector','Vector · 向量运算','AIV 的数值计算部分',
+    '把两组数按位置相加。例如 [1, 2] 加 [10, 20] 得到 [11, 22]。',
+    'AIV 核函数发出向量计算指令。',
+    '示例使用核内张量，具体指令可能将数据装入向量寄存器再运算。',
+    '对 n 个元素执行加法。','AscendC::Add(z, x, y, n);',
+    '图中省略寄存器与掩码细节。Arch35 的实际算子也可能使用寄存器级的向量接口。',5);
+  note('scalar','Scalar · 标量控制','计算核内部，这里展示 AIV 一侧',
+    '控制循环、计算当前块偏移、判断下一步处理哪一块。',
+    '核函数中的标量表达式和控制逻辑。',
+    '使用索引和局部变量，从而给后面的搬运和计算指令提供参数。',
+    '算出这一块从哪里开始。','uint32_t off = block * tile;',
+    '示例以元素为单位求偏移。若使用字节地址，需要再结合每个元素的大小。',4);
+  for(const read of [true,false]){
+    note(read?'mte2':'mte3',read?'MTE2 · 读入':'MTE3 · 写出','AIV 侧的数据搬运单元',
+      read?'把输入数据搬到核内缓冲，供后续向量运算或写出使用。':'把计算或搬运得到的数据从局部缓冲写到全局内存。',
+      'AIV 核函数发出搬运指令。',
+      read?'从全局内存读，写入核内 UB。本机还能读已映射的主机 DDR。':'从核内 UB 读，写到设备内存或已授权的有效映射。',
+      'DataCopy 的第一个参数是目的地。',read?'AscendC::DataCopy(buf, in[off], n);':'AscendC::DataCopy(out[off], buf, n);',
+      read?'纯搬运样例用 MTE2_MTE3 事件，确保 MTE3 在读入完成后才开始写出。':'下一次读入前要确认写出已完成。主机还要等待流结束，再读取结果或释放资源。',17);
+  }
+
+
+  note('comm','通信单元 · 从哪里出发','NPU 的互联子系统',
+    '从一颗计算核出发，去另一张卡取数或写数。上路使用通信队列，下路访问已建立的映射。',
+    '图中由 AI Core 发起，其他路径也可以由 AI CPU 或调度器参与。',
+    '例子访问另一张卡的 HBM。先登记可访问的内存范围或建立映射。',
+    '先检查当前卡能否访问对端。','aclrtDeviceCanAccessPeer(&ok, id, peer);',
+    '可达性不等于使用许可。两条路线均需配置资源，本图合并端口、链路与部分地址翻译细节。',7);
+  note('udma','UDMA · 通信引擎','URMA 的设备侧执行路径',
+    '根据队列里的地址和长度搬走实际数据，再按配置报告完成。',
+    '示例由 AIV 写工作描述，再敲门铃。通信引擎处理请求。',
+    '通过具有访问权限的本地段和目标段访问两端的 HBM。',
+    'SHMEM 在设备上提交一次非阻塞写入。','aclshmemx_udma_put_nbi(dst, src,\n  scratch, n, peer, eventId);',
+    '示例里 scratch 保存工作描述。调用返回只表示已经提交，仍需等待完成并按协议通知对端。',13);
+  note('decoder','地址译码器 · UBMem','发起方的 UB 访存路径',
+    '根据映射地址找到访问目标。目标若在另一张卡，请求就要经过 UB 端口。',
+    'AI Core 或 AI CPU 对有效地址发出读写，硬件负责译码。',
+    '示例中本卡地址窗口对应另一张卡的 HBM。',
+    '先取得有效的对端地址，再执行访问。','auto ptr = aclshmem_ptr(dst, peer);',
+    '这里只展示 SHMEM 求地址的接口。真正发出写入的可以是后续 MTE3 指令，求地址本身不搬数据。',9);
+  note('ummu','UMMU · 地址与权限','互联访存路径，图中展开对端一侧',
+    '翻译地址并检查访问许可。没有权限的请求不能只靠知道一个地址就写进内存。',
+    '相关通信和访存硬件在处理请求时调用它。',
+    '把授权的访问定位到实际存储，地址空间与权限由系统管理。',
+    '例如 IPC 导入可取得设备地址，后续访问才涉及硬件检查。','aclrtIpcMemImportByKey(&p, key, flags);',
+    'IPC 导入是准备工作，不是直接操作 UMMU 的 API。导入前还涉及共享标识、授权和访问关系。',14);
+  note('ccu','CCU · 集合通信引擎','NPU 上负责集合通信加速的单元',
+    '可组织数据交换、同步和归约，减少计算核参与通信的工作。',
+    '软件准备算法和任务，STARS 下发符合条件的工作。',
+    '使用已配置的本地和对端通信资源。',
+    '应用声明集合通信目标，后端再选算法和引擎。','HcclAllReduce(send, recv, count,\n  dtype, op, comm, stream);',
+    '调用 HcclAllReduce 并不能证明用了 CCU。具体选择还取决于环境、拓扑、算法和运行配置。',6);
+
+  const withTerms = text => {
+    const seen = new Set();
+    return text.replace(/\b(AI Core|CPU|NPU|UDMA|MTE2?|MTE3|AIC|AIV|DDR|HBM|UMMU|UBMem|UB|URMA|IPC|SHMEM)\b/g,term=>{
+      if(seen.has(term))return term;
+      seen.add(term);return ui.tip(term);
+    });
+  };
+  const css = `<style>
+  .ex-map {container-type:inline-size}
+  .ex-top,.ex-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;justify-content:space-between}
+  .ex-top{margin:-5px 0 14px}
+  .ex-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px}
+  .ex-breadcrumb b{color:var(--ink);font-size:17px}
+  .ex-breadcrumb span{color:#949499}
+  .ex-map .ex-breadcrumb button,.ex-card .ex-trail{border:0;background:none;padding:4px 2px;min-height:35px;color:var(--blue)}
+  .ex-map .ex-chooser{padding:5px 8px;font-size:14px;min-height:36px}
+  .ex-art{display:block;width:100%;height:auto;overflow:visible;margin:0 auto;color:#213248}
+  .ex-art text{font-family:var(--sans);pointer-events:none}
+  .ex-node{cursor:pointer;outline:none}
+  .ex-node .ex-ring{fill:none;stroke-width:3;stroke:var(--blue);opacity:0;transition:opacity .16s}
+  .ex-node[aria-pressed=true] .ex-ring,.ex-node:focus-visible .ex-ring,.ex-node.ex-preview .ex-ring{opacity:1}
+  .ex-node:hover:not([aria-pressed=true]):not(:focus-visible) .ex-ring{opacity:.58}
+  .ex-node:focus-visible .ex-ring{stroke-dasharray:6 2}
+  .ex-drill{fill:#0066cc}
+  .ex-bottom{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+  .ex-map .ex-guide{flex:1;min-width:min(180px,100%);font-size:14px;margin:0;line-height:1.5;color:var(--muted)}
+  .ex-map .ex-next{padding:9px 14px;font-size:14px}
+  .ex-card h2.ex-name{margin:9px 0}
+  .ex-card .ex-job{margin-bottom:14px}
+  .ex-card .ex-facts{padding:12px 0;border-block:1px solid var(--rule);margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px;line-height:1.52}
+  .ex-facts dt{color:var(--muted)}
+  .ex-facts dd{margin:0}
+  .ex-card .lab-code{margin:9px 0}
+  .ex-card .ex-refs{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:14px}
+  .ex-card .ex-refs a{padding:5px 0;color:var(--blue)}
+  .ex-card .ex-cap{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ex-card .ex-cap small{font-size:13px}
+  .ex-card .ex-subtle{font-size:14px;color:var(--muted);margin:8px 0 0}
+  .ex-card .ex-advice{margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:12px;font-size:14px}
+  @container (max-width:490px){
+    .ex-art .ex-name-svg{font-size:25px}
+    .ex-art .ex-small-svg{font-size:21px}
+    .ex-art .ex-smallest{font-size:19px}
+    .ex-art .ex-detail{display:none}
+    .ex-art .ex-center{transform:translateY(10px)}
+    .ex-art .ex-ring{stroke-width:4px}
+    .ex-map .ex-top{margin-bottom:8px}
+    .ex-breadcrumb{gap:3px}
+    .ex-breadcrumb :is(b,button){font-size:14px}
+  }
+  </style>`;
+  const palette = {
+    ink:['#f7f8fa','#bac5d1','#22344c'],chip:['#dcf6ef','#7ccabd','#006d60'],ram:['#fff2e1','#f6ae63','#a54c0a'],
+    net:['#eaf2ff','#9ebff7','#155dc7'],ctl:['#f0edff','#b9a7ee','#6345a4']
+  };
+  const idle = '#afbfce', data = '#cc5b13', control = '#4478cd';
+  function draw() {
+    let svg = '';
+    const add = html => {svg+=html};
+    const box = (x,y,w,h,bg,stroke='none',r=9,cls='') =>
+      add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${bg}" stroke="${stroke}" stroke-width="1.6" class="${cls}"/>`);
+    const label = (x,y,label,color='#20344e',size=19,cls='',weight=610) =>
+      add(`<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" fill="${color}" font-size="${size}" class="${cls}" font-weight="${weight}">${label}</text>`);
+    const wire = (d,c=idle,end=false,width=2.5) => {
+      add(`<path fill="none" stroke="${c}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" d="M${d}"${end?' marker-end="url(#ex-'+(c===data?'orange':'blue')+')"':''}/>`);
+    };
+    const rail = (x,y,w,h) => {
+      for(let j=-4;j<=4;j+=4)wire([x+(w?0:j),y+(h?0:j),'l',w,h].join(' '),'#79a8e9',false,1.8);
+    };
+    const group = (key,x,y,w,h,name='',go=false) => {
+      const active = key===focus;
+      add(`<g class="ex-node" role="button" tabindex="0" aria-pressed="${active}" data-ex-part="${key}" aria-label="${name||desc[key].name}${go?'，进入下一层':''}"><title>${name||desc[key].name}${go?' · 打开内部':' · 查看说明'}</title>`);
+      box(x-4,y-4,w+8,h+8,'transparent','none',12,'ex-ring');
+      box(x-2,y-2,w+4,h+4,'transparent','none',12);
+    };
+    const end = () => add('</g>');
+    const pins = (x,y,w,h,col) => {
+      for(let a=8;a<h-5;a+=9)for(const b of [x-6,x+w])box(b,y+a,6,4,col,'none',1);
+    };
+    function block(key,x,y,w,h,name,sub='',kind='ink',opts={}){
+      const [bg,stroke,fg] = palette[kind],cx=x+w/2,cy=y+h/2;
+      group(key,x,y,w,h,opts.aria||'',opts.go);
+      if((kind==='chip'||opts.pins)&&!opts.flat)pins(x,y,w,h,stroke);
+      if(kind==='ram')for(const k of [6,3])box(x,y+k,w,h-5,'#fff',stroke,7);
+      box(x,y,w,h-(kind==='ram'?5:0),bg,stroke,kind==='ram'?7:10);
+      const offset=kind==='ram'&&w>=165?12:0;
+      if(offset)for(let i=0;i<4;i++)box(x+12+5*i,y+11,2.8,h-27,i%2?stroke:fg,'none',1);
+      if(opts.go)label(x+w-14,y+15,'›','#0066cc',24,'ex-drill');
+      label(cx+offset,cy-(sub?11:0)-(kind==='ram'?2:0),name,fg,opts.size||20,(opts.cls||'ex-name-svg')+(sub?' ex-center':''));
+      if(sub)label(cx+offset,cy+14,sub,'#46596f',16.5,'ex-detail',480);
+      end();
+    }
+    function plane(y,h){box(8,y,724,h,'#f5f7fa','#d9e0e7',16)}
+    function junction(x,y){box(x-4,y-4,8,8,'#377ed3','none',2)}
+    function glyph(x,y,w,h,chip=false) {
+      box(x,y,w,h,chip?'#dcf6ef':'#e8f0fc',chip?'#6dc7b7':'#96b7e7',6);
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++)
+        box(x+5+i*(w-9)/3,y+5+j*(h-9)/3,(w-15)/3,(h-15)/3,(i===j)?'#008477':'#7dcebd','none',1.5);
+    }
+    add(`<svg class="ex-art" viewBox="0 0 740 472" role="group" aria-label="${labNames[scene]}结构，点部件查看"><defs>`);
+    for(const [c,name] of [[control,'blue'],[data,'orange']])add(`<marker id="ex-${name}" markerWidth="5" markerHeight="5" refX="4.3" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="${c}"/></marker>`);
+    add('</defs>');
+    if(scene==='system'){
+      plane(6,95);
+      wire('267 53 H474');
+      label(370,37,'内存控制器','#51647c',16,'ex-smallest',490);
+      block('cpu',35,22,231,63,'CPU × 2','主机处理器','ink',{pins:true,go:true});
+      block('ddr',473,22,231,63,'DDR','主机内存','ram');
+      rail(370,57,0,88);junction(370,57);
+      rail(185,145,370,0);
+      for(const x of [185,555]){
+        rail(x,145,0,257);
+        for(const y of [260,398]){rail(x-30,y,60,0);junction(x,y)}
+      }
+      block('bus',232,118,276,55,'UB 互联','主机与 8 张卡','net');
+      for(let id=0;id<8;id++){
+        const x=10+185*(id%4),y=id<4?202:340;
+        group('card'+id,x,y,165,117,'NPU '+id,true);
+        box(x,y,165,117,'#f7f9fc','#b7c8dc',13);
+        label(x+82,y+23,'NPU '+id,'#193d65',20,'ex-name-svg');
+        label(x+145,y+22,'›','#0066cc',25,'ex-drill');
+        const edge=id%2?x:x+165;
+        box(edge-4,y+45,8,26,'#fff','#639bdf',2);
+        for(const dx of [35,87]){glyph(x+dx,y+45,42,36,true)}
+        for(const dx of [35,87])for(const dy of [36,85])box(x+dx,y+dy,42,6,'#ffca8a','none',2);
+        label(x+82,y+104,'950DT','#526581',15,'ex-smallest',520);end();
+      }
+    } else if(scene==='host'){
+      plane(8,196);
+      wire('232 90 H290');wire('445 90 H521');
+      group('cpu',35,32,197,143);
+      pins(35,32,197,143,'#adbdcf');box(35,32,197,143,'#fff','#a7b9cd');
+      label(133,56,'CPU × 2','#193d65',22,'ex-name-svg');
+      for(let i=0;i<12;i++)for(let j=0;j<8;j++)
+        box(51+14*i,79+8*j,11,5.6,i%3===0?'#4277ab':'#92b5dc','none',1);
+      label(133,157,'每颗 96 核','#51647c',16,'ex-smallest');end();
+      block('cache',290,50,155,81,'Cache','主机缓存');
+      block('ddr',520,50,182,81,'DDR','主机内存','ram');
+      label(426,164,'内存控制器管理 DDR 访问','#51647c',17,'ex-smallest',500);
+      wire('133 179 V297',control,true);
+      wire('615 135 V246 H373 V297',data,true);
+      wire('243 347 H276',control,true);
+      rail(460,347,66,0);
+      block('runtime',20,303,223,90,'Runtime','主机软件','ctl');
+      block('bus',285,303,175,90,'UB 端口','主机侧','net');
+      block('device',525,303,193,90,'NPU '+card,'设备侧','chip',{go:true});
+      label(261,432,'主机调用 Runtime 下发任务','#526581',18,'ex-small-svg',500);
+      label(620,432,'设备执行任务','#526581',18,'ex-small-svg',500);
+    } else if(scene==='chip'){
+      plane(7,232);
+      rail(70,121,602,0);
+      for(const x of [239,501]){
+        for(const dx of [-22,0,22])wire((x+dx)+' 58 V188','#ebb36e',false,3);
+        for(const y of [22,186])block('hbm',x-100,y,200,39,'HBM','','ram',{size:17});
+        group('die',x-100,81,200,83,'AI Die '+(x===239?0:1));
+        pins(x-100,81,200,83,'#75cabc');box(x-100,81,200,83,'#dcf6ef','#7ccabd');
+        glyph(x-86,102,42,42,true);label(x+24,122,'AI Die '+(x===239?0:1),'#006d60',21,'ex-name-svg');end();
+      }
+      label(370,99,'D2D','#155dc7',16,'ex-smallest');
+      for(const x of [23,623])block('io',x,76,94,94,'I/O','连接','net');
+      label(370,264,'按职责展开这张卡','#526581',18,'ex-small-svg',500);
+      const cells=[['stars','STARS','任务调度','ctl'],['core','AI Core','矩阵与向量','chip'],['aicpu','AI CPU','通用计算','ink'],['dvpp','DVPP','媒体处理','ink'],
+        ['sdma','SDMA','系统搬运','net'],['l2','L2 Cache','二级缓存','ram'],['ccu','CCU','集合通信','net'],['comm','通信单元','队列或映射','net']];
+      cells.forEach(([key,title,sub,kind],i)=>block(key,16+182*(i%4),290+91*Math.floor(i/4),162,75,title,sub,kind,{go:!!feature[key],pins:key==='aicpu'}));
+    } else if(scene==='core'){
+      plane(8,107);plane(177,285);
+      wire('275 60 H458',data,true);wire('580 102 V141 H126 V228',data,true);wire('580 141 H614 V228',data,true);wire('370 141 V228',data,true);
+      block('hbm',39,25,235,72,'HBM','全局内存','ram');
+      block('l2',466,25,232,72,'L2 Cache','缓存命中可复用','ram');
+      label(248,204,'矩阵核 × 1','#455c77',17,'ex-smallest');label(492,204,'向量核 × 2','#455c77',17,'ex-smallest');
+      for(const [i,key] of ['aic','aiv','aiv'].entries()){
+        const x=26+i*244;
+        group(key,x,241,200,188,i===0?'AIC 矩阵核':'AIV 向量核 '+(i-1),true);
+        pins(x,241,200,188,'#75cabc');box(x,241,200,188,'#dcf6ef','#7ccabd');
+        label(x+100,268,i===0?'AIC':'AIV '+(i-1),'#006d60',23,'ex-name-svg');
+        label(x+182,265,'›','#0066cc',26,'ex-drill');
+        if(!i){
+          for(let a=0;a<5;a++)for(let b=0;b<5;b++)box(x+54+19*a,295+14*b,16,11,a===b?'#016e63':'#6bbdaf','none',2);
+        }else for(let a=0;a<4;a++)box(x+37,295+18*a,126,12,a%2?'#6bbdaf':'#05897b','none',3);
+        label(x+100,399,i===0?'矩阵乘加':'向量运算','#006d60',19,'ex-small-svg');end();
+      }
+    } else if(scene==='aic'){
+      plane(8,456);
+      wire('184 67 H245',data,true);wire('362 110 V145 H186 V171',data,true);wire('362 145 H545 V171',data,true);
+      wire('186 254 V301 H300 V330',data,true);wire('545 254 V301 H430 V330',data,true);
+      wire('479 382 H520',data,true);wire('663 381 H697 V68 H661',data,true);
+      block('hbm',30,33,155,71,'HBM','输入','ram');
+      block('l1',254,33,216,71,'L1','暂存矩阵块','ram');
+      block('hbm',509,33,145,71,'HBM','输出','ram');
+      for(const [x,k,name,sub] of [[75,'l0a','L0A','左矩阵'],[438,'l0b','L0B','右矩阵']])
+        block(k,x,180,218,74,name,sub,'ram');
+      block('cube',252,339,225,85,'Cube','矩阵乘加','chip');
+      block('l0c',529,339,139,85,'L0C','部分和','ram');
+      label(370,283,'Mmad','#a54c0a',17,'ex-smallest');
+      label(113,368,'1 × 10 + 2 × 20','#006d60',20,'ex-small-svg');
+      label(113,400,'= 50','#006d60',24,'ex-name-svg');
+    } else if(scene==='aiv'){
+      plane(9,453);
+      wire('194 226 H265',data,true);wire('469 226 H542',data,true);
+      wire('625 186 V64 H468',data,true);wire('264 64 H106 V179',data,true);
+      wire('335 269 V349',data,true);wire('398 356 V277',data,true);
+      wire('201 402 H260',control,true);
+      block('hbm',270,30,190,70,'HBM','全局内存','ram');
+      block('mte2',27,187,168,79,'MTE2','读入','net');
+      block('ub',273,181,195,90,'核内 UB','暂存数据','ram');
+      block('mte3',550,187,160,79,'MTE3','写出','net');
+      block('scalar',27,358,173,83,'Scalar','控制循环','ctl');
+      block('vector',271,358,197,83,'Vector','逐元素运算','chip');
+      label(580,372,'[1, 2] + [10, 20]','#006d60',18,'ex-small-svg');
+      label(580,408,'= [11, 22]','#006d60',22,'ex-name-svg');
+
+    } else if(scene==='comm'){
+      plane(9,265);plane(350,112);
+      wire('165 143 H207 V77 H249',control,true);wire('207 143 V210 H249',control,true);
+      for(const y of [77,210])wire('463 '+y+' H507 V142 H548',control,true);
+      rail(630,188,0,179);wire('548 406 H475',control,true);wire('262 406 H189',control,true);
+      block('core',27,101,138,83,'AI Core','发起','chip',{go:true,cls:'ex-small-svg'});
+      block('udma',258,34,206,84,'UDMA','URMA 队列','net');
+      block('decoder',258,169,206,84,'地址译码','UBMem 映射','ctl');
+      block('bus',556,100,150,85,'UB 端口','本卡','net');
+      block('bus',556,370,150,75,'UB 端口','对端','net');
+      block('ummu',262,370,206,75,'UMMU','翻译与鉴权','ctl');
+      block('hbm',30,370,152,75,'HBM','对端内存','ram');
+      label(306,311,'请求经 UB 互联发往对端','#405879',18,'ex-small-svg');
+    }
+    return svg+'</svg>';
+  }
+
+
+  const guides = {
+    system:['点 CPU 或任一 NPU。','device','打开 NPU'],
+    host:['蓝线是控制，橙线是数据。','device','进入 NPU'],
+    chip:['先看封装，再选功能单元。','core','拆开 AI Core'],
+    core:['点矩阵核或向量核。','aiv','走进向量核'],
+    aic:['沿橙色箭头，从左上角输入走到右上角输出。','aiv','换看向量核'],
+    aiv:['读入、运算、写出。点任一部件查看代码。','aic','换看矩阵核'],
+    comm:['蓝线表示请求。读取数据时，返回值走反方向。','core','回看计算核']
+  };
+  const examples = {
+    system:['cpu','ddr','device','bus'],host:['cpu','cache','runtime','ddr'],chip:['core','aicpu','l2','hbm'],
+    core:['l2','aic','aiv','hbm'],aic:['l1','l0a','l0b','cube','l0c'],aiv:['scalar','mte2','vector','mte3'],
+    comm:['udma','decoder','ummu']
+  };
+  const isCard = key => /^card[0-7]$/.test(key);
+  const isDevice = () => !['system','host'].includes(scene);
+  const normalized = key => isCard(key)?'device':key;
+  const selectedName = () => focus==='device'||isCard(focus)?'NPU '+card+' · 昇腾 950DT':desc[focus].name;
+  const title = s => labNames[s]+(s==='chip'?' '+card:'');
+  function render(){
+    const current = normalized(focus), d=desc[current], [help,path,btn]=guides[scene];
+    const steps = paths[scene].map(l=>l===scene?`<b aria-current="page">${title(l)}</b>`:`<button data-ex-scene="${l}">${title(l)}</button>`).join('<span aria-hidden="true">›</span>');
+    const pick = isDevice()?`<select class="ex-chooser" aria-label="切换查看的设备">${Array.from({length:8},(_,i)=>`<option value="${i}" ${card===i?'selected':''}>NPU ${i}</option>`).join('')}</select>`:'<small>昇腾 950DT</small>';
+    const other = examples[scene].filter(k=>k!==current);
+    const keys = examples[scene].includes(current)?[...examples[scene]]:[current,...other.slice(0,2)];
+    const code = keys.map(key=>({part:key,label:desc[key].code.replace(/\bid\b/g,card)}));
+    const fact = ['cpu','machine','bus','ddr','hbm','l2','aicpu','ub'].includes(current);
+    const evidence = fact?'实机验证':(d.source||['udma','decoder','vector','mte2','mte3','runtime'].includes(current))?'源码确认':'架构推演';
+    const more = ['aic','aiv','core','device'].includes(current)?['compute','演示计算']:(['comm','udma','decoder','ummu'].includes(current)?['compare','对比两条路径']:['transfer','演示搬运']);
+    const currentStep=feature[current];
+    const open=currentStep&&currentStep!==scene?current:path;
+    const nextText=open===path?btn+(path==='device'?' '+card:''):'进入 '+title(currentStep);
+    const refs=ui.advanced&&d.source?`<a href="${d.source}" target="_blank" rel="noopener">核函数源码 ↗</a>`:'';
+    const idFor=key=>scene==='system'&&key==='device'?'card'+card:key;
+    root.innerHTML=css+`<div class="lab-grid">
+      <div class="lab-card ex-map">
+        <div class="ex-top"><div class="ex-breadcrumb" aria-label="当前位置">${steps}</div>${pick}</div>
+        ${draw()}
+        <div class="ex-bottom">
+          <p class="ex-guide">${focus===home[scene]?help:`<b>${selectedName()}</b>`}</p>
+          <button class="lab-primary ex-next" data-ex-scene="${feature[open]}">${nextText} →</button>
+        </div>
+      </div>
+      <div class="lab-card ex-card">
+        <div class="ex-cap"><small>${isDevice()?'NPU '+card:'Host'}　/　部件说明</small>${ui.evidence(evidence)}</div>
+        <h2 class="ex-name" aria-live="polite">${selectedName()}</h2>
+        <p class="ex-job">${withTerms(d.job)}</p>
+        <dl class="ex-facts"><dt>位置</dt><dd>${d.place}</dd><dt>谁调动</dt><dd>${d.user}</dd><dt>能访问</dt><dd>${d.memory}</dd></dl>
+        <h3>对应的接口</h3>
+        <p class="ex-subtle">${d.api} 点代码定位部件。</p>
+        ${ui.code(code.map(row=>({...row,part:idFor(row.part)})),idFor(current))}
+        <p class="ex-subtle">独立片段，省略声明与错误处理。</p>
+        ${ui.advanced?`<p class="ex-advice">${withTerms(d.extra)}</p>`:''}
+        <div class="ex-refs"><a href="#ch${String(d.page).padStart(2,'0')}">读第 ${d.page} 章 ↗</a>${refs}<a href="#${more[0]}">${more[1]} →</a></div>
+      </div>
+    </div>`;
+    root.querySelectorAll('[data-ex-part]').forEach(el=>{
+      const id=el.dataset.exPart;
+      if(id===idFor(current))el.setAttribute('aria-pressed','true');
+    });
+  }
+  function enter(name){
+    scene=name;focus=home[name];
+  }
+  function choose(key,drill){
+    if(isCard(key))card=Number(key.slice(-1));
+    const next = feature[normalized(key)];
+    if(drill&&next&&next!==scene)enter(next);
+    else focus=key;
+  }
+  function handle(e){
+    const dest=e.target.closest('a')?.hash;
+    if(e.type==='click'&&(dest==='#transfer'||dest==='#compare')){
+      const host=scene==='host'||focus==='ddr'||focus==='cpu';
+      window.a5Transfer.prepare({from:host?-1:card,to:host?card:card===0?1:0,mode:focus==='decoder'?'ubmem':'urma'});
+      return
+    }
+    const node=e.target.closest('[data-ex-scene],[data-ex-part],[data-code-part]');
+    if(!node||!root.contains(node))return;
+    if(e.type==='keydown'&&(!node.hasAttribute('data-ex-part')||![' ','Enter'].includes(e.key)))return;
+    e.preventDefault();
+    const old=scene,{exScene,exPart,codePart}=node.dataset;
+    if(exScene)enter(exScene);
+    else choose(exPart||codePart,!!exPart);
+    render();
+    const locator = codePart?'[data-code-part][aria-pressed="true"]':(old===scene?'[data-ex-part="'+exPart+'"]':'.ex-breadcrumb button:last-of-type');
+    if(e.type==='keydown'||e.detail===0)root.querySelector(locator)?.focus({preventScroll:true});
+    if(root.getBoundingClientRect().top < -30 && (old!==scene||codePart))root.scrollIntoView({block:'start'});
+  }
+  root.addEventListener('click',handle);
+  root.addEventListener('keydown',handle);
+  root.addEventListener('change',e=>{
+    if(!e.target.matches('.ex-chooser'))return;
+    card=Number(e.target.value);render();root.querySelector('.ex-chooser').focus({preventScroll:true});
+  });
+  for(const type of ['pointerover','pointerout','focusin','focusout']){
+    root.addEventListener(type,e=>{
+      const line=e.target.closest('[data-code-part]');
+      if(!line)return;
+      root.querySelectorAll('[data-ex-part="'+line.dataset.codePart+'"]').forEach(el=>el.classList.toggle('ex-preview',type==='pointerover'||type==='focusin'));
+    });
+  }
+  ui.refresh(render);
+  render();
+});
+
+
+
+// —— compute ——
+// 计算实验室。浏览器只演算逻辑元素，内存位置与接口依照各层资料分步示意。
+register('compute', (root, ui) => {
+  const style = `<style>
+  .cp-shell{--cp-tint:#eaf4ff;--cp-dark:#0556aa;--cp-line:#d8dce2;--cp-green:#087461}
+  .cp-bar,.cp-play,.cp-hint,.cp-name,.cp-formula,.cp-equation,.cp-stepnums{display:flex;align-items:center}
+  .cp-shell .cp-bar{justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .cp-shell .cp-pick{font-size:14px;color:var(--muted)}
+  .cp-shell .cp-chart{padding:16px 18px 12px;min-width:0}
+  .cp-shell .cp-name{justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;line-height:1.4;margin:0 2px 6px}
+  .cp-shell .cp-name b{font-weight:600;font-size:16px}
+  .cp-shell .cp-map{display:block;width:100%;margin:auto;max-height:clamp(285px,36vh,425px);font-family:var(--sans)}
+  .cp-map [data-cp-part]{outline:none;cursor:pointer}
+  .cp-map [data-cp-part]:is(:hover,:focus-visible) .cp-plate{stroke:#0066cc;stroke-width:3}
+  .cp-map text{pointer-events:none}
+  .cp-flow{animation:cp-run 1.05s linear infinite}
+  @keyframes cp-run{to{stroke-dashoffset:-38}}
+  @media(prefers-reduced-motion:reduce){.cp-flow{animation:none}}
+  .cp-shell .cp-pad{margin:12px 0 8px;border:1px solid var(--rule);border-radius:13px;overflow:hidden}
+  .cp-shell .cp-equation{justify-content:center;gap:clamp(6px,1.4vw,24px);padding:10px;font-size:20px;line-height:1.4;color:var(--muted)}
+  .cp-shell .cp-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;text-align:center}
+  .cp-side>label,.cp-side>div{grid-column:1/-1;font-size:12px;font-weight:500;color:var(--muted)}
+  .cp-shell .cp-side :is(input,button){background:var(--soft);padding:0;margin:0;border:1px solid var(--cp-line);width:clamp(34px,3vw,47px);height:36px;text-align:center;font:500 16px/1.3 var(--sans);color:var(--ink);border-radius:8px;appearance:textfield;min-height:0;min-width:0;box-shadow:none;font-variant-numeric:tabular-nums}
+  .cp-shell .cp-side input{background:#fff}
+  .cp-shell .cp-side button.cp-long{font-size:clamp(11px,3vw,15px);white-space:nowrap;min-width:34px;letter-spacing:-.04em}
+  .cp-shell .cp-trail a{white-space:nowrap}
+  .cp-side input::-webkit-inner-spin-button,.cp-side input::-webkit-outer-spin-button{appearance:none;margin:0}
+  .cp-shell .cp-side :is(input.cp-sel,button[aria-pressed=true]){border-color:#78b1e6;color:var(--cp-dark);background:var(--cp-tint)}
+  .cp-shell .cp-side :is(input,button):is(:hover,:focus-visible){box-shadow:0 0 0 1px var(--blue)}
+  .cp-shell .cp-side button.cp-finished{border-color:#6db5a9;background:#e4f6ef;color:var(--cp-green)}
+  .cp-shell .cp-formula{gap:12px;justify-content:center;text-align:center;padding:8px 10px;font:500 15px/1.45 var(--sans);color:var(--ink);background:var(--soft);font-variant-numeric:tabular-nums;min-height:38px}
+  .cp-shell .cp-formula b{color:var(--cp-dark)}
+  .cp-shell .cp-play{gap:8px;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0}
+  .cp-shell .cp-play button{font-size:14px;min-height:40px;padding:7px 15px;white-space:nowrap}
+  .cp-play>div{display:flex;gap:7px}
+  .cp-shell .cp-play button:disabled{opacity:.42;cursor:default}
+  .cp-shell .cp-stepnums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:12px;gap:4px}
+  .cp-shell .cp-stepnums button{border:0;border-radius:8px;background:transparent;min-width:0;display:grid;place-items:center;gap:5px;font-size:13px;color:var(--muted);padding:4px 0 3px;position:relative;z-index:0;line-height:1.35}
+  .cp-stepnums button::before{content:'';position:absolute;width:calc(100% - 34px);top:17px;left:calc(50% + 19px);height:1px;background:var(--cp-line)}
+  .cp-stepnums button:last-child::before{display:none}
+  .cp-stepnums button span{font:500 13px/25px var(--sans);width:26px;height:26px;border:1px solid var(--cp-line);border-radius:50%}
+  .cp-shell .cp-stepnums button:is(:hover,[aria-current=step]){color:var(--blue);background:transparent}
+  .cp-stepnums button.cp-past span{color:var(--blue);border-color:var(--blue)}
+  .cp-stepnums button.cp-past::before,.cp-stepnums button[aria-current=step] span{background:var(--blue);color:white;border-color:var(--blue)}
+  .cp-shell .cp-explain{min-width:0;overflow-wrap:anywhere}
+  .cp-shell .cp-hint{font-size:14px;color:var(--muted);justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .cp-shell .cp-explain h2{font-size:24px;margin:13px 0 8px;line-height:1.3}
+  .cp-shell .cp-explain h3{font-size:15px;margin:16px 0 6px}
+  .cp-shell .cp-explain p{margin:8px 0;font-size:16px;line-height:1.6}
+  .cp-shell .cp-explain .cp-detail{font-size:14px;color:var(--muted);margin:10px 0 0}
+  .cp-shell .cp-explain .cp-loc{display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px;color:var(--muted);font-size:14px;gap:8px}
+  .cp-shell .cp-explain .cp-note{border-top:1px solid var(--rule);padding-top:10px;margin-top:14px}
+  .cp-shell .cp-explain pre{margin:6px 0 12px}
+  .cp-shell .cp-explain a{color:var(--blue)}
+  .cp-shell .cp-invalid{color:#b0401f}
+  .cp-shell .cp-trail{font-size:14px;color:var(--muted);margin:12px 0}
+  .cp-shell .cp-trail a{color:var(--blue)}
+  @media(min-width:961px) and (max-height:820px){
+    .cp-shell .cp-bar{margin-bottom:6px}
+    .cp-shell .cp-stepnums{margin-bottom:8px}
+    .cp-shell .cp-chart{padding:12px 14px 10px}
+    .cp-shell .cp-pad{margin:7px 0 6px}
+    .cp-shell .cp-equation{padding:6px}
+    .cp-shell .cp-play{margin-top:6px}
+    .cp-shell .cp-map{max-height:clamp(223px,calc(100dvh - 530px),302px)}
+  }
+  @media(max-width:960px){
+    .cp-shell .cp-bar{gap:9px}.cp-shell .cp-chart{padding-inline:12px}
+    .cp-shell .cp-map{max-height:355px}
+    .cp-shell .cp-equation{gap:clamp(5px,2vw,18px)}
+  }
+  @media(max-width:620px){
+    .cp-shell .cp-chart{padding:11px 9px 10px}
+    .cp-shell .cp-map{max-height:none}
+    .cp-shell .cp-name,.cp-shell .cp-name b{font-size:12px}
+    .cp-shell .cp-stepnums{gap:0;margin-bottom:8px}
+    .cp-shell .cp-stepnums button{font-size:11px}
+    .cp-stepnums button span{width:21px;height:21px;font-size:12px;line-height:19px}
+    .cp-stepnums button::before{display:none}
+    .cp-map .cp-sub{display:none}
+    .cp-map .cp-main{font-size:25px;transform:translateY(10px)}
+    .cp-map .cp-small{font-size:22px}
+    .cp-map .cp-frame{font-size:24px}
+    .cp-shell .cp-bar{margin-bottom:6px}
+    .cp-shell .cp-bar .lab-seg button{font-size:13px;padding-inline:9px}
+    .cp-shell .cp-pick{font-size:12px}
+    .cp-shell .cp-equation{gap:5px;font-size:15px;padding:8px 3px}
+    .cp-shell .cp-side{gap:2px}
+    .cp-shell .cp-side :is(input,button){width:clamp(28px,8.6vw,47px);height:34px}
+    .cp-shell .cp-formula{font-size:14px;min-height:36px;padding:6px 4px;gap:5px}
+    .cp-shell .cp-play button{padding:7px 11px;font-size:14px}
+    .cp-shell .cp-play,.cp-shell .cp-play>div{gap:5px}
+    .cp-shell .cp-explain h2{font-size:21px}
+    .cp-shell .cp-pad{margin:8px 0}
+  }
+  @media(max-width:370px){
+    .cp-shell .cp-play button{padding:7px 8px;font-size:13px}
+    .cp-shell .cp-name>span{display:none}
+    .cp-shell .cp-stepnums button{font-size:10px}
+  }
+  </style>`;
+  const defaults={vec:[[-2,3],[1,4]],mat:[[1,2,3,4],[2,0,1,2]]};
+  let mode='vec',path='urma',step=0,chosen=0,focus='',interval=null;
+  let inputs=defaults.vec.map(xs=>xs.slice());
+  const $=s=>root.querySelector(s);
+  const vector=()=>mode==='vec';
+  const stop=()=>{clearInterval(interval);interval=null};
+  const math='https://gitcode.com/cann/ops-math/blob/30e83887638d88056b6a4162c71292bcd699a348/';
+  const add=math+'examples/add_example/op_kernel/add_example.h#L';
+  const cube=math+'math/cholesky/op_kernel/arch35/cholesky_arch35.h#L';
+  const relu='https://gitcode.com/cann/ops-nn/blob/d19f966190ff0954ac050439e65361e81a375639/matmul/common/cmct/epilogue/block_epilogue_fixpipe.h#L98';
+  const shm='https://gitcode.com/cann/shmem/blob/21f679339e8f940a7bd662eaddcc59c5101969b0/';
+  const sample='https://github.com/MrMC-Sqz/ascend-a5-guide/blob/main/host_transfer.asc#L';
+  function calc(){
+    const [a,b]=inputs;
+    const sum=a.map((x,i)=>x+b[i]), c=vector()?sum:a.map((_,i)=>a[i&2]*b[i%2]+a[(i&2)+1]*b[2+i%2]);
+    const returned=vector()?sum.map(x=>Math.max(0,x)):c.slice();
+    const expected=vector()?a.map((x,i)=>x+b[i]>0?x+b[i]:0):[0,1].flatMap(i=>[0,1].map(j=>[0,1].reduce((v,k)=>v+a[2*i+k]*b[2*k+j],0)));
+    const pass=returned.every((x,i)=>x===expected[i]);
+    return {c,returned,pass};
+  }
+  const show=xs=>'['+xs.join(', ')+']';
+  function plan(){
+    const u=path==='urma',v=vector(),{c,returned,pass}=calc();
+    const entry=(tab,title,summary,actor,part,route,lines,detail,ref)=>({tab,title,summary,actor,part,route,lines:lines.map(([part,label])=>({label,part})),detail,ref});
+    return [
+      entry('输入','先在 CPU 准备两个输入',v?'把两个数组对应位置的数相加，再把负数变成 0。加法交给 NPU 0，去掉负数的 ReLU 交给 NPU 1。':'算一遍 2 × 2 矩阵乘法。取 A 的一行和 B 的一列，对应相乘再求和，就得到 C 中的一格。','CPU · DDR','cpu','start',
+        [['cpu','// CPU 填入主机内存'],['ddr','A = '+show(inputs[0])],['ddr','B = '+show(inputs[1])]],
+        v?'两张卡分工仅用于展示通信。前提是双方已建立运行上下文、任务流和通信资源，源卡知道目的卡的参与者编号。':'这里按行展示逻辑元素。实际矩阵核以更大的分块和规定布局工作，需要处理对齐和尾块。', '#ch03'),
+      entry('H2D','先把输入送进设备','CPU 依次拷贝 A 和 B。主机 DDR 仍有原数组，NPU 0 的 HBM 多了两份可供计算的输入。','CPU → NPU 0','h0','in',
+        [['ddr','// src 是主机指针'],['h0','aclrtMemcpy(dev, bytes, src, bytes,'],['h0','    ACL_MEMCPY_HOST_TO_DEVICE);']],
+        '这是两个输入分别调用的同步拷贝。方向参数无法指定内部搬运引擎。设备侧数据就绪后，再在 NPU 0 的流上启动核函数。',sample+81),
+      ...(v?[
+        entry('读入','把两组数读进核内','MTE2 从 HBM 对应的全局地址读入 A 和 B，放进向量核的 Unified Buffer。这里先搬数据，下一步才计算。','NPU 0 · MTE2','ub0','read0',
+          [['h0','// aGM、bGM 在设备全局内存'],['ub0','DataCopyPad(aUB, aGM, copy, pad);'],['ub0','DataCopyPad(bUB, bGM, copy, pad);']],
+          '示意 Ascend C 的输入阶段。示例用队列传递就绪状态，DataCopyPad 按实际长度和填充规则处理尾块。',add+82),
+        entry('相加','AIV 把对应位置相加','A 和 B 的同一列配成一对。向量单元同时处理多个位置，得到 '+show(c)+'。结果还留在核内。','NPU 0 · Vector','v0','add',
+          [['ub0','// aUB、bUB 为局部张量'],['v0','AscendC::Add(zUB, aUB, bUB, n);']],
+          'n 是参与加法的元素数。这里展示手写内核的运算语义，省略分块、队列和内部指令。不要把核内 UB 和卡间互联 UB 混用。',add+107),
+        entry('写回','把和写回本卡 HBM','MTE3 将 '+show(c)+' 从核内缓冲区写回 NPU 0 的设备内存。写完以后，通信任务就能取到这份结果。','NPU 0 · MTE3','h0','out0',
+          [['ub0','// zUB 已计算完成'],['h0','DataCopyPad(zGM, zUB, copy);']],
+          '示例通过输出队列协调计算与写回。这里假设计算核和通信核在同一流上依次执行，跨流时需显式建立依赖。',add+97),
+        entry('跨卡',u?'UDMA 按队列描述搬运':'通过映射地址分块写入',u?'NPU 0 提交工作请求。它的 UDMA 按描述从 HBM 读取结果，经 UB 互联写进 NPU 1 的 HBM。':'NPU 0 的 MTE2 把和读进核内 UB，MTE3 通过映射地址将它写入 NPU 1 的 HBM。图中间是发起方的搬运引擎。',u?'NPU 0 · URMA':'NPU 0 · UBMem','link','send',
+          u?[['h0','// src 为 NPU 0 的结果'],['link','aclshmemx_udma_put_nbi('],['h1','  dst, src, scratch, n, peer, id);']]:[['h0','// src 为 NPU 0 的结果'],['link','aclshmemx_mte_put_nbi('],['h1','  dst, src, buf, size, n, peer, id);']],
+          '参照 SHMEM 单边 put，假设已分配对称内存并满足对齐要求。'+(u?'scratch 暂存工作描述。提交成功并不保证已完成。':'buf 暂存实际数据。目标位置由本地对应的对称地址和 peer 决定。'),shm+(u?'examples/udma_demo/udma_demo_kernel.cpp#L54':'examples/shmem_perftest/mte_perftest/mte_perftest_kernel.cpp#L72')),
+        entry('同步','对端何时可以使用结果？','先确认源卡发起的写入已经完成。两边再按约定同步，NPU 1 才开始读这份数据。绿色箭头表示完成信号。','两卡 · 等待完成','h1','wait',
+          [['link',u?'aclshmemx_udma_quiet(peer);':'// 在核内等最后一次 MTE3 完成'],['cpu','// 以下由双方主机进程调用'],['cpu','aclrtSynchronizeStream(stream);'],['h1','aclshmem_barrier_all();']],
+          '主机侧屏障要求所有参与进程按同样顺序到达。本例假设每卡各一个进程，设备侧完成等待发生在相应通信核函数内部。','#ch13'),
+        entry('激活','NPU 1 把负数改成 0','MTE2 读入 '+show(c)+'。Vector 对每个数执行 max(0, x)，MTE3 把 '+show(returned)+' 写回这张卡的 HBM。','NPU 1 · AIV','v1','relu',
+          [['ub1','DataCopyPad(inUB, dst, copy, pad);'],['v1','AscendC::Relu(outUB, inUB, n);'],['h1','DataCopyPad(outGM, outUB, copy);']],
+          '这里把第二张卡的读、算、写合并成一个步骤。参考实现展示带 ReLU 的向量尾处理，实际核代码需要处理搬运和计算的同步。',relu),
+      ]:[
+        entry('L1','先把矩阵块放入 L1','NPU 0 先将两个输入块从全局内存搬到 AIC 的 L1。下一步可以按矩阵核要求的布局分别取用。','NPU 0 · MTE2','l1','l1',
+          [['h0','// 从设备全局地址读入'],['l1','DataCopy(aL1, aGM, paramsA);'],['l1','DataCopy(bL1, bGM, paramsB);']],
+          '这里展示一条经 L1 的路径。AIC 可按分块重复使用输入。二维矩阵的排布、补齐和转换由具体算子决定。',cube+2199),
+        entry('L0','分成两组乘法输入','MTE1 把 A 从 L1 送到 L0A，B 送到 L0B。后面的 Cube 单元从这两块局部存储中读取操作数。','NPU 0 · MTE1','l0a','load',
+          [['l1','// 等 MTE2 写完 L1'],['l0a','LoadData(aL0, aL1, paramsA);'],['l0b','LoadData(bL0, bL1, paramsB);']],
+          '参考源码中 MTE2_MTE1 事件协调输入读写，MTE1_M 事件协调加载与矩阵乘加。',cube+2221),
+        entry('乘加','一行乘一列，累加到 L0C','点 C 的任意一格。蓝色高亮 A 的一行和 B 的一列，下面展示这一格的乘加过程。硬件可以并行处理多个格子。','NPU 0 · Cube','cube','mm',
+          [['l0a','// aL0 提供左矩阵'],['l0b','// bL0 提供右矩阵'],['cube','Mmad(cL0, aL0, bL0, params);'],['l0c','// cL0 中保留累加结果']],
+          '此处按零初值展示一次矩阵乘法。大规模计算可沿 K 维拆块，累加结果保存在 L0C。参考源码中的尺寸与本例不同。',cube+2281),
+        entry('写回','把 L0C 的结果写回 HBM','Fixpipe 按输出布局把乘积矩阵写回设备全局内存。CPU 还不能通过自己的指针直接读到这份结果。','NPU 0 · Fixpipe','h0','fix',
+          [['l0c','// 等 Cube 完成累加'],['h0','Fixpipe(cGM, cL0, params);']],
+          '参考源码把矩阵乘加用于更大算子的局部更新，另设了原子累加。此处只讲 L0C 的输出路径。',cube+2289)
+      ]),
+      entry('D2H','把结果带回主机','CPU 等待 '+(v?'NPU 1':'NPU 0')+' 完成，再从设备内存读回结果。现在 DDR 里有一份输出 '+show(returned)+'。','设备 → CPU','ddr','back',
+        [['cpu','aclrtSynchronizeStream(stream);'],[v?'h1':'h0','aclrtMemcpy(out, bytes, outGM, bytes,'],['ddr','    ACL_MEMCPY_DEVICE_TO_HOST);']],
+        '等待的是执行最后一个计算核的设备流。这里使用同步 D2H，返回成功后主机缓冲区才供校验使用。',sample+99),
+      entry('校验',pass?'每个位置都和预期一致':'发现不同的值','主机按照相同的数学规则独立计算，再把每一项与回读结果比较。'+(pass?(v?'两个元素都对上了。':'四个矩阵元素都对上了。'):'请再确认输入和输出。'),'CPU · 逐项比对','check','check',
+        [['ddr','// 回读 '+show(returned)],['check','std::equal(out, out+n, expected);']],
+        '这里的比较在浏览器中完成。为便于手算只取小整数，不模拟硬件精度、溢出、带宽或真实的核函数调度。','#ch04')
+    ];
+  }
+
+  function diagram(page){
+    const v=vector(),r=page.route,active=focus||page.part;
+    const ink='#1d3244',muted='#506477',blue='#135bb8',green='#087461',orange='#c05a0c';
+    const palette={cpu:['white','#adbfd1',ink],mem:['#fff2df','#ffa858','#a54b09'],core:['#dff6f0','#78c8b7',green],net:['#eaf2ff','#a0bdf4',blue],on:['#f1ecff','#c1afe8','#6747a5']};
+    let shapes='',links='',nodes='';
+    const box=(x,y,w,h,c,stroke='none',radius=9,t=1.4,cls='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${c}" stroke="${stroke}" stroke-width="${t}" class="${cls}"/>`;
+    const label=(x,y,s,c=ink,n=18,cls='cp-frame',weight=600)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${n}" text-anchor="middle" class="${cls}" font-weight="${weight}">${s}</text>`;
+    function chip(key,x,y,w,title,sub,kind,at){
+      const [fill,edge,fg]=palette[kind],h=64,id=key===active,on=page.lines.some(a=>a.part===key);
+      nodes+=`<g tabindex="0" role="button" aria-label="${title}，${sub}，${on?'对应代码':'查看相关步骤'}" data-cp-part="${key}" data-cp-at="${at}">`;
+      if(kind==='cpu'||kind==='core')for(let n=10;n<60;n+=9)for(const px of [x-6,x+w])nodes+=box(px,y+n,6,3,edge,'none',1);
+      if(id)nodes+=box(x-5,y-5,w+10,h+10,'#e5f1ff','#0066cc',13,2.7);
+      if(kind==='mem')for(const k of [6,3])nodes+=box(x,y+k,w,h-6,'white',edge,7);
+      nodes+=box(x,y,w,kind==='mem'?58:h,fill,edge,8,1.6,'cp-plate');
+      if(kind==='mem')for(let k=0;k<4;k++)nodes+=box(x+10+k*4,y+10,2,37,k%2?'#ffa858':orange,'none',.7);
+      const offset=kind==='mem'?10:0;
+      nodes+=label(x+w/2+offset,y+26,title,fg,20,'cp-main'+(w<115||title.length>6?' cp-small':''),650)+label(x+w/2+offset,y+48,sub,muted,15,'cp-sub',480)+'</g>';
+    }
+    function wire(d,route,kind='data'){
+      const live=route.split(' ').includes(r),col=kind==='ctrl'?blue:kind==='done'?green:orange;
+      const path=`<path d="${d}" fill="none" stroke-linejoin="round" stroke-linecap="round"`;
+      if(live)links+=path+` stroke="white" stroke-width="8"/>`+path+` stroke="${col}" stroke-width="4" marker-end="url(#cp-${kind})"/>`+path+' class="cp-flow" stroke="#fff" stroke-width="2" stroke-dasharray="3 16"/>';
+      else shapes+=path+' stroke="#b9c8d6" stroke-width="2.2"/>';
+    }
+    shapes+=box(5,7,730,96,'#f0f5f9','#c2d4e5',14);
+    chip('cpu',40,23,150,'CPU','主机处理器','cpu',0);
+    chip('ddr',275,23,190,'DDR',r==='back'||r==='check'?'结果已回读':'主机输入','mem',0);
+    chip('check',551,23,150,'校验',r==='check'?'数据一致 ✓':'等待结果',r==='check'?'core':'cpu',v?9:7);
+    wire('M202 55 H266','start','ctrl');wire('M475 55 H540','check','done');
+    if(v){
+      for(const x of [5,437])shapes+=box(x,142,298,198,'#f0f5f9','#c2d4e5',14);
+      chip('h0',72,161,167,'HBM',step<1?'等待输入':step<4?'两个输入':'相加结果','mem',4);
+      chip('h1',501,161,167,'HBM',step<5?'等待写入':step===5?'传输中':step===6?'数据就绪':'激活结果','mem',6);
+      const u=path==='urma';
+      chip('link',321,161,98,u?'UDMA':'MTE',path==='urma'?'队列写':'映射写','net',5);
+      for(const [x,k] of [[26,0],[458,1]]){
+        chip('ub'+k,x,256,107,'核内 UB',step===(k?7:2)?'读入':!k&&r==='send'&&!u?'跨卡暂存':'局部缓冲','on',k?7:2);
+        chip('v'+k,x+149,256,107,'AIV',k?'ReLU':'Add','core',k?7:3);
+      }
+      shapes+=label(155,132,'NPU 0')+label(585,132,'NPU 1')+label(370,273,'UB 互联',blue,18);
+      wire('M313 93 V112 H213 V153','in');
+      wire('M527 153 V112 H427 V93','back');
+      wire('M100 233 V248',u?'read0':'read0 send');wire('M115 248 V233','out0');
+      wire('M141 288 H163','add');if(u)wire('M244 193 H312','send');else wire('M141 265 H158 V243 H364 V232','send');wire('M427 193 H492','send wait',r==='wait'?'done':'data');
+      wire('M524 233 V248','relu');wire('M573 288 H595','relu');wire('M563 248 V233','relu');
+    }else{
+      shapes+=box(5,141,730,199,'#f0f5f9','#c2d4e5',14);
+      shapes+=label(598,130,'NPU 0 · AIC');
+      chip('h0',26,161,144,'HBM',step<1?'等待输入':step<5?'矩阵 A、B':'矩阵 C','mem',5);
+      chip('l1',211,161,110,'L1','暂存输入','on',2);
+      chip('l0a',370,161,98,'L0A','矩阵 A','on',3);
+      chip('l0b',370,256,98,'L0B','矩阵 B','on',3);
+      chip('cube',544,161,139,'Cube','矩阵乘加','core',4);
+      chip('l0c',544,256,139,'L0C','累加结果','on',4);
+      wire('M314 95 V125 H100 V153','in');wire('M100 153 V125 H314 V95','back');
+      wire('M177 193 H202','l1');wire('M330 193 H361','load');wire('M266 233 V288 H361','load');
+      wire('M477 193 H533','mm');wire('M477 288 H506 V213 H533','mm');wire('M613 233 V248','mm');
+      wire('M536 309 V332 H96 V233','fix');
+    }
+    const defs=['data','ctrl','done'].map((k,i)=>`<marker id="cp-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path fill="${[orange,blue,green][i]}" d="M0,0 L10,5 L0,10 L2,5Z"/></marker>`).join('');
+    return `<svg class="cp-map" viewBox="0 0 740 347" role="group" aria-label="${page.actor}，${page.title}"><defs>${defs}</defs>${shapes}${nodes}${links}</svg>`;
+  }
+  function equation(){
+    const v=vector(),[a,b]=inputs,{c,returned}=calc(),done=step===(v?9:7),after=v&&step>=7,ready=step>=(v?3:4);
+    const result=after?returned:c,where=after?'ReLU':v?'和':'矩阵 C';
+    const values=(arr,side)=>`<div class="cp-side"><div>${side===2?where:side?'B':'A'}</div>`+arr.map((val,i)=>{
+      const sel=v?i===chosen:side===0?(i&2)===(chosen&2):side===1?i%2===chosen%2:i===chosen;
+      if(side===2)return `<button data-cp-cell="${i}" aria-pressed="${sel}" class="${done?'cp-finished':''} ${String(val).length>=4?'cp-long':''}" aria-label="选中${where}第 ${i+1} 格${ready?'，值 '+val:''}">${ready?val:'?'}</button>`;
+      return `<input type="number" step="1" min="-9" max="9" required data-cp-x="${side}" data-cp-y="${i}" aria-label="输入 ${side?'B':'A'} 第 ${i+1} 格，整数负九到九" value="${val}" class="${sel?'cp-sel':''}">`;
+    }).join('')+'</div>';
+    const n=x=>x<0?'('+x+')':x;
+    const formula=v?a[chosen]+' + '+n(b[chosen]):[0,1].map(k=>n(a[(chosen&2)+k])+' × '+n(b[k*2+chosen%2])).join(' + ');
+    const text=after?`max(0, ${c[chosen]}) = <b>${returned[chosen]}</b>`:formula+' = <b>'+(ready?c[chosen]:'?')+'</b>';
+    return `<div class="cp-equation">${values(a,0)}<span>${v?'+':'×'}</span>${values(b,1)}<span>${after?'→':'='}</span>${values(result,2)}</div><div class="cp-formula">${text}</div>`;
+  }
+
+  function exam(page){
+    const extra=page.ref.startsWith('#')?'相关章节 →':'参考代码 ↗';
+    return `<div class="cp-hint"><span>${page.actor}</span>${ui.evidence('架构推演')}</div>
+      <div aria-live="polite"><h2>${page.title}</h2><p>${page.summary.replace(/\b(AIV|UDMA|MTE2|MTE3|AIC|HBM|DDR|UB|CPU|NPU)\b/g,t=>ui.tip(t))}</p></div>
+      <div class="cp-loc"><span>接口示意 · 点击代码定位</span><a href="${page.ref}"${page.ref.startsWith('#')?'':' target="_blank" rel="noopener"'}>${extra}</a></div>
+      ${ui.code(page.lines,focus||page.part)}
+      ${ui.advanced?'<p class="cp-detail">'+page.detail+'</p>':''}
+      <div class="cp-note"><b>${vector()?'试试换一个数':'试试选另一格'}</b><p class="cp-detail">${vector()?'输入 −9 到 9 的整数，点右边的格子跟踪同一位置。加法后看看哪些数会被 ReLU 清零。':'在 A、B 中填入 −9 到 9 的整数。点击 C 的任意格，看参与乘法的那一行和那一列。'} 修改输入会从第一步重新开始。</p></div>`;
+  }
+  function render(preserve){
+    const pages=plan(),page=pages[step],last=step===pages.length-1,v=vector();
+    const selected=(act,value,title,yes)=>`<button data-cp-${act}="${value}" aria-pressed="${yes}">${title}</button>`;
+    root.innerHTML=style+`<div class="cp-shell">
+      <div class="cp-bar"><div class="lab-seg" role="group" aria-label="计算任务">${selected('mode','vec','双卡 Add + ReLU',v)}${selected('mode','mat','矩阵乘法 2 × 2',!v)}</div>
+        ${v?`<div class="lab-bar"><span class="cp-pick">跨卡方式</span><div class="lab-seg" role="group" aria-label="选择传输方式">${selected('path','urma','URMA',path==='urma')}${selected('path','ubmem','UBMem',path==='ubmem')}</div></div>`:'<span class="cp-pick">单卡 · 矩阵核 AIC</span>'}
+      </div>
+      <div class="cp-stepnums" role="group" aria-label="跳到任意一步">${pages.map((p,i)=>`<button data-cp-jump="${i}" aria-label="第 ${i+1} 步，${p.title}" class="${i<step?'cp-past':''}"${step===i?' aria-current="step"':''}><span>${i+1}</span>${p.tab}</button>`).join('')}</div>
+      <div class="lab-grid">
+        <div class="lab-card cp-chart">
+          <div class="cp-name"><b>${step+1} / ${pages.length}　${page.title}</b><span class="lab-muted">点部件查看对应代码</span></div>
+          ${diagram(page)}
+          <div class="cp-pad">${equation()}</div>
+          <div class="cp-play">
+            <div><button data-cp-act="reset" title="恢复示例输入">重置</button><button data-cp-act="play">${interval?'暂停':'自动演示'}</button></div>
+            <div><button data-cp-act="prev" ${step?'':'disabled'}>上一步</button><button class="lab-primary" data-cp-act="next">${last?'重播':'下一步 →'}</button></div>
+          </div>
+        </div>
+        <div class="lab-card cp-explain">${exam(page)}</div>
+      </div>
+      <div class="cp-trail">在浏览器中演算，图示逻辑通路。代码省略对齐、初始化与部分同步，不可直接运行。　${v?'<a href="#compare">比较跨卡方式 →</a>':'<a href="#ch03">认识核内存储 →</a>'}</div>
+    </div>`;
+    if(preserve)$(preserve)?.focus({preventScroll:true});
+  }
+  function setStep(n,keep){
+    stop();focus='';step=n;render(keep);
+  }
+  function toggle(){
+    if(interval)stop();
+    else {
+      const end=plan().length-1;
+      if(step===end)step=0;
+      interval=setInterval(()=>{focus='';step++;if(step>=end)stop();render()},3600);
+    }
+    render('[data-cp-act="play"]');
+  }
+  function clicked(e){
+    if(e.target.closest('a')?.hash==='#compare'){
+      window.a5Transfer.prepare({from:0,to:1,mode:path,index:step===5?4:0});return
+    }
+    const node=e.target.closest('button,[data-cp-part],[data-code-part]');
+    if(!node)return;
+    const d=node.dataset;if(!Object.keys(d).some(k=>k.startsWith('cp')||k==='codePart'))return;
+    const keep=node.hasAttribute('data-code-part')?'[data-code-part="'+d.codePart+'"]':node.hasAttribute('data-cp-part')?'[data-cp-part="'+d.cpPart+'"]':Array.from(node.attributes).filter(a=>a.name.startsWith('data-cp-')).map(a=>'['+a.name+'="'+a.value+'"]').join('');
+    if(d.cpAct==='play'){toggle();return}
+    if(d.cpMode===mode||d.cpPath===path)return;
+    stop();
+    if(d.cpAct==='reset'||d.cpMode){
+      mode=d.cpMode||mode;
+      inputs=defaults[mode].map(xs=>xs.slice());
+      step=0;chosen=0;focus='';
+    }else if(d.cpPath){path=d.cpPath;focus=''}
+    else if(d.cpJump!=null){setStep(+d.cpJump,keep);return}
+    else if(d.cpCell!=null)chosen=+d.cpCell;
+    else if(d.cpAct==='next'){setStep((step+1)%plan().length,keep);return}
+    else if(d.cpAct==='prev'){setStep(Math.max(step-1,0),keep);return}
+    else if(d.cpPart||d.codePart){
+      focus=d.cpPart||d.codePart;
+      if(d.cpPart&&!plan()[step].lines.some(l=>l.part===focus))step=+d.cpAt;
+    }
+    render(keep);
+  }
+  function edits(e){
+    const input=e.target;if(!input.matches('[data-cp-x]'))return;
+    stop();const i=+input.dataset.cpX,j=+input.dataset.cpY;
+    if(!input.validity.valid){
+      $('.cp-formula').innerHTML='<span class="cp-invalid">请输入 −9 到 9 的整数</span>';
+      $('[data-cp-act="play"]').textContent='自动演示';return;
+    }
+    inputs[i][j]=input.valueAsNumber;
+    if(vector())chosen=j;
+    else chosen=i===0?(j&2)+chosen%2:(chosen&2)+j%2;
+    if(step)step=0;
+    focus='';render('[data-cp-x="'+i+'"][data-cp-y="'+j+'"]');
+  }
+  function keys(e){
+    if(e.target.matches('[data-cp-x]')&&e.key==='Enter'){e.target.blur();return}
+    if(e.target.matches('[data-cp-part]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();clicked(e)}
+  }
+  function blur(e){
+    if(e.target.matches('[data-cp-x]')&&!e.target.validity.valid){
+      e.target.value=inputs[+e.target.dataset.cpX][+e.target.dataset.cpY];
+      $('.cp-formula').innerHTML='已保留原值，请输入 −9 到 9 的整数';
+    }
+  }
+  function hidden(){if(document.hidden&&interval){stop();render()}}
+  root.addEventListener('click',clicked);
+  root.addEventListener('keydown',keys);
+  root.addEventListener('input',edits);
+  root.addEventListener('focusout',blur);
+  document.addEventListener('visibilitychange',hidden);
+  ui.cleanup(()=>{stop();root.removeEventListener('click',clicked);root.removeEventListener('keydown',keys);root.removeEventListener('input',edits);root.removeEventListener('focusout',blur);document.removeEventListener('visibilitychange',hidden)});
+  ui.refresh(()=>render());
+  if(typeof useKeys==='function')useKeys(root,by=>{
+    const index=Math.min(plan().length-1,Math.max(0,step+by));
+    setStep(index,'[data-cp-jump="'+index+'"]');
+  });
+  render();
+});
+
+
+
+
+
+// —— compare ——
+register('compare',(root,ui)=>{
+ const model=window.a5Transfer;
+ let {from,to,index,block}=model.current(),timer=null,selected=null;
+ let original=[from,to];
+ const routes=[['d2d','HBM → HBM'],['h2d','DDR → HBM'],['d2h','HBM → DDR']];
+ const dir=()=>from<0?'h2d':to<0?'d2h':'d2d';
+ const seq=['准备','入口','地址','提交/读','传输/写','等待','结束'];
+ const contrasts=[
+ '先分清三件事。数据在哪、谁发起访问、谁实际搬运。两条路线使用同一份 1 MiB 输入。',
+ '两边的接口负责启动工作。接口返回与数据可用需要分开判断。',
+ 'URMA 准备带权限的通信请求，UBMem 用可访问的地址定位内存。',
+ 'URMA 提交的是描述数据的工作项，UBMem 已经把第一块实际数据读进核内。',
+ '看橙色箭头。URMA 由通信硬件执行请求，UBMem 由 MTE3 写出核内的这一块数据。',
+ 'URMA 检查通信请求的完成，UBMem 要等最后一块数据写出，两边的等待对象不同。',
+ '目标数据相同。两条路线对通信资源、地址权限和核内暂存空间的要求不同。'
+ ];
+ const hostNotes=['普通往返和映射搬运均在八张卡上验证。URMA 展示驱动可能选用的后端，UBMem 展示实测的 AIV 访问方式。','URMA 的方向参数不指定硬件。UBMem 先向 Runtime 申请设备可以用的 DDR 地址。','URMA 注册通信段，UBMem 已经用 DDR 的别名启动向量核。',()=>from<0?'URMA 主机提交 WRITE。UBMem 路径中 NPU 已向上发读请求，数据向下进入向量核。':'URMA 主机提交 READ。UBMem 路径中 NPU 先读取本地 HBM。',()=>from<0?'URMA 数据从主机发往设备。UBMem 数据已经在芯片内，只剩写入 HBM。':'两边数据都向上。URMA 由主机请求读回，UBMem 由向量核主动写出。','主机侧 JFC 记录通信完成。AIV 侧用事件保证写完，随后主机等流同步返回。','两种校验都通过。普通拷贝的实际驱动分支未跟踪，无法据此判断哪条路径更快。'];
+ const stop=()=>{clearInterval(timer);timer=null};
+ function render(){
+  const host=dir()!=='d2d',subtitle=(host?hostNotes:contrasts)[index];
+  root.innerHTML=`<div class="lab-controls">${pills(routes,dir(),'direction')}<div class="lab-bar"><button data-cmp="flip">⇄　换向</button><a class="lab-link" href="#transfer" data-expand="pick">重新选点 →</a></div></div>
+  <div class="duo-step">${seq.map((label,i)=>`<button data-halt="${i}" aria-current="${i===index?'step':'false'}"><span>${i+1}</span>${label}</button>`).join('')}</div>
+  <div class="duo-grid ${host?'duo-host':''}">${['urma','ubmem'].map((mode,i)=>{
+    const a=model.snapshot({mode,index,block,from,to},mode);
+    const part=selected?.i===i?selected:null;
+    const extra=part?.name?model.hardware[part.name]:null;
+    const ind=part?.line;
+    const codelines=a.code.map((l,n)=>({part:String(n),label:l}));
+    return `<div class="lab-card duo-side" data-side="${i}">
+     <div class="lab-boxhead"><h2>${i?'UBMem':'URMA'}</h2>${evidence(host&&i?'实机验证':'源码确认')}</div>
+     <small>${i?'通过映射地址访问':host?'主机驱动的同步分支':'设备侧队列请求'} · ${a.actor}</small>
+     <div class="duo-graph">${a.svg}</div>
+     <h3>${extra?extra[0]:a.title}</h3>
+     <p>${extra?extra[1]:a.text}</p>
+     <div class="lab-boxhead"><small>${a.layer}</small>${external(a.href,'源码 L'+a.ref[1])}</div>
+     ${code(codelines,ind??String(a.mark[0]))}
+     ${ui.advanced?`<p class="lab-muted">${a.detail}</p><p class="lab-muted">核内 UB　${a.scratch}　·　目标　${a.result}</p>`:''}
+     <button class="lab-plain" data-expand="${mode}">在搬运演示中展开 ↗</button>
+    </div>`
+   }).join('')}</div>
+   <div class="duo-nav"><div class="duo-message">${typeof subtitle==='function'?subtitle():subtitle}</div>
+   <div class="lab-bar"><button data-cmp="reset" aria-label="重置">↺</button><button data-cmp="play">${timer?'暂停':'自动播放'}</button><button data-cmp="prev" ${!index?'disabled':''}>上一步</button><button class="lab-primary" data-cmp="next">${index===6?'再看一遍':'下一步 →'}</button></div></div>
+   ${host?`<p class="lab-muted">${evidence('待验证')} 普通拷贝校验通过。具体是否走 URMA 分支，需要跟踪驱动。</p>`:''}
+   <p class="lab-muted">两栏按教学阶段对齐，不代表真实耗时。点部件看作用，点代码看本步活跃的硬件。点内存可换向。蓝色为请求，橙色为数据，紫色为地址，绿色为完成。</p>`;
+  root.querySelectorAll('.duo-side').forEach((s,i)=>{
+    const marker=selected?.i===i?selected:null;
+    if(marker)s.querySelectorAll('[data-part],.mem-hit').forEach(p=>{
+      if(marker.name?p.dataset.part===marker.name:p.querySelector('[data-active]'))p.classList.add('lab-picked')
+    })
+  });
+ }
+ function jump(n,auto=false){if(!auto||n===6)stop();selected=null;index=Math.min(6,Math.max(0,n));block=1;render()}
+ function handle(e){
+  const b=e.target.closest('button,a[data-expand],[data-part],[data-card]');if(!b)return;
+  const {direction,cmp,halt,expand,codePart,part,card}=b.dataset;
+  if(expand){e.preventDefault();model.open({from,to,mode:expand==='pick'?model.current().mode:expand,index,block},expand==='pick');return}
+  if(direction){
+    if(direction===dir())return;
+    if(dir()==='d2d')original=[from,to];
+    const n=dir()==='d2d'?from:Math.max(from,to);
+    [from,to]=direction==='h2d'?[-1,n]:direction==='d2h'?[n,-1]:original.every(x=>x>=0)?original:[n,n===0?1:0];jump(0);return
+  }
+  if(halt!=null)return jump(+halt);
+  if(cmp==='flip'||card!=null){[from,to]=[to,from];stop();selected=null;render();return}
+  if(part||codePart!=null){
+   stop();const i=Number(b.closest('[data-side]').dataset.side);
+   selected=selected?.i===i&&selected?.name===part&&selected?.line===codePart?null:{name:part,line:codePart,i};render();
+   const node=root.querySelectorAll('.duo-side')[i].querySelector(part?'[data-part="'+part+'"]':'[data-code-part="'+codePart+'"]');
+   node?.focus({preventScroll:true});return
+  }
+  if(cmp==='play'){
+   if(timer)stop();else{if(index===6)index=0;timer=setInterval(()=>jump(index+1,true),5300)}
+   render();return
+  }
+  if(cmp)jump(cmp==='prev'?index-1:cmp==='next'?(index+1)%7:0)
+ }
+ root.onclick=handle;root.onkeydown=e=>{if(e.target.closest('svg [role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();handle(e)}};
+ ui.cleanup(stop);ui.refresh(render);useKeys(root,d=>jump(index+d));render()
+});
+
+
+
+// —— mapping ——
+register('mapping',(root,ui)=>{
+ const path='https://gitcode.com/cann/runtime/blob/e80f8ed0fc2d25908e315835d591f6e83fbeed41/docs/zh/';
+ const stages=[
+ ['分配','进程 B · NPU 1','在卡 1 上申请一块 HBM','进程 B 取得物理内存句柄，自己先映射并填入四个示例值。进程 A 现在看不到这块内存。',['aclrtMallocPhysical(&phys, size, &prop, 0);','// B 另行预留、映射并初始化数据'],69],
+ ['导出','进程 B · 主机','导出共享句柄','把 B 的物理内存句柄转换成可跨进程传递的标识。示例把 A 的进程号加入白名单。没有复制 HBM 数据。',['aclrtMemExportToShareableHandle(','  phys, ACL_MEM_HANDLE_TYPE_NONE, 0, &share);','aclrtMemSetPidToShareableHandle(','  share, &pidA, 1);'],660],
+ ['交换','两个主机进程','把句柄交给进程 A','用已建立的进程间通道交换句柄和长度等元数据。发过去的是识别信息，原始数据留在 NPU 1。',['// 由应用完成，示意伪代码','send_to_A(share, size);'],715],
+ ['导入','进程 A · NPU 0','在 A 中取得本地句柄','进程 A 用收到的标识导入同一份物理分配，再预留一段本进程可用的虚拟地址。预留没有建立访问关系。',['aclrtMemImportFromShareableHandle(','  share, deviceA, &imported);','aclrtReserveMemAddress(&base, size,','  0, nullptr, 0);'],825],
+ ['映射','进程 A · 地址空间','建立映射，暂时不授权','选用明确延迟建立可访问页表的接口。地址与物理分配已有对应关系，这时试着点「读取」，会看到权限检查拦住它。',['aclrtMemMapNoAccess(base, size,','  0, imported, 0);'],519],
+ ['授权','进程 A · NPU 0','允许设备读写','指定访问设备和读写权限，建立可访问的页表。现在可以通过 A 的地址访问 B 的那一份数据。',['aclrtMemAccessDesc desc{};','desc.location.type = ACL_MEM_LOCATION_TYPE_DEVICE;','desc.location.id = deviceA;','desc.flags = ACL_RT_MEM_ACCESS_FLAGS_READWRITE;','aclrtMemSetAccess(base, size, &desc, 1);'],1159],
+ ['读取','NPU 0 · 设备核','从映射地址读取','设备读出选中的值，放进自己的核内缓冲。右边的 HBM 没有消失，也没有自动变成左边的本地 HBM。',['// 核函数示意，按硬件粒度搬入','AscendC::DataCopy(buf, remote[off], n);'],557],
+ ['写入','NPU 0 · 设备核','观察右侧的值改变','设备把准备好的值写到对应偏移。等写入完成、两端同步后，B 从自己的地址就能看到新值。',['// 核函数示意，按硬件粒度写出','AscendC::DataCopy(remote[off], buf, n);','// 随后完成核内与跨端同步'],557],
+ ['解除','进程 A · 回收映射','解除映射并释放本地引用','停止新访问，确认已有任务完成后，A 解除映射并释放虚拟地址和导入的句柄。B 还持有原始分配，右侧数值仍然保留。',['aclrtSynchronizeStream(stream);','aclrtUnmapMem(base);','aclrtReleaseMemAddress(base);','aclrtFreePhysical(imported);'],600]
+ ];
+ let step=0,active=0,offset=0,val=42,data=[12,24,36,48],result='等待读取',message='',err=false,mode='',access=0;
+ const hex=n=>'0x'+n.toString(16).toUpperCase();
+ const constraints=['先在 NPU 1 分配物理内存。','还没有导出共享句柄。','A 尚未收到共享句柄。','请先导入句柄并预留地址。','只有地址，没有建立映射。','映射已建立，但还没有读写权限。请先点「授权」。'];
+ const reset=()=>{step=active=offset=access=0;val=42;data=[12,24,36,48];result='等待读取';message=mode='';err=false};
+ function act(i){
+  active=i;message='';err=false;mode='';
+  if(i<0)reset();
+  else if(step===9){err=true;message='地址已解除，无法继续使用。重置后可重新走一遍。'}
+  else if(i<6&&i<step){message='这一步已完成。可以查看代码，不会重复申请资源。'}
+  else if((i<6&&i!==step)||(i>=6&&i<=7&&step<6)||(i===8&&step<5)){
+   err=true;message=constraints[step]+' 状态没有改变。'
+  }else if(i===6){
+   mode='read';result=String(data[offset]);access=offset;message='读取完成。'+hex(0x8000+offset*4)+' 读到 '+result+'。';step=Math.max(7,step)
+  }else if(i===7){
+   mode='write';const old=data[offset];data[offset]=val;message='写入完成。物理块的第 '+(offset+1)+' 个值从 '+old+' 变成 '+val+'。';step=Math.max(8,step)
+  }else{step=i+1;message=i===8?'A 的地址失效，B 的数据仍存在。':stages[i][0]+'完成。'}
+  render();
+  if(err&&innerWidth<=960)root.querySelector('.va-note').scrollIntoView({block:'nearest'})
+ }
+ function draw(){
+  const va=step>=4&&step<9,map=step>=5&&step<9,accessOK=step>=6&&step<9;
+  const row=(a,i)=>`<button class="va-cell ${a?'virtual':'physical'}" data-offset="${i}" aria-pressed="${i===offset}">${a?(va?hex(0x8000+4*i):'—'):(step?data[i]:'—')}<small>${a?'偏移 +'+4*i:'B · '+(step?hex(0x3000+4*i):'—')}</small></button>`;
+  return `<div class="va-head"><div>进程 A<small>NPU 0 · 虚拟地址</small></div><div>进程 B<small>NPU 1 · HBM</small></div></div>
+   <div class="va-token"><span>${step===9?'引用已释放':step>=4?'本地句柄':step>=3?'收到 H1':'等待句柄'}</span><span>${step>=3?'←　IPC　←':'···　IPC　···'}</span><span>${step>=2?'共享句柄 H1':step?'物理句柄':'尚未分配'}</span></div>
+   <div class="va-rows">${data.map((v,i)=>row(true,i)+`<div class="va-wire ${map?'linked':''} ${i===offset?(mode||'active'):''}"><span>${i===offset?(mode==='read'?'读回 '+v:mode==='write'?'写入 '+v:accessOK?'可读写':map?'未授权':step===9?'已解除':'未映射'):''}</span><i></i></div>`+row(false,i)).join('')}</div>
+   <div class="va-status"><div><small>核内上次读回${result==='等待读取'?'':' · +'+4*access}</small><b>${result}</b></div><div><small>当前访问权限</small><b>${accessOK?'读写':map?'尚无权限':'无映射'}</b></div><div><small>物理分配</small><b>${step?'仅 1 份':'无'}</b></div></div>`
+ }
+ function render(){
+  const [name,owner,title,desc,lines,n]=stages[active];
+  const next=stages[step];
+  root.innerHTML=`<style>
+ .va-steps{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
+ .va-steps button{flex:1;min-width:78px;border-radius:12px;font-size:14px;padding:8px;white-space:nowrap}
+ .va-steps button span{font:500 13px var(--sans);margin-right:6px;color:var(--muted)}
+ .va-steps .past span{color:#087861}.va-steps button[aria-current=step]{background:#e7f1ff;border-color:var(--blue);color:var(--blue)}
+ .va-head,.va-token,.va-status{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ .va-head{font-size:19px;font-weight:600}.va-head>div:last-child{text-align:right}
+ .va-head small,.va-status small,.va-status b{display:block;font-weight:400}
+ .va-token{color:#6642aa;background:#f5f2fd;border-radius:12px;margin:15px 0;padding:10px 14px;font-size:14px}
+ .va-rows{display:grid;grid-template-columns:1fr .82fr 1fr;row-gap:10px;align-items:center}
+ .va-cell{border-radius:10px;font:600 17px var(--code);padding:8px 3px;background:#f9f8ff;border:1px solid #d9c9f2;color:#6241a5}
+ .va-cell small{display:block;font:400 13px/1.5 var(--sans);margin-top:2px}
+ .va-cell.physical{color:#a14a0a;border-color:#edb681;background:#fff5e8;box-shadow:0 3px white,0 4px #edb681}
+ .va-cell[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:1px}
+ .va-wire{position:relative;height:42px;text-align:center;display:flex;align-items:center;color:#63429e;pointer-events:none}
+ .va-wire span{font-size:13px;position:absolute;inset:0 0 auto}
+ .va-wire i{border-top:2px dashed #d0d0d7;width:100%;position:relative;margin-top:12px}
+ .va-wire.linked i{border-top:2px solid #cfc0ea}.va-wire.linked.active i{border-color:#8755ca}
+ .va-wire:is(.read,.write) i{border-width:3px;border-color:#df741e}
+ .va-wire.read i{transform:rotate(180deg)}.va-wire:is(.write,.read) i:after{content:"";position:absolute;right:0;top:-8px;border:7px solid transparent;border-left:12px solid #d96415;border-right:0}
+ .va-wire:is(.read,.write) i:before{content:"";position:absolute;top:-6px;width:10px;height:10px;border-radius:50%;background:#d15d08;animation:va-fly 1.3s ease-in-out infinite}
+ @keyframes va-fly{from{left:0}to{left:90%}}
+ .va-status{margin:22px 0 12px;padding:14px 0;border-block:1px solid var(--rule)}
+ .va-status b{font-weight:600;font-size:17px}.va-status>div{flex:1}.va-status>div:last-child{text-align:right}
+ .va-test label{font-size:14px;color:var(--muted)}.va-test input{width:70px;margin-left:8px}
+ .va-layout .va-note{margin:0}.va-layout{grid-template-rows:auto 1fr;row-gap:12px}.va-layout .lab-card:nth-child(2){grid-row:1 / span 2}.va-layout .va-note{grid-column:2;grid-row:1}@media(max-width:960px){.va-layout.lab-grid .lab-card:nth-child(2),.va-layout.lab-grid .va-note{grid-row:auto;grid-column:1}}.va-note{font-size:15px;padding:12px 14px;border-radius:12px;background:#e9f6f0;color:#0a624e;margin-bottom:15px}
+ .va-note.error{background:#fff1ea;color:#a53215}
+ .va-next{margin-top:15px}
+ @media(max-width:640px){.va-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.va-steps button{min-width:0;padding:6px 2px;min-height:36px}
+ .va-token{font-size:12px;padding-inline:8px}.va-status small,.va-head small,.va-cell small{font-size:12px}.va-status b{font-size:14px}.va-wire span{font-size:12px}.va-cell{font-size:15px}
+ .va-test{gap:6px}.va-test button{padding-inline:12px}.va-test input{width:66px}.va-status{margin:15px 0}}
+ </style>
+ <div class="va-steps">${stages.map((s,i)=>`<button data-op="${i}" class="${i<step&&i<6?'past':''}" aria-current="${i===active?'step':'false'}"><span>${i<step&&i<6?'✓':i+1}</span>${s[0]}</button>`).join('')}</div>
+ <div class="va-layout lab-grid"><div aria-live="polite" class="va-note ${err?'error':''}">${message||'按顺序执行，或直接点「读取」试试跳步。'}</div><div class="lab-card"><div id="va-board">${draw()}</div><div class="lab-bar va-test"><label>写入值<input id="va-val" type="number" min="0" max="255" value="${val}"></label><button data-op="6">读取</button><button data-op="7">写入</button><button data-op="-1" class="lab-plain">↺ 重置</button></div>
+ <p class="lab-muted">点选任意一行改变偏移量。地址和数值均为教学示例，右侧小字是 B 的虚拟地址。</p>
+ <div class="lab-boxhead va-next">${evidence('架构推演')}<button data-op="${next?step:-1}" class="lab-primary">${next?'下一步 · '+next[0]+' →':'重新开始 ↺'}</button></div></div>
+ <div class="lab-card">
+ <div class="lab-boxhead"><small>${owner}</small>${evidence(active===2||active===6||active===7?'架构推演':'源码确认')}</div>
+ <h2 style="margin-top:12px">${title}</h2><p>${desc}</p>
+ ${code(lines.map(label=>({label,part:String(active)})),String(active))}
+ <p class="lab-muted">点代码定位对应关系。${external(path+'api_ref/11-04_virtual_memory_management.md#L'+n,'Runtime 接口')}　${external(path+'dev_guide/07_inter_process_communication.md#L198','跨进程示例')}</p>
+ <h3>为什么有两个地址？</h3>
+ <p class="lab-muted">两个进程可用不同的 ${tip('VA')} 指向同一块物理内存。${tip('PA')} 没有展示。权限决定 A 能不能读写。</p>
+ ${ui.advanced?`<p>选中第 ${offset+1} 个 32 位值，偏移为 ${offset} × 4 字节。A 的 ${hex(0x8000+offset*4)} 与 B 的 ${hex(0x3000+offset*4)} 在映射生效时指向同一位置。真实分配大小需要按设备粒度对齐。</p><p class="lab-muted">这里用 Runtime 虚拟内存接口解释映射关系。跨卡另需平台支持、进程授权，并按设备要求通过 aclrtDeviceEnablePeerAccess 等开启对端访问。SHMEM 的对称分配还要求各参与者遵守分配顺序，用对象偏移定位远端。示例省略错误检查，单个数字仅代表批量访存中的一个元素。</p>`:''}
+ <a href="#ch14">了解地址共享 ↗</a></div></div>`
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {op,offset:choice,codePart}=b.dataset;
+  if(choice!=null){offset=+choice;mode='';message='已选第 '+(offset+1)+' 个值，字节偏移为 '+offset*4+'。';err=false;render()}
+  if(op!=null){
+   const input=root.querySelector('#va-val');
+   if(+op===7&&(!input.value||!input.checkValidity())){input.required=true;input.reportValidity();return}
+   if(input.value&&input.checkValidity())val=+input.value;
+   act(+op)
+  }
+  if(codePart!=null){const target=root.querySelector(active<4?'.va-token':active===5?'.va-status':'.va-rows');target.style.outline='2px solid var(--blue)';target.style.outlineOffset='4px';target.scrollIntoView({block:'nearest'})}
+ };
+ root.oninput=e=>{if(e.target.id==='va-val'&&e.target.value&&e.target.checkValidity())val=+e.target.value};
+ ui.refresh(render);render()
+});
+
+
+
+// —— jetty ——
+register('jetty',(root,ui)=>{
+ const ref='https://gitcode.com/openeuler/umdk/blob/42fb4ca693e2c30d3b183292f549bfcf96eadf8a/src/urma/examples/urma_sample.c#L';
+ const init=()=>({jetty:false,reg:false,recv:0,a:17,b:63,inbox:null,op:'WRITE',sq:[],cq:[],id:1,rw:true,last:'',sel:'create',picked:null,error:false,events:[],focus:''});
+ let s=init();
+ const ops=['WRITE','READ','SEND'];
+ const spec={
+  create:['创建端点','两端各建一个 Jetty，关联发送、接收和完成资源。这里合并了创建上下文、交换端点信息和导入目标端点。',270,['jfc = urma_create_jfc(ctx, &cq_cfg);','local = urma_create_jetty(ctx, &cfg);','peer = urma_import_jetty(ctx, &remote, token);'],'endpoint'],
+  reg:['注册内存段','把 A、B 的数据缓冲和 B 的收件缓冲注册为可用的段。A 导入 B 的目标段信息后，才可以指定 B 的地址进行单边操作。',301,['seg = urma_register_seg(ctx, &cfg);','// 交换段信息，再导入对端段','remote = urma_import_seg(ctx, &info,','    token, 0, flags);'],'buffers'],
+  recv:['为 SEND 准备接收位置','B 先提交接收请求，提供缓冲区。SEND 由接收端决定落点。单边 READ 与 WRITE 不需要消耗这个接收请求。',636,['urma_post_jetty_recv_wr(','    jettyB, &recv_wr, &bad_recv);'],'recv'],
+  post:['提交工作请求','发送端提交 WR。库把请求转为队列里的 WQE，并通知硬件。蓝格是描述符，数据仍在缓冲区。',865,[],'sq'],
+  ring:['通知硬件','这里慢放提交接口内部的动作。门铃告诉设备有几条新工作可取，真正的软件可能合并通知。',875,['// 驱动或用户态提供者内部示意','publish_work_entries();','ring_doorbell(new_tail);'],'door'],
+  run:['执行队头任务','硬件根据操作码和缓冲区描述搬运数据。本例每个请求都启用完成通知。执行结束时，A 的 JFC 里会增加一条完成记录。',875,['// 硬件按已提交的工作项执行','// 应用不需要调用第二个拷贝接口'],'data'],
+  poll:['取走完成记录','从 A 的 JFC 最多取一条完成记录，核对关联标识和状态。返回 0 表示当前没有记录。',396,['int n = urma_poll_jfc(jfc, 1, &cr);','if (n == 1) {','  // 检查 cr.status 和 cr.user_ctx','}'],'cq']
+ };
+ const desc={WRITE:'A 指定 B 的目标段和地址，把本地值写过去。',READ:'A 发读请求，B 的数据返回 A。源和目标地址与 WRITE 相反。',SEND:'A 只指定消息，B 从预先投递的接收缓冲中取出位置。'};
+ const what={endpoint:'Jetty 是 URMA 提供的端点对象。图中展示了 A 的 JFS 发送队列、B 的 JFR 接收资源和 A 的 JFC 完成队列。',buffers:'SGE 指向已注册的缓冲区，包含地址、长度和内存段信息。本例每条消息为一个 4 字节整数。',sq:'SQ 保存尚未执行的工作项。深色项已通知硬件，浅蓝色项仍在等门铃。点击带编号的小格可检查它的请求。',cq:'JFC 关联完成队列。绿色 CQE 保存请求标识和状态，不包含被搬运的 4 字节数据。',door:'门铃只发布新工作。敲完门铃不代表数据已经到达。',data:'橙色箭头表示数据方向。READ 的请求从 A 到 B，数据从 B 到 A。',recv:'JFR 管理 B 的接收请求，每个 SEND 会用掉一个可用的接收位置。这里仅画一个位置，B 的接收完成记录单独处理。'};
+ function put(key,text,error=false){
+  s.sel=key;s.focus=spec[key][4];s.last=text;s.error=error;s.picked=null;
+  s.events.unshift(text);s.events=s.events.slice(0,6);
+ }
+ function apply(key){
+  const fail=msg=>put(key,msg,true);
+  if(key==='create'){if(s.jetty)return fail('端点已经存在。');s.jetty=true;return put(key,'A 和 B 的端点都已就绪。')}
+  if(!s.jetty)return fail('还没有端点。请先创建 Jetty。');
+  if(key==='reg'){if(s.reg)return fail('本例的缓冲区已注册。');s.reg=true;return put(key,'内存已注册，B 的目标段已导入。')}
+  if(key==='poll'){
+   const req=s.cq.shift();return req?put(key,'取到 #'+req.id+' 的完成记录，状态为成功。'):put(key,'返回 0。此刻队列里没有完成记录。')
+  }
+  if(!s.reg)return fail('本例禁止内联。请先注册段，提供有效缓冲区。');
+  if(key==='recv'){if(s.recv)return fail(s.sq.some(r=>r.op==='SEND')?'接收位置已被占用。先执行排队的 SEND，再投递新的接收位置。':'唯一的接收位置已就绪，无需重复投递。');s.recv=1;return put(key,'B 已投递一个空闲的接收缓冲。')}
+  if(key==='post'){
+   if(s.sq.length>=4)return fail('SQ 已满。请通知硬件并执行队头任务，腾出位置。');
+   if(s.op==='WRITE'&&!s.rw)return fail('权限预检未通过。请恢复 B 的远端写权限，或改用 READ。');
+   if(s.op==='SEND'&&!s.recv)return fail('缺少接收位置。先让 B 投递接收缓冲，再发 SEND。');
+   if(s.op==='SEND'&&s.sq.some(r=>r.op==='SEND'))return fail('接收位置已被占用。先执行队列中的 SEND，再投递新的接收位置。');
+   const req={id:s.id++,op:s.op,rung:false};
+   s.sq.push(req);put(key,'#'+req.id+' 已排入 SQ。点「敲门铃」继续展开提交动作。');s.picked=req;return
+  }
+  if(key==='ring'){
+   const n=s.sq.filter(r=>!r.rung).length;if(!n)return fail('没有尚未通知的工作项。');
+   s.sq.forEach(r=>r.rung=true);return put(key,'已通知 '+n+' 条新工作。数据还没有移动。')
+  }
+  if(key==='run'){
+   const req=s.sq[0];if(!req)return fail('发送队列为空。请先提交请求。');
+   if(!req.rung)return fail('工作项尚未对硬件发布。先敲门铃。');
+   if(s.cq.length>=4)return fail('教学模型暂停执行，避免覆盖未取的记录。先 Poll 一条完成。');
+   if(req.op==='WRITE')s.b=s.a;
+   if(req.op==='READ')s.a=s.b;
+   if(req.op==='SEND'){s.inbox=s.a;s.recv--}
+   s.sq.shift();s.cq.push(req);
+   put(key,'#'+req.id+' '+req.op+' 已执行。'+(req.op==='READ'?'A 读回 '+s.a:req.op==='WRITE'?'B 写入 '+s.b:'B 收件缓冲收到 '+s.inbox)+'。本端新增一条完成记录。');
+   s.picked=req
+  }
+ }
+ function next(){
+  if(!s.jetty)return 'create';if(!s.reg)return 'reg';
+  if(s.cq.length)return 'poll';
+  if(s.sq.length)return s.sq[0].rung?'run':'ring';
+  if(s.op==='SEND'&&!s.recv)return 'recv';
+  return 'post'
+ }
+ function drawQueue(kind,label){
+  const q=s[kind];
+  return `<div class="jq-line" data-zone="${kind}"><button class="jq-label" data-explain="${kind}">${label}<small>${q.length} / 4</small></button>${Array.from({length:4},(_,i)=>{
+    const row=q[i];return row?`<button data-item="${kind},${i}" class="jq-item ${kind==='cq'?'record':row.rung?'sent':'prepared'}" aria-pressed="${s.picked?.id===row.id}">#${row.id}<span>${kind==='cq'?'✓ OK':row.op}</span></button>`:'<div class="jq-empty">·</div>'
+  }).join('')}</div>`
+ }
+ function render(){
+  const n=next(),action=s.sel,focus=s.focus||spec[action][4],req=s.picked,op=req?.op||s.op;
+  const [label,help,loc,src,zone]=spec[action],line=action==='post'?({WRITE:865,READ:895,SEND:949})[op]:loc;
+  const lines=action==='post'?['urma_jfs_wr_t wr = {0};','wr.tjetty = peer;','wr.opcode = URMA_OPC_'+op+';','wr.flag.bs.complete_enable = 1;','wr.user_ctx = id;',op==='SEND'?'wr.send.src = src_sg;':'wr.rw = rw;','urma_post_jetty_send_wr(','    jettyA, &wr, &bad_wr);']:src;
+  const exec=action==='run'&&!s.error&&req&&focus==='data',button=(k,t)=>`<button data-jq="${k}" ${(k==='create'&&s.jetty||k==='reg'&&s.reg)?'disabled':''}>${t}</button>`;
+  root.innerHTML=`<style>
+ .jq-box{padding:16px 18px;background:#f3f7fc;border:1px solid #c9d9eb;border-radius:17px;margin-top:14px}
+ .jq-box button,.jq-box .jq-empty{border-radius:10px;min-width:0;padding:7px}
+ .jq-endpoints,.jq-line,.jq-lane{display:grid;align-items:stretch;gap:9px}
+ .jq-endpoints,.jq-lane{grid-template-columns:1fr 1.28fr 1fr;align-items:center}
+ .jq-endpoints button,.jq-lane button{font-size:15px;line-height:1.4;font-weight:600}
+ .jq-endpoints span,.jq-lane span{font-size:13px;display:block;text-align:center;color:var(--muted)}
+ .jq-endpoints button{color:#2058ac;border:1px solid #afc6ee}
+ .jq-lane{margin:18px 0}
+ .jq-lane button{background:#fff3df;color:#a65008;box-shadow:0 3px white,0 4px #eda04b;border:1px solid #eebe83}
+ .jq-lane button b{display:block;font:600 26px var(--code);color:inherit;margin:4px 0}
+ .jq-cross{position:relative;text-align:center;padding:4px;display:grid;gap:4px}
+ .jq-cross i{position:relative;border-top:2px solid #a9bcd3;margin:4px 1px}
+ .jq-cross .going{border-color:#2467cc}
+ .jq-cross .moving{border-color:#d26514}
+ .jq-cross .back{transform:rotate(180deg)}
+ .jq-cross :is(.going,.moving):after{content:"";position:absolute;top:-6px;right:-2px;border:5px solid transparent;border-right:0;border-left:9px solid #2467cc}
+ .jq-cross .moving:after{border-left-color:#d26514}
+ .jq-cross .moving:before{content:"";position:absolute;border-radius:4px;top:-5px;width:12px;height:8px;background:#d26514;animation:jq-slide 1.15s linear infinite}
+ @keyframes jq-slide{from{left:0}to{left:90%}}
+ .jq-line{grid-template-columns:1.5fr repeat(4,minmax(0,1fr));margin-block:12px;min-height:58px}
+ .jq-line span,.jq-line small{display:block;font-size:12px;line-height:1.5}
+ .jq-line .jq-label{background:transparent;border:0;font-weight:600;font-size:14px}
+ .jq-empty{display:grid;place-items:center;border:1px dashed #b8c6d6;color:#61748c}
+ .jq-item{font-weight:600}
+ .jq-line .record{color:#056355;background:#d9f6ee;border-color:#69c2a8}
+ .jq-line .sent,.jq-line .sent:hover{background:#165cc0;color:white}
+ .jq-line .prepared{background:#dfedff;color:#1852a0;border-color:#87b3e5}
+ .jq-line .jq-item[aria-pressed=true],.jq-box .jq-hit{outline:2px solid #0066cc;outline-offset:2px;border-radius:10px}
+ .jq-sub{display:flex;justify-content:space-between;gap:12px}
+ .jq-sub button{flex:1;color:var(--muted);font-size:14px;min-height:40px}
+ .jq-controls{margin-top:15px;gap:7px}
+ .jq-controls button{font-size:14px;padding-inline:12px}
+ .jq-msg{padding:12px;border-radius:10px;background:#e9f5f2;font-size:15px;color:#0b6454;margin-top:12px}
+ .jq-msg.err{background:#fff1ea;color:#a53115}
+ .jq-readout{font-size:14px;padding:10px 0;border-top:1px solid var(--rule);color:var(--muted)}
+ .jq-panel label{font-size:14px;display:inline-flex;align-items:center;gap:6px}
+ .jq-panel input[type=number]{width:62px}
+ @media(max-width:580px){
+ .jq-box{padding:10px}.jq-line,.jq-endpoints,.jq-lane{gap:5px}
+ .jq-endpoints button,.jq-lane button,.jq-line .jq-label,.jq-line .jq-item,.jq-sub button{font-size:12px;padding:6px 0}
+ .jq-endpoints span,.jq-lane span,.jq-line .jq-item span{font-size:11px}
+ .jq-line{grid-template-columns:1.3fr repeat(4,minmax(0,1fr))}
+ .jq-sub{gap:6px}.jq-controls button{font-size:13px;padding:7px 9px}
+ }</style>
+ <div class="lab-controls">${pills(ops.map(o=>[o,o]),s.op,'opcode')}<div class="lab-bar"><button data-jq="reset">↺ 重置</button><button class="lab-primary" data-jq="${n}">下一步 · ${({create:'创建 Jetty',reg:'注册段',recv:'投递接收',post:'提交 '+s.op,ring:'敲门铃',run:'执行',poll:'Poll 完成'})[n]} →</button></div></div>
+ <div class="lab-grid"><div class="lab-card jq-panel">
+ <div class="lab-boxhead"><h2>${op}　<span style="font-size:15px;font-weight:400">${op==='READ'?'B → A':op==='SEND'?'A → 收件缓冲':'A → B'}</span></h2>${evidence('架构推演')}</div>
+ <p>${desc[op]}${op!==s.op?' 下次提交为 '+s.op+'。':''}</p>
+ <div class="jq-box">
+  <div class="jq-endpoints" data-zone="endpoint"><button data-explain="endpoint">A · Jetty</button><span>${s.jetty?'端点已就绪':'尚未创建'}</span><button data-explain="endpoint">B · Jetty</button></div>
+  <div class="jq-lane" data-zone="buffers">
+   <button data-explain="buffers">A 缓冲<b id="jq-value-a">${s.a}</b><span>${s.reg?'已注册':'未注册'}</span></button>
+   <div class="jq-cross" data-zone="data"><span>${exec?op+' 请求':'UB 互联'}</span><i class="${exec?'going':''}"></i><i class="${exec?'moving'+(op==='READ'?' back':''):''}"></i><span>${exec?op==='SEND'?'消息到收件缓冲':'数据 · 4 B':'等待传输'}</span></div>
+   <button data-explain="buffers">${op==='SEND'?'B 收件缓冲':'B 缓冲'}<b id="jq-value-b">${op==='SEND'?s.inbox??'—':s.b}</b><span>${op==='SEND'?(s.recv?s.sq.some(r=>r.op==='SEND')?'已预留':'已投递':'无接收项'):!s.reg?'未注册':s.rw?'允许写入':'禁止远端写'}</span></button>
+  </div>
+  ${drawQueue('sq','A · SQ')}
+  <div class="jq-sub"><button data-zone="door" data-explain="door">门铃 · ${s.sq.filter(r=>r.rung).length} 条可执行</button><button data-zone="recv" data-explain="recv">B · JFR　${s.recv} / 1</button></div>
+  ${drawQueue('cq','A · JFC')}
+ </div>
+ <div class="jq-msg ${s.error?'err':''}" aria-live="polite">${s.last||'跟着「下一步」走一遍，或在下方自由操作。'}</div>
+ <div class="lab-bar jq-controls">
+ ${button('create','创建 Jetty')+button('reg','注册段')+button('recv','投递接收')+button('post','提交 '+s.op)+button('ring','敲门铃')+button('run','硬件执行')+button('poll','Poll 完成')}
+ </div>
+ <h3>试试异常情况</h3><div class="lab-bar">
+ <label><input id="jq-perm" type="checkbox" ${s.rw?'checked':''} ${s.sq.length?'disabled':''}>B 允许远端写</label>
+ <label>A 值<input type="number" min="0" max="255" id="jq-a" value="${s.a}" ${s.sq.length?'disabled':''}></label>
+ <label>B 值<input type="number" min="0" max="255" id="jq-b" value="${s.b}" ${s.sq.length?'disabled':''}></label>
+ </div><p class="lab-muted">连续提交 5 次 WRITE 试试队列满。队列中有在途请求时，禁止修改缓冲和权限。可重置后重新配置。</p>
+ </div>
+ <div class="lab-card">
+  <div class="lab-boxhead">${evidence(['ring','run'].includes(action)?'架构推演':'源码确认')}${external(ref+line,'UMDK 示例 L'+line)}</div>
+  <h2 style="margin-top:16px">${label}</h2><p>${help}</p>
+  ${code(lines.map(label=>({part:zone,label})),focus)}
+  <div class="jq-readout">${what[focus]}</div>
+  ${req?`<h3>工作请求 #${req.id} · ${req.op}</h3><p class="lab-muted">${desc[req.op]} ${tip('SGE')} 长度 4 字节，user_ctx = ${req.id}。${req.rung?'已经通知硬件。':'尚未敲门铃。'}</p>`:''}
+  <h3>一次提交里的两个动作</h3>
+  <p class="lab-muted">${tip('WR')} 由软件提交，库生成 ${tip('WQE')} 并触发 ${tip('Doorbell')}。这里把提交暂停在中间，方便你观察。应用通常只调用一次发送接口。</p>
+  ${ui.advanced?`<p class="lab-muted">示例采用深度 4、单个有序发送队列、非内联、每条请求都通知完成。左端是队头，空位在右侧。图里仅展示 A 的 ${tip('CQE')}。SEND 的接收侧还要处理自己的完成。权限和接收位置在提交前做教学预检，真实系统的报错时机取决于传输模式和实现。深度、预留与缓冲访问顺序均为教学简化，请按实际完成状态管理内存。</p><h3>最近的操作</h3>${s.events.map(t=>`<div class="jq-readout">${t}</div>`).join('')}`:''}
+  <a href="#ch08">回到 Jetty 的组成 ↗</a>　<a href="#ch11">读 liburma 示例 ↗</a>
+ </div></div>`;
+ root.querySelector('[data-zone="'+focus+'"]')?.classList.add('jq-hit')
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {jq,opcode,item,explain,codePart}=b.dataset;
+  if(jq==='reset')s={...init(),op:s.op};
+  else if(jq)apply(jq);
+  else if(opcode){s.op=opcode;s.sel=next();s.last='已切换下一次提交的操作。已排队的请求不变。';s.error=false;s.picked=null;s.focus=''}
+  else if(item){const [type,id]=item.split(',');s.focus=type;s.picked=s[type][id];s.sel=type==='cq'?'poll':'post'}
+  else if(explain||codePart){s.focus=explain||codePart}
+  else return;
+  render()
+ };
+ root.onchange=e=>{
+  const a=e.target;if(a.id==='jq-perm'){s.rw=a.checked;s.last='已调整模拟的 B 段远端写权限。';s.error=false}
+  else if(a.id==='jq-a'||a.id==='jq-b'){const end=a.id.at(-1);s[end]=Math.max(0,Math.min(255,Math.round(+a.value)));a.value=s[end];
+   if(end==='a'||(s.picked?.op||s.op)!=='SEND')root.querySelector('#jq-value-'+end).textContent=s[end];
+   return}
+  else return;
+  render()
+ };
+ ui.refresh(render);render()
+});
+
+
+
+// —— source ——
+// 按文件固定源码位置。每一行都是一个可单独查看的片段，不拼成可执行程序。
+register('source', (root, ui) => {
+  const repos={
+    py:['PyTorch','github.com/pytorch/pytorch','449b1768410104d3ed79d3bcfe4ba1d65c7f22c0'],
+    pta:['torch_npu','gitcode.com/Ascend/pytorch','3363ea59d49f3e08cfd8d4a1f532b756ccda0682'],
+    plug:['op-plugin','gitcode.com/Ascend/op-plugin','79a42714ebf7662b5a3f7361f2b86ebb3dc4a1e3'],
+    math:['ops-math','gitcode.com/cann/ops-math','30e83887638d88056b6a4162c71292bcd699a348'],
+    rt:['Runtime','gitcode.com/cann/runtime','df0de8c038924dc320e74c938f6d5ea56ee731f0'],
+    drv:['Driver','gitcode.com/cann/driver','44955dd9fd6c151f9ddf03613756b9387b7bc1fa'],
+    coll:['HCCL','gitcode.com/cann/hccl','cd92b3145ea145919ec3df6ea3b8c45f413d7842'],
+    comm:['HCOMM','gitcode.com/cann/hcomm','69d1749bc65143ef35a8385f28495501b015d6cb'],
+    sh:['SHMEM','gitcode.com/cann/shmem','21f679339e8f940a7bd662eaddcc59c5101969b0']
+  };
+  const files={
+    api:['py','torch/_torch_docs.py'],
+    schema:['py','aten/src/ATen/native/native_functions.yaml'],
+    config:['plug','op_plugin/config/op_plugin_functions.yaml'],
+    key:['pta','torchnpugen/gen_backend_stubs.py'],
+    reg:['pta','torch_npu/_init/registry/backend.py'],
+    add:['plug','op_plugin/ops/opapi/AddKernelNpuOpApi.cpp'],
+    macro:['plug','op_plugin/utils/op_api_common.h'],
+    plan:['math','math/add/op_api/aclnn_add.cpp'],
+    queue:['math','math/add/op_api/add.cpp'],
+    launch:['rt','src/runtime/core/src/task/task_submit/v200/task_david.cc'],
+    driver:['drv','src/ascend_hal/trs/core/trs_interface.c'],
+    vec:['math','math/add/op_kernel/arch35/add_dag.h'],
+    kern:['math','math/add/op_kernel/arch35/add.cpp'],
+    dist:['py','torch/distributed/distributed_c10d.py'],
+    group:['py','torch/csrc/distributed/c10d/Ops.cpp'],
+    hcclReg:['pta','torch_npu/_init/registry/distributed.py'],
+    pg:['pta','torch_npu/csrc/distributed/ProcessGroupHCCL.cpp'],
+    func:['pta','torch_npu/csrc/distributed/HcclCompile.h'],
+    coll:['coll','src/ops/all_reduce/all_reduce.cc'],
+    choose:['coll','src/ops/all_reduce/selector/all_reduce_auto_selector.cc'],
+    regAlgo:['coll','src/ops/all_reduce/algorithm/executor/ins_v2_all_reduce_sole_executor.cc'],
+    channel:['coll','src/ops/op_common/op_common.cc'],
+    hc:['comm','src/coll_communicator_mgr/api_c_adpt/coll_comm_res_c_adpt.cc'],
+    aiv:['coll','src/ops/all_reduce/algorithm/template/aiv/kernel/aiv_all_reduce_mesh_1d_oneshot.h'],
+    main:['sh','examples/udma_demo/main.cpp'],
+    demo:['sh','examples/udma_demo/udma_demo_kernel.cpp'],
+    put:['sh','include/device/gm2gm/engine/shmem_device_udma.h'],
+    ud:['sh','src/device/gm2gm/engine/shmem_device_udma.hpp'],
+    addr:['sh','src/device/shmemi_device_common.hpp']
+  };
+  const courses=[
+    {
+      name:'张量加法',call:'torch.add(a, b)',link:'#compute',more:'动手算一次 Add',
+      actors:['cpu','stream','mem','core'],
+      preview:'NPU 0 上的两个 int32 张量，按相同位置相加。',
+      steps:[
+        ['入口','PyTorch','选中张量加法','两个张量怎样配对？',
+          'a = [−2, 3]，b = [1, 4]。两个输入都已经在 NPU 0。CPU 运行 Python，先确定调用哪一种加法。',
+          '用立即执行模式，选择无 out 参数的 Tensor 重载。torch.add 的 input 对应底层 self，另一个张量对应 other。这里仅对照接口与签名，省略自动生成的绑定。',
+          [
+            ['api',358,'add(input, other, *, alpha=1, out=None) -> Tensor','cpu','默认 alpha 为 1，每个结果都等于 a 的元素加上 b 的对应元素。'],
+            ['schema',552,'add.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor','cpu','在算子定义表里找到 add.Tensor。给 b 换成一个数，就需要重新核对重载。']
+          ]],
+        ['分派','torch_npu','识别 NPU 后端','框架怎样找到 NPU 版本？',
+          'PyTorch 为扩展设备留出一个名叫 PrivateUse1 的位置。torch_npu 让它对应 NPU，按张量所在设备选择实现。',
+          '注册代码在构建时生成，后端在初始化时装载。这里回看注册依据，调用一次 add 不会重新运行生成器。配置还列出 acl_op 和 dvm 等路径。',
+          [
+            ['reg',7,'torch.utils.rename_privateuse1_backend("npu")','cpu','导入和初始化阶段建立设备名称，程序里可以使用 npu。'],
+            ['key',405,'true_backend = "PrivateUse1" if yaml_backend == "NPU" else yaml_backend','cpu','生成器将配置中的 NPU 转到 PyTorch 的扩展分派键。'],
+            ['config',917,'op_api: all_version','cpu','向上看两行就是 add.Tensor。这里沿着支持的 op_api 分支往下读。']
+          ]],
+        ['适配','op-plugin','准备结果与接口','谁分配输出张量？',
+          '插件根据两个输入的形状和类型准备结果张量。两个参数都是 NPU 张量，且新接口可用时，在这条分支调用 aclnnAdd。',
+          'add 的兼容检查可能回退到 acl_op。输入如果是 CPU 上的标量，还会看到 aclnnAdds 等变体。这里的宏封装了提交过程。',
+          [
+            ['add',111,'at::Tensor result = npu_preparation::apply_tensor_without_format(…)','mem','为返回值准备设备存储。拿到输出张量对象时，还要继续安排计算。'],
+            ['add',114,'add_out_npu_nocheck(self, other, alpha, result);','cpu','把输入、系数和输出放入同一个调用，继续读这个辅助函数。'],
+            ['add',70,'EXEC_NPU_CMD(aclnnAdd, self, other, alpha, result);','cpu','找到宏的第一个参数 aclnnAdd，下一步从这个名字找到配套的工作区查询。']
+          ]],
+        ['计划','ACLNN','组装执行计划','加法为什么还要查询空间？',
+          '以任务队列选项为 2 且没有命中缓存为例。主机先询问需要多少临时空间，再拿到这次计算的执行计划。',
+          '对本例的同类型输入，alpha = 1。第一阶段经 l0op::Add 选择实现。满足 AI Core 条件时，将 Add 加到执行计划。这里的 l0op 是软件分层名称。',
+          [
+            ['macro',412,'GetOpApiFuncAddr(#aclnn_api "GetWorkspaceSize")','cpu','把名称拼起来得到 aclnnAddGetWorkspaceSize，查询阶段还会返回 executor。'],
+            ['plan',405,'l0op::Add(selfWithStride, otherWithStride, uniqueExecutor.get())','cpu','在同类型、系数为 1 且支持带步长输入时，进入 l0op::Add。'],
+            ['queue',105,'ADD_TO_LAUNCHER_LIST_AICORE(Add, OP_INPUT(self, other), OP_OUTPUT(addOut))','cpu','将 AI Core 任务加入计划。其他类型和平台也可能有 AI CPU 分支。'],
+            ['plan',514,'*workspaceSize = uniqueExecutor->GetWorkspaceSize();','mem','得到额外工作区的字节数。数值为零时，插件可以跳过临时工作区分配。']
+          ]],
+        ['提交','ACLNN','交给当前流','计划要在哪条流上执行？',
+          '主机把工作区、计划和当前流交给执行接口。流用来安排相关任务的先后顺序。代码返回时，设备的运算可能还在进行。',
+          '示例沿 EXEC_NPU_CMD_V2 的常规路径读到 CommonOpExecutorRun。计划怎样转成特定版本的底层任务，单凭这个入口无法还原。',
+          [
+            ['macro',428,'auto acl_stream = c10_npu::getCurrentNPUStream().stream(false);','cpu','主机先取当前设备的流句柄。'],
+            ['macro',469,'api_ret = opApiFunc(workspace_addr, workspace_size, executor, acl_stream);','stream','这里的函数指针指向执行阶段的 aclnnAdd。'],
+            ['plan',718,'return CommonOpExecutorRun(workspace, workspaceSize, executor, stream);','stream','在 CANN 的 aclnnAdd 实现中，执行计划和流一起传给公共执行器。']
+          ]],
+        ['队列','Runtime 与驱动','对照任务下发示例','任务怎样到达设备？',
+          '单独看 Runtime 中一种发送任务的实现。主机生成队列项，驱动根据队列信息找到目标。这里发送的是任务描述，输入张量仍在设备端。',
+          '这是独立源码对照，不能据此认定上一步必经 DavidSendTask。该实现还区分软件队列和自动拆分队列。即使驱动用 URMA 下发任务，也不能由此推断加法在做跨卡通信。',
+          [
+            ['launch',564,'ToConstructDavidSqe(taskInfo, sqeAddr, sqeInfo);','cpu','Runtime 组织任务描述。这个队列属于任务调度，与 SHMEM 中的通信发送队列用途不同。'],
+            ['launch',612,'drvError_t drvRet = halSqTaskSend(devId, &sendInfo);','stream','普通提交分支把任务队列信息传入驱动接口。'],
+            ['driver',1055,'sq_info = trs_get_sq_info(devId, info->tsId, info->type, info->sqId);','stream','驱动用设备编号、调度器编号等信息查找正确的队列。'],
+            ['driver',1076,'ret = trs_sq_task_send_urma(devId, info, sq_info);','stream','若连接类型为 UB，这个普通任务分支用 URMA 发送任务描述。相加的两个数组仍在同一张卡上。']
+          ]],
+        ['计算','设备核函数','向量单元逐项相加','在哪里真正做加法？',
+          '回到 Add 的 arch35 设备实现。看本例 int32 的无转换分支，两个输入按位置读入，向量加法得到 [−1, 7]，再写到输出。',
+          'AddWithoutCastCompute 通过模板描述数据依赖，由 BroadcastSch 处理调度。这里展示的是设备源码，最终指令和每个核的分块需要另查编译结果或运行轨迹。',
+          [
+            ['kern',53,'using OpDag = AddOp::AddWithoutCastCompute<DTYPE_X1>::OpDag;','core','这条分支选择无需类型转换的计算图。不同数据类型可能选中其他模板。'],
+            ['vec',34,'using OpAddRes = Bind<Vec::Add<T>, OpInputX1, OpInputX2>;','core','向量加法同时描述两组元素。−2 + 1 得到 −1，3 + 4 得到 7。'],
+            ['vec',36,'using OpCopyOut = Bind<Vec::CopyOut<T>, Placeholder::Out0<T>, OpAddRes>;','mem','把结果写到第一个输出对应的设备存储。此时无需把结果拷回主机。']
+          ]]
+      ]
+    },
+    {
+      name:'集合通信',call:'torch.distributed.all_reduce(x)',link:'#compare',more:'比较两种搬运方式',
+      actors:['cpu','stream','link','core'],
+      preview:'两个进程各用一张卡，已经建立 HCCL 进程组。',
+      steps:[
+        ['入口','PyTorch','提出求和请求','谁应该得到相加的结果？',
+          '0 号进程有 [1, 2]，1 号进程有 [3, 4]。两边都调用 all_reduce，默认求和。完成后两张卡的原张量都应变成 [4, 6]。',
+          '以两个浮点张量、非合并提交为例。默认 async_op 为 False，若返回了 Work 对象，Python 会调用 work.wait()。注意后端与设备流的同步约定。',
+          [
+            ['dist',2918,'def all_reduce(tensor, op=ReduceOp.SUM, group=None, async_op: bool = False):','cpu','每个参与进程都在自己的主机线程里执行这行 Python。'],
+            ['dist',3007,'work = group.allreduce([tensor], opts)','cpu','把本进程的张量和选项交给进程组。别的进程也必须按约定顺序参加。']
+          ]],
+        ['分派','c10d','定位通信后端','为什么走到 HCCL？',
+          '进程组保存了设备对应的通信后端。这里假设建组时选择了 hccl。PyTorch 分布式组件 c10d 用设备类型找到对应实现。',
+          '初始化期间，torch_npu 为 npu 注册 hccl。PrivateUse1 是 NPU 使用的扩展设备分派键。使用其他后端时，后面的实现也会改变。',
+          [
+            ['hcclReg',18,'return torch_npu._C._distributed_c10d.ProcessGroupHCCL(…)','cpu','回看建组阶段，辅助函数创建 NPU 的 HCCL 进程组对象。'],
+            ['group',181,'process_group->getBackend(c10::DeviceType::DEV)->allreduce(…)','cpu','这里的 DEV 由宏展开确定。张量所在设备决定了向哪个后端发请求。'],
+            ['group',194,'IMPL_ALLREDUCE(PrivateUse1)','cpu','PyTorch 为扩展设备生成对应的 AllReduce 分派实现。']
+          ]],
+        ['适配','torch_npu','取地址与通信流','张量怎样传给通信库？',
+          'NPU 后端取得输入输出地址、元素个数、类型和求和方式，连同通信域和流一起传给包装接口。',
+          'ProcessGroupHCCL::allreduce 把 tensors_cp 同时作为输入与输出列表交给 collective。包装函数 hcclAllReduce 动态查找首字母大写的 HcclAllReduce。',
+          [
+            ['pg',5290,'auto inputDataPtr = input.data_ptr();','cpu','这里只取设备地址，CPU 无需逐项读出张量。'],
+            ['pg',5303,'auto hccl_result = hcclAllReduce(…);','stream','通过回调提交到通信流。参数中还能看到 comm 和 stream.stream(false)。'],
+            ['func',153,'func = (HcclAllReduceFunc)TORCH_NPU_GET_FUNC(HcclAllReduce)','cpu','首次使用时解析 HCCL 库里的函数地址。']
+          ]],
+        ['选择','HCCL','读取拓扑和选项','所有机器都用同一套算法吗？',
+          '这里展开 HCCL 的一条常规选择路径。它读取通信配置、拓扑和数据特征，选出算法，然后安排执行。',
+          '只展开 AllReduceOutPlaceCommon 中进入通用 Selector 的多卡路径。版本、硬件、缓存命中、快速下发和回退都会改变后续流程。OutPlace 是内部路径名，Python 仍然原地更新张量。',
+          [
+            ['coll',47,'AllReduceOutPlace(sendBuf, recvBuf, count, dataType, op, comm, stream, param)','cpu','在满足版本、设备等条件时，HcclAllReduce 进入该实现，否则可能走 HcclAllReduceInner。'],
+            ['coll',198,'CHK_RET(HcclGetOpExpansionMode(comm, param));','cpu','先确定可选的执行方式，再看算法。'],
+            ['coll',234,'CHK_RET(Selector(comm, param, topoInfo, algName));','cpu','选择器将算法名写入 algName。看实际执行时应找这次选中的算法名。'],
+            ['coll',262,'CHK_RET(HcclExecOp(comm, param, topoInfo, algName, resPack));','stream','执行入口拿到算法名、拓扑信息和参数。下一步展开其中一种候选方案。']
+          ]],
+        ['分支','HCCL · 条件分支','展开一种 AIV 算法','小数据能怎样做？',
+          '假设先满足向量核算法的限制，再满足一维网状拓扑、组内规模和小数据条件。此时能在源码里找到 Mesh OneShot 分支。',
+          'AIV 是向量核。这里只展示选择器和注册表如何对应。其他分支可选 TwoShot、CCU 或 AI CPU 等方案。输入小并不能单独确定走哪一条。',
+          [
+            ['choose',680,'if (dataSize < AR_AIV_SMALL_DATA_SIZE_IN_BOARD) {','cpu','选择器还会检查前面的条件，这里只截取数据大小这一项。'],
+            ['choose',681,'selectAlgName = "AivAllReduceSoleMeshOneShot";','cpu','记下算法名，再找同名的执行器注册项。'],
+            ['regAlgo',449,'HcclCMDType::HCCL_CMD_ALLREDUCE, AivAllReduceSoleMeshOneShot, …','cpu','该注册项关联执行器和 AivTempAllReduceMesh1DOneShot 模板。']
+          ]],
+        ['通道','HCCL 与 HCOMM','获取对端缓冲区','向量核从哪里找对方的数据？',
+          '在需要新建通道的 AIV 资源准备路径中，HCCL 描述需要的通信资源，HCOMM 提供取得通道的接口。随后 HCCL 记录对端缓冲区地址。',
+          'HcclChannelAcquire 的调用在 HCCL，接口实现在 HCOMM。仅看到这个函数不能推断底层一定使用 URMA 或 UBMem。这里也没有要求调用 SHMEM。',
+          [
+            ['channel',3273,'CHK_RET(HcclChannelAcquire(…));','cpu','HCCL 把引擎、通道描述和数量交给资源接口。这一刻准备通道，尚未演算求和。'],
+            ['hc',785,'CHK_RET(CheckChannelResParams(comm, channelDescs, channels, channelNum));','link','进入 HCOMM 的 HcclChannelAcquire，先检查通道参数。此处高亮的是所配置的资源。'],
+            ['channel',3290,'buffersIn[channelDesc.remoteRank] = remoteBufferAddr;','link','回到 HCCL，按对端编号记录缓冲区地址，供后续设备代码使用。']
+          ]],
+        ['归约','AIV · OneShot','就绪后归约','怎样让两端都拿到 [4, 6]？',
+          '在这个候选核函数里，发送方把输入写到相应缓冲区并标记就绪。每个进程的设备端等齐需要的数据，按位置执行归约。',
+          'Consumer 先复制第一份，再等待并结合其余输入。这里选择 SUM。真实算法还按切片、核数和标签同步。演示没有采集这台机器的 HCCL 运行轨迹。',
+          [
+            ['aiv',28,'CpGM2GM((__gm__ T*)outputOffset, (__gm__ T*)input_, len_);','link','Producer 把这一片输入送到目标缓冲区，随后记录就绪标记。'],
+            ['aiv',44,'WaitFlag(rank_, waitRank, curTag_);','core','Consumer 按轮次检查来源，不能提前读取未就绪的输入。'],
+            ['aiv',45,'CpGM2GM((__gm__ T*)output_, (__gm__ T*)inputOffset, len_, reduceOp_);','core','以求和为例，1 + 3 = 4，2 + 4 = 6。每一张参与卡都得到同一个结果。']
+          ]]
+      ]
+    },
+    {
+      name:'单边写入',call:'aclshmemx_udma_put_nbi(…)',link:'#jetty',more:'动手操作发送队列',
+      actors:['cpu','core','queue','dma'],
+      preview:'取 SHMEM 的 AllGather 样例，跟踪其中一次 64 B 写入。',
+      steps:[
+        ['准备','SHMEM · 主机','建立对称内存','先给数据安排位置',
+          '把两个参与者称为 PE 0 和 PE 1，各自使用一张 NPU。程序选择 UDMA 引擎，按相同顺序申请对称内存，让两边都能定位对应的数据段。',
+          '采用 examples/udma_demo 的默认 AllGather 测试，假设直连并关闭共享 Jetty。AllGather 收齐每个人的原数据，AllReduce 则要归约。两条样例相互独立。',
+          [
+            ['main',65,'attributes.option_attr.data_op_engine_type = ACLSHMEM_DATA_OP_UDMA;','cpu','主机声明要使用 UDMA 引擎。'],
+            ['main',70,'status = aclshmemx_init_attr(ACLSHMEMX_INIT_WITH_DEFAULT, &attributes);','cpu','所有参与者都要执行初始化。'],
+            ['main',79,'ptr = static_cast<uint8_t*>(aclshmem_malloc(1024));','cpu','每边申请 1,024 字节。接下来每个参与者只发自己负责的 64 字节。']
+          ]],
+        ['启动','主机到 AIV','准备 64 字节','每张卡手里有什么？',
+          '样例每个进程填入 16 个 int32，每个占 4 字节。PE 0 的第一段全是 10，PE 1 的第二段全是 11。随后各自启动向量核。',
+          'trans_size = 16，message_length = 16 × sizeof(int32_t) = 64。样例中的 gva 以 uint8_t 为单位。这里的载荷大小与搬运演示的 1 MiB 不同。',
+          [
+            ['main',111,'input[i] = (pe_id + num10);','cpu','主机准备内容，再用 H2D 拷贝到本卡负责的区间。'],
+            ['main',182,'launch_udma_all_gather(1, stream, (uint8_t*)ptr, dump, trans_size * sizeof(int32_t));','cpu','主机启动函数传入字节数，样例中 block_dim 为 1。'],
+            ['demo',63,'udma_all_gather_kernel<<<block_dim, nullptr, stream>>>(gva, dump, elements);','core','核函数声明使用向量核。下面只跟踪 PE 0 发给 PE 1 的写入。']
+          ]],
+        ['发起','SHMEM · 设备','发起非阻塞写','为什么两侧地址看起来相同？',
+          'PE 0 跳过自己，把第一段写到 PE 1 的第一段。调用时用本地对应位置表达目标，再通过参数 i 指定目标参与者。',
+          'nbi 是非阻塞接口。两个地址表达式相同，但目标属于另一个 PE。默认 WQE_PIPE 是 PIPE_MTE3。模板还提供 PIPE_S 选择。',
+          [
+            ['demo',54,'aclshmemx_udma_put_nbi(…)','core','当前核发出请求，函数返回本身还不能代替完成等待。'],
+            ['demo',55,'gva + message_length * my_pe, gva + message_length * my_pe, wqe_scratch, message_length, i, SYNC_ID','core','my_pe 为 0，i 为 1。前两个参数分别描述目标和源，第三个参数是临时缓冲区。'],
+            ['put',253,'typename T, pipe_t WQE_PIPE = PIPE_MTE3,','core','声明给出了默认提交方式，具体看下一步的实现分支。']
+          ]],
+        ['寻址','设备 · UDMA 接口','换算对端地址','发给哪块远端内存？',
+          '以本地目标地址减去本地对称堆的起点，得到偏移。再把这段偏移加到对端注册内存的起点，就能填出远端地址。',
+          '本例中第一段的段内起始位移为 0，整块分配对象相对于对称堆仍可能有偏移。这个地址填进通信描述符，不代表 CPU 可以直接解引用。',
+          [
+            ['ud',1593,'aclshmemi_udma_write_mte3<T, CONFIG>(…)','core','选择用核内缓冲区准备工作请求，再通过 MTE3 提交。'],
+            ['addr',116,'const uint64_t offset = local_ptr - heap_base;','core','假设本地对应地址为 0x1200，堆起点为 0x1000，偏移就是 0x200。'],
+            ['addr',117,'return reinterpret_cast<__gm__ uint8_t*>(remote_mr_base + offset);','core','若对端注册段起点是 0x8000，得到 0x8200。这三个地址只作算例。']
+          ]],
+        ['填单','AIV · 核内 UB','组装工作描述','核内暂存的是什么？',
+          '向量核在自己的 Unified Buffer 中组装工作描述符 WQE。它指明对端地址、本地源地址和长度等信息。待发送的 64 字节原数据还在 HBM。',
+          '此处追踪普通 WRITE。SQE 描述操作，SGE 描述本地数据段。不能把另一种内联写入的处理直接套到这个示例上。',
+          [
+            ['ud',1312,'aclshmemi_udma_fill_sqe_ctx<T, OP_CODE, …>(…)','core','填写操作与目标端信息。'],
+            ['ud',650,'sqe64[5] = reinterpret_cast<uint64_t>(aclshmemi_remote_mr_addr(…));','core','上一步换算的对端地址最终写进这个字段。'],
+            ['ud',1321,'aclshmemi_fill_sge_header_ctx(sge_ub, message_len, reinterpret_cast<uint64_t>(local_addr));','core','本地地址和 64 字节长度告诉通信硬件去哪里取数据。']
+          ]],
+        ['提交','MTE3 与 UDMA','入队并通知硬件','谁搬描述符，谁搬数据？',
+          'MTE3 把工作描述送到发送队列。确认入队后再写门铃，通知 UDMA。按架构语义，通信硬件随后把 PE 0 的数据写入 PE 1。',
+          '门铃发布新的队列位置。数据传输由硬件异步推进，源码里看不到一个逐字节搬运的主机循环。这里没有测量真实包数和时延。',
+          [
+            ['ud',1331,'aclshmemi_udma_copy_wqe_from_ub_to_sq_async<WQE_BB_CNT>(…);','queue','MTE3 正在把工作描述从核内 UB 写到发送队列 SQ。'],
+            ['ud',1333,'aclshmemi_udma_wait_wqe_copy_from_ub_to_sq<WQE_BB_CNT>(…);','queue','等描述写完，避免硬件取到不完整的请求。'],
+            ['ud',1334,'aclshmemi_udma_ring_sq_doorbell(cur_head, qp_ctx_entry);','dma','通知 UDMA 有新任务。本例的载荷从源 HBM 到目标 HBM。']
+          ]],
+        ['完成','SHMEM · 同步','等完成并校验','两边最终各有什么？',
+          '每个参与者都把自己那段写给对端。等写入完成并完成组内同步后，两张卡都应有 16 个 10 和 16 个 11。样例最后还会把数据取回主机比对。',
+          'quiet 等待相关请求完成，组内同步另有接口。共享 Jetty 时等待范围可能扩展。源码里的校验逻辑说明了预期结果，此处没有运行该测试。',
+          [
+            ['demo',56,'aclshmemx_udma_quiet(i);','core','在向量核中等待这一批请求。'],
+            ['ud',1447,'aclshmemi_udma_poll_cq(actual_pe, 0, state->cqe_cnt);','queue','直达分支轮询完成队列。回到样例后还会调用 aclshmemx_sync_vec_all。'],
+            ['main',193,'if (validate_result(ptr, n_pes, trans_size)) {','cpu','主机先等待流完成，再调用校验函数检查各段的 16 个元素。']
+          ]]
+      ]
+    }
+  ];
+
+  const actorNames={cpu:'主机 CPU',stream:'任务队列',mem:'设备 HBM',core:'向量核 AIV',link:'通信通道',queue:'通信队列',dma:'UDMA'};
+  const art={
+    cpu:'<rect x="19" y="8" width="40" height="33" rx="5"/><rect fill="#e5ecf5" x="26" y="15" width="26" height="19" rx="2.5"/><path d="M13 15h6m-6 6h6m-6 6h6m-6 6h6M59 15h6m-6 6h6m-6 6h6m-6 6h6M27 3v5m8-5v5m8-5v5m8-5v5M27 41v5m8-5v5m8-5v5m8-5v5"/>',
+    mem:'<g fill="#fff0dc"><rect x="16" y="21" width="46" height="20" rx="3"/><rect x="16" y="15" width="46" height="20" rx="3"/><rect x="16" y="9" width="46" height="20" rx="3"/></g><path d="M23 14v10m4-10v10m4-10v10m4-10v10m10-5h10"/>',
+    core:'<rect x="14" y="9" width="50" height="31" rx="5"/><g fill="#c4f2e9"><rect x="20" y="15" width="8" height="19" rx="2"/><rect x="31" y="15" width="8" height="19" rx="2"/><rect x="42" y="15" width="8" height="19" rx="2"/><rect x="53" y="15" width="5" height="19" rx="2"/></g><path d="M8 15h6m-6 6h6m-6 6h6m-6 6h6M64 15h6m-6 6h6m-6 6h6m-6 6h6"/>',
+    link:'<path d="M21 18h36M21 24h36M21 30h36"/><rect x="8" y="10" width="13" height="28" rx="3" fill="#dceaff"/><rect x="57" y="10" width="13" height="28" rx="3" fill="#dceaff"/><path stroke-width="3" d="M35 18h6M29 30h6M40 24h6"/>',
+    dma:'<rect x="15" y="8" width="48" height="33" rx="5"/><path d="M23 19h31l-6-6m6 6-6 6M55 30H24l6 6m-6-6 6-6M8 15h7m-7 6h7m-7 6h7m-7 6h7M63 15h7m-7 6h7m-7 6h7m-7 6h7"/>',
+    stream:'<rect x="9" y="17" width="60" height="20" rx="4"/><g fill="#dceaff"><rect x="14" y="21" width="9" height="12" rx="2"/><rect x="28" y="21" width="9" height="12" rx="2"/><rect x="42" y="21" width="9" height="12" rx="2"/></g><path d="M19 10h38l-5-5"/>',
+    queue:'<rect x="11" y="8" width="56" height="13" rx="3"/><rect x="11" y="28" width="56" height="13" rx="3" fill="#d9f5ef"/><path d="M25 8v13M39 8v13M53 8v13M25 28v13M39 28v13M53 28v13M15 35l2 2 4-5"/>'
+  };
+  const paint={cpu:'#4b6787',stream:'#1461c1',mem:'#a74e06',core:'#077361',link:'#1461c1',queue:'#1461c1',dma:'#1461c1'};
+  const css=`
+  .sc-layout{display:grid;grid-template-columns:minmax(275px,29%) minmax(0,1fr);gap:18px;align-items:start}
+  .sc-path{padding:12px;display:grid;gap:3px}
+  .lab-shell .sc-step{position:relative;display:flex;align-items:center;gap:14px;padding:12px;text-align:left;background:none;border:1px solid transparent;border-radius:12px;font-size:16px}
+  .lab-shell .sc-step:hover{background:var(--soft);border-color:transparent}
+  .lab-shell .sc-step[aria-current=step]{color:#005cb9;border-color:transparent;background:#edf5ff}
+  .sc-step b{font-weight:550;display:block;letter-spacing:-.02em}
+  .sc-step small{display:block;font-size:13px}
+  .sc-step[aria-current] small{color:inherit}
+  .sc-step i{flex:none;background:#fff;border:1px solid #cdced4;display:grid;place-items:center;font:500 14px/1 var(--sans);color:#5c626a;width:29px;height:29px;border-radius:50%;font-variant-numeric:tabular-nums}
+  .sc-step[aria-current] i{background:#0066cc;color:white;border-color:#0066cc}
+  .sc-step.sc-past i{color:var(--blue);border-color:var(--blue)}
+  .sc-step:not(:last-child) i:after{content:"";display:block;position:absolute;border-left:1px solid #d2d4d8;top:calc(50% + 19px);height:calc(50% - 14px)}
+  .sc-step:not(:first-child) i:before{content:"";display:block;position:absolute;border-left:1px solid #d2d4d8;bottom:calc(50% + 19px);height:calc(50% - 15px)}
+  .sc-step.sc-past i:after,.sc-step.sc-past i:before,.sc-step[aria-current] i:before{border-color:#73a6df}
+  .sc-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .sc-box .sc-top h2{margin:0}
+  .sc-kicker{color:var(--muted);font-weight:500;font-size:14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .sc-code{position:relative;background:#f5f5f7;border-radius:12px;margin-top:16px;overflow:hidden}
+  .sc-box .sc-code .lab-code{margin:0;padding:8px 0 10px;border-radius:0;font-size:13px}
+  .sc-box .sc-code .lab-code button{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);padding:7px 12px;gap:5px;align-items:baseline;word-break:break-word}
+  .sc-box .sc-code .lab-code button:before{content:attr(data-line);color:#64646d;font-size:12px;line-height:1.6;white-space:nowrap}
+  .sc-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;padding:9px 14px;border-bottom:1px solid var(--rule)}
+  .sc-code-head span{font-family:var(--code);color:#55555d;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-code-head a{flex:none;white-space:nowrap}
+  .sc-code-head span:before{content:"选中行  ·  ";font:500 13px var(--sans);color:#55555d}
+  .sc-code-head a:before{content:"打开"}
+  @media(min-width:1100px){
+    .sc-box .sc-code .lab-code button{grid-template-columns:42px minmax(0,1fr) 82px}
+    .sc-box .sc-code .lab-code button:after{content:attr(data-project);justify-self:end;color:#64646d;font:500 12px/1.5 var(--sans)}
+  }
+  @media(max-width:640px){.sc-code-head span:before{content:""} .sc-code-head a:before{content:""}}
+  .sc-actors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+  .lab-shell .sc-unit{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;justify-content:center;padding:7px 0 8px;font-size:14px;font-weight:500;line-height:1.4;background:#fafafc;border:1.5px solid transparent;border-radius:12px;transition:color .18s,border-color .18s,background .18s}
+  .sc-unit svg{display:block;width:72px;max-width:90%;height:43px;color:var(--part);transition:transform .16s}
+  .sc-unit:hover svg{transform:translateY(-2px)}
+  .lab-shell .sc-unit[aria-pressed=true]{border-color:var(--blue);color:#005cb9;background:#f1f7ff}
+  .sc-box .sc-note{margin:12px 0 0;font-size:15px;line-height:1.5}
+  .sc-note b{margin-right:8px;color:#005cb9}
+  .sc-box .sc-extra{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px;font-size:14px;color:var(--muted)}
+  .sc-extra code{font-family:var(--code);font-size:12px;background:none;white-space:normal;padding:0}
+  .sc-switch{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:0 0 14px;flex-wrap:wrap}
+  .sc-call{font:500 14px/1.45 var(--code);letter-spacing:-.02em}
+  .sc-controls{margin:16px 0 0;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+  .sc-controls .sc-count{font-size:14px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sc-guide{padding-bottom:2px}
+  .sc-short{display:none}
+  .sc-box{min-height:505px}
+  @media(max-width:900px){
+    .sc-layout{display:block}
+    .sc-path{grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:12px;gap:0;padding:5px}
+    .lab-shell .sc-step{flex-direction:column;gap:4px;padding:6px 0 4px}
+    .sc-step i{font-size:13px;width:24px;height:24px}
+    .sc-step i:before,.sc-step i:after{display:none!important}
+    .sc-step .sc-long{display:none}
+    .sc-step .sc-short{display:block;font-size:13px}
+    .sc-box{min-height:0}
+  }
+  @media(max-width:640px){
+    .sc-switch{gap:9px;margin-bottom:10px}
+    .sc-switch .lab-seg{flex-basis:100%}
+    .sc-box .sc-top{gap:8px;margin-bottom:8px}
+    .sc-call{font-size:13px;text-align:center;width:100%}
+    .sc-box .sc-code .lab-code button{grid-template-columns:33px minmax(0,1fr);padding:8px 6px;gap:4px;line-height:1.4;font-size:12px}
+    .sc-box .sc-code .lab-code button:before{font-size:11px}
+    .sc-code-head{padding:8px 10px}
+    .sc-actors{gap:4px;margin-top:10px}
+    .lab-shell .sc-unit{font-size:clamp(10px,3vw,13px);padding:6px 0;border-radius:9px}
+    .sc-unit svg{height:32px}
+    .sc-kicker{font-size:13px}
+    .sc-box .sc-note{font-size:14px}
+    .sc-controls{gap:4px;margin-top:10px}
+    .sc-controls button{padding:7px 12px;font-size:14px}
+    .sc-controls .sc-count{font-size:13px}
+    .sc-foot{margin-top:12px;line-height:1.5}
+  }`;
+  let tab=0,index=0,line=0;
+  const fileInfo=([id,n])=>{
+    const [key,path]=files[id], [repo,host,rev]=repos[key];
+    return {repo,path,rev,n,url:`https://${host}/blob/${rev}/${path}#L${n}`};
+  };
+  const terms=s=>s.replace(/\b(AI Core|CPU|AIV|UBMem|URMA|UDMA|HCCL|SHMEM|WQE|SGE|SQ|MTE3|HBM|NPU|Jetty|UB)\b/g,w=>ui.tip(w));
+  const num=n=>String(n+1).padStart(2,'0');
+  const $=sel=>root.querySelector(sel);
+  function target(actor){
+    const pages=courses[tab].steps;
+    const sequence=[index,...pages.map((_,i)=>i)];
+    for(const pos of sequence){
+      const row=pages[pos][6].findIndex(l=>l[3]===actor);
+      if(row>=0)return [pos,row];
+    }
+    return [index,line];
+  }
+  function draw(){
+    const cur=courses[tab], page=cur.steps[index];
+    const [,layer,title,heading,desc,extra,rows]=page;
+    const selected=rows[line],actor=selected[3],src=fileInfo(selected);
+    const snippet=ui.code(rows.map((l,i)=>({label:l[2],part:'sc-'+i})),'sc-'+line);
+    const steps=cur.steps.map(([s,group,t],i)=>`
+      <button type="button" class="sc-step ${i<index?'sc-past':''}" data-sc-step="${i}" ${i===index?'aria-current="step"':''} aria-label="第 ${i+1} 步，${group}，${t}">
+        <i>${i+1}</i><span class="sc-long"><small>${group}</small><b>${t}</b></span><span class="sc-short">${s}</span>
+      </button>`).join('');
+    const hardware=cur.actors.map(a=>{
+      const [i]=target(a);
+      return `<button type="button" data-sc-unit="${a}" style="--part:${paint[a]}" class="sc-unit" aria-pressed="${actor===a}" title="查看第 ${i+1} 步 · ${cur.steps[i][2]}">
+        <svg aria-hidden="true" viewBox="0 0 78 49" stroke-width="1.9" stroke="currentColor" fill="#fff" stroke-linecap="round" stroke-linejoin="round">${art[a]}</svg>
+        ${actorNames[a]}</button>`
+    }).join('');
+    root.innerHTML=`<style>${css}</style>
+      <div class="sc-switch">
+        <div class="lab-seg" role="group" aria-label="选择源码示例">
+          ${courses.map((c,i)=>`<button type="button" data-sc-course="${i}" aria-pressed="${i===tab}">${c.name}</button>`).join('')}
+        </div>
+        <div class="sc-call">${cur.call}</div>
+      </div>
+      <div class="sc-layout">
+        <div class="lab-card sc-path" role="group" aria-label="按阅读顺序选择步骤">${steps}</div>
+        <div class="lab-card sc-box">
+          <div class="sc-kicker">${ui.evidence('源码确认')} <span>${layer}</span> · <span>${title}</span></div>
+          <div class="sc-top"><h2 aria-live="polite">${heading}</h2></div>
+          <p>${terms(desc)}</p>
+          <div class="sc-code">
+            <div class="sc-code-head">
+              <span title="${src.path}">${src.repo} / ${src.path.split('/').pop()}</span>
+              <a target="_blank" rel="noopener" href="${src.url}">源码 L${src.n} ↗</a>
+            </div>
+            ${snippet}
+          </div>
+          <div class="sc-actors" role="group" aria-label="按代码涉及的硬件或资源定位步骤">${hardware}</div>
+          <p class="sc-note" aria-live="polite"><b>${actorNames[actor]}</b>${terms(selected[4])}</p>
+          ${ui.advanced?`<div class="sc-extra">${terms(extra)}<br><code>${src.repo} · ${src.rev.slice(0,8)} / ${src.path}#L${src.n}</code></div>`:''}
+          <div class="sc-controls">
+            <button type="button" data-sc-go="-1" ${index===0?'disabled':''}>← 上一步</button>
+            <span class="sc-count">${num(index)} / 07</span>
+            <button type="button" data-sc-go="1" class="lab-primary">${index===6?'重新走读 ↺':'下一步 →'}</button>
+          </div>
+        </div>
+      </div>
+      <div class="lab-foot sc-foot">
+        <span class="sc-guide">点选代码切换文件与讲解，点图标定位代码。${index===0?cur.preview:''}</span>
+        <a href="${cur.link}">${cur.more} →</a>
+      </div>
+      <details class="sc-details"><summary>源码版本与阅读范围</summary>
+        <p class="lab-muted">本页摘取不同位置的关键语句，省略部分参数和换行。顺序用于讲解，包含配置、注册和条件分支，不代表一次实机调用栈。图标标出代码涉及的硬件或资源，数据例子用于推演。</p>
+        <p class="lab-muted">对照 PyTorch 2.10.0、torch_npu 26.2.0（PyTorch 2.10.0 版）及其指定的 op-plugin。Runtime、HCCL、HCOMM 对照 v9.2.1。ops-math、Driver、SHMEM 分别固定在 30e83887、44955dd9、21f67933。各仓库独立阅读，未验证这些版本的整套编译组合。</p>
+      </details>`;
+    root.querySelectorAll('[data-code-part]').forEach((b,i)=>{
+      b.dataset.line=rows[i][1];
+      const f=fileInfo(rows[i]);
+      b.dataset.project=f.repo;
+      b.setAttribute('aria-label',f.repo+' 第 '+f.n+' 行，'+rows[i][2]);
+      b.title=`${f.repo} · ${f.path} · L${f.n}`;
+    });
+  }
+  function select(i,l=0,focus=''){
+    index=i;line=l;
+    draw();
+    if(focus)$(focus)?.focus({preventScroll:true});
+  }
+  function advance(delta,key=false){
+    if((index===0&&delta<0)||(key&&index===6&&delta>0))return;
+    const n=(index+delta)%7;
+    select(n,0,delta<0&&n===0?'[data-sc-go="1"]':`[data-sc-go="${delta}"]`);
+  }
+  function action(e){
+    if(e.target.closest('a')?.hash==='#compare')window.a5Transfer.prepare({from:0,to:1});
+    const node=e.target.closest('[data-sc-course],[data-sc-unit],[data-sc-step],[data-code-part],[data-sc-go]');
+    if(!node)return;
+    const {scCourse,scStep,scUnit,codePart,scGo}=node.dataset;
+    if(scCourse!=null){
+      tab=Number(scCourse);
+      select(0,0,`[data-sc-course="${tab}"]`);
+    }else if(scStep!=null)select(Number(scStep),0,`[data-sc-step="${scStep}"]`);
+    else if(codePart!=null)select(index,Number(codePart.slice(3)),`[data-code-part="${codePart}"]`);
+    else if(scUnit!=null)select(...target(scUnit),`[data-sc-unit="${scUnit}"]`);
+    else if(scGo!=null)advance(Number(scGo));
+  }
+  root.addEventListener('click',action);
+  ui.cleanup(()=>root.removeEventListener('click',action));
+  ui.refresh(draw);
+  if(typeof useKeys==='function')useKeys(root,delta=>advance(delta,true));
+  draw();
+});
+
+
+// —— performance ——
+// 离散事件教学模型。全部时间为假设值，用于比较相同假设下的排程。
+register('performance',(root,ui)=>{
+ const defaults={size:1024,tile:64,cores:2,depth:4,parallel:2,double:true,overlap:true,rate:24,latency:3};
+ let p={...defaults},chosen=0,zoom=1,playing=0,tick=0;
+ const colors=['#2874ce','#0a8773','#d5762c','#8362bc'];
+ const names=['读入','计算','写出','通信'],parts=['MTE2','Vector','MTE3','UB'];
+ const fmt=v=>v.toFixed(2),us=v=>fmt(v)+' μs';
+ // 每个块必须从输入缓冲读入，再计算、写出，最后通知通信硬件。
+ function plan(cfg){
+  const chunks=Math.ceil(cfg.size/cfg.tile),count=Math.min(cfg.cores,chunks),bufN=cfg.double?2:1;
+  const workers=Array.from({length:count},()=>({units:[0,0,0],buf:Array(bufN).fill(0)}));
+  const jobs=[],totals=[0,0,0,0];
+  for(let i=0;i<chunks;i++){
+    const core=i%count,worker=workers[core],slot=Math.floor(i/count)%bufN;
+    const kb=Math.min(cfg.tile,cfg.size-i*cfg.tile),bytes=kb*1024;
+    const times=[.3+bytes/80000,.4+bytes/40000,.3+bytes/80000];
+    const stages=[];let ready=worker.buf[slot];
+    for(let j=0;j<3;j++){
+     const start=Math.max(ready,worker.units[j]);
+     ready=worker.units[j]=start+times[j];totals[j]+=times[j];
+     stages.push([start,ready])
+    }
+    worker.buf[slot]=ready;jobs.push({core,i,kb,slot,stages,ready})
+  }
+  const computeEnd=Math.max(...jobs.map(j=>j.ready));
+  const slots=Array(Math.min(cfg.parallel,cfg.depth)).fill(0);
+  let linkFree=0,idle=0;
+  for(const job of [...jobs].sort((a,b)=>a.ready-b.ready||a.i-b.i)){
+   const slot=slots.indexOf(Math.min(...slots));
+   const issue=Math.max(job.ready,slots[slot],cfg.overlap?0:computeEnd);
+   const start=Math.max(linkFree,issue+cfg.latency),duration=job.kb*1024/(cfg.rate*1000);
+   idle+=start-linkFree;linkFree=start+duration;
+   job.stages.push([start,linkFree]);job.issue=issue;slots[slot]=linkFree;totals[3]+=duration
+  }
+  return {jobs,count,totals,idle,time:linkFree,computeEnd}
+ }
+ const select=(key,name,arr,lab=x=>x)=>`<label>${name}<select aria-label="${name}" data-pf="${key}">${arr.map(v=>`<option value="${v}" ${v===p[key]?'selected':''}>${lab(v)}</option>`).join('')}</select></label>`;
+ const toggle=(key,name)=>`<label class="pf-check">${name}<input type="checkbox" role="switch" data-pf="${key}" ${p[key]?'checked':''}></label>`;
+ const stop=()=>{cancelAnimationFrame(playing);playing=0};
+ function frameAt(t){
+   const chart=root.querySelector('.pf-lines');if(!chart)return;
+   chart.style.setProperty('--now',Math.min(100,t*100)+'%');
+   root.querySelector('#pf-scrub').value=Math.round(1000*t);root.querySelector('#pf-stamp').textContent=us(t*Number(chart.dataset.total));
+   for(const bar of chart.querySelectorAll('[data-start]'))bar.classList.toggle('is-future',t<+bar.dataset.start)
+ }
+ function animate(){
+  if(playing){stop();root.querySelector('#pf-play').textContent='继续';return}
+  const start=performance.now()-(tick>=1?0:tick)*7600;
+  const loop=time=>{
+    tick=Math.min(1,(time-start)/7600);frameAt(tick);
+    if(tick<1)playing=requestAnimationFrame(loop);
+    else{stop();root.querySelector('#pf-play').textContent='重播'}
+  };
+  root.querySelector('#pf-play').textContent='暂停';playing=requestAnimationFrame(loop)
+ }
+ function render(){
+  stop();tick=1;
+  const m=plan(p),base=plan({...p,double:false,overlap:false}),jobs=m.jobs,selected=jobs[chosen]||jobs[0],total=m.time;
+  const bars=(j)=>jobs.filter(a=>j===3||a.core===selected.core).map(job=>{
+   const [start,end]=job.stages[j],width=(end-start)/total*100;
+   const label='块 '+(job.i+1)+' · '+names[j]+' '+us(start)+' – '+us(end);
+   return `<button class="pf-job ${job.i===selected.i?'is-chosen':''} ${job.core!==selected.core?'other':''}" title="${label}" aria-label="${label}" data-job="${job.i}" data-start="${start/total}" style="left:${100*start/total}%;width:${width}%;background:${colors[j]}">${width*zoom>6?job.i+1:''}</button>`
+  }).join('');
+  const coreReady=m.computeEnd,usage=m.totals[3]/total,late=Math.max(0,(coreReady-jobs[0].ready));
+  const speed=base.time/total;
+  const advice=jobs.length===1?'只有 1 块，没有下一块可以重叠。试试增大总量。':!p.overlap?'通信等全部块写完才开始。打开「计算与通信重叠」，观察第一条紫色条带左移。':
+   Math.min(p.depth,p.parallel)===1?'通信一次只能有 1 个在途请求。提高队列深度和并发上限中较小的一项，让下一次请求提前准备。':usage>.8?'链路大部分时间都在传数据。继续增加核数可能收效很小，试试提高假设的链路带宽。':
+   !p.double&&jobs.length>m.count?'同一个核必须等前一块写完才能复用缓冲。打开双缓冲，对比蓝色和橙色条带的位置。':
+   late>total*.6?'最后一批块较晚才准备好。试试增加核数，看看紫色条带的间隙是否缩小。':'通信前有一段等待时间。调节分块大小或请求准备时间，看看两者怎样影响总时长。';
+  const metric=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`;
+  root.innerHTML=`<style>
+ .pf-grid{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:18px;align-items:start}
+ .pf-params label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;min-height:51px;border-bottom:1px solid var(--rule)}
+ .pf-params select{border:0;background:var(--soft);border-radius:10px;font-size:14px;min-width:104px;padding:8px 10px}
+ .pf-params [role=switch]{appearance:none;width:42px;height:25px;border-radius:50px;padding:3px;background:#b3b4ba;cursor:pointer;transition:background .22s}
+ .pf-params [role=switch]:checked{background:#087adc}
+ .pf-params [role=switch]:before{content:"";display:block;width:19px;height:19px;border-radius:50%;background:white;transition:transform .2s}
+ .pf-params [role=switch]:checked:before{transform:translateX(17px)}
+ .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+ .pf-stats div+div{padding-left:18px;border-left:1px solid var(--rule)}
+ .pf-stats b{display:block;font:600 clamp(21px,2.3vw,34px)/1.3 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+ .pf-preview{background:var(--soft);padding:12px 16px;border-radius:12px;display:grid;gap:9px}
+ .pf-preview div{display:grid;grid-template-columns:82px minmax(0,1fr) 94px;align-items:center;font-size:14px;gap:7px}
+ .pf-preview i{height:14px;border-radius:4px;background:#b6bcc5}.pf-preview div+div i{background:#2270d0}
+ .pf-preview b{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+ .pf-timeline{display:grid;grid-template-columns:74px 1fr;margin:18px 0 10px;align-items:end}
+ .pf-timeline>div{min-width:0}
+ .pf-legend span{height:50px;display:flex;flex-direction:column;justify-content:center;font-size:14px}
+ .pf-legend span small{font-size:12px;color:var(--muted)}
+ .pf-scroll{overflow-x:auto;overscroll-behavior:contain}
+ .pf-lines{position:relative;padding-top:26px}
+ .pf-lines:after{position:absolute;top:22px;bottom:0;width:1px;background:#172f4d;left:min(99.8%,var(--now));content:"";pointer-events:none}
+ .pf-chartline{position:relative;height:50px;border-top:1px solid #e6e9ed;display:flex;justify-content:space-between}
+ .pf-chartline i{height:100%;border-right:1px dashed #d3dbe2}
+ .pf-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);position:absolute;inset:0 0 auto;font-variant-numeric:tabular-nums}
+ .lab-shell .pf-job{position:absolute;top:8px;height:33px;border:1px solid white;min-height:0;border-radius:5px;padding:0;overflow:hidden;white-space:nowrap;color:white;font:600 12px var(--sans)}
+ .lab-shell .pf-job.other{opacity:.44}
+ .lab-shell .pf-job:hover,.lab-shell .pf-job.is-chosen{color:white;border-color:#15314d;box-shadow:inset 0 0 0 1px white;z-index:1}
+ .lab-shell .pf-job.is-future{opacity:.1}
+ .pf-play input{min-width:0;flex:1;height:36px}.pf-play span{width:94px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+ .pf-play button{font-size:14px;min-height:38px}
+ .pf-select{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--rule);flex-wrap:wrap}
+ .pf-select select{min-height:36px;padding-block:4px;font-size:14px}
+ .pf-times{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);margin-top:12px}
+ .pf-times div{font-size:14px;padding-left:10px;border-left:3px solid}
+ .pf-times small{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+ .pf-assume details{margin-top:16px}
+ @media(max-width:980px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.pf-params label{flex-wrap:wrap;gap:6px}}
+ @media(max-width:600px){
+ .pf-stats{gap:6px}.pf-stats small{font-size:12px}.pf-stats b{font-size:clamp(14px,4.4vw,20px)}
+ .pf-stats div+div{padding-left:6px}
+ .pf-params label{font-size:13px;padding:8px 0}.pf-params select{font-size:13px;min-width:64px;padding-inline:6px}
+ .pf-preview{padding:10px}.pf-preview div{grid-template-columns:64px 1fr 74px;font-size:12px;gap:4px}.pf-preview b{font-size:12px}
+ .pf-timeline{grid-template-columns:48px 1fr}.pf-scale{font-size:10px}
+ .pf-legend span{font-size:13px}.pf-legend span small{font-size:11px}
+ .pf-times{grid-template-columns:repeat(2,1fr)}.pf-play span{width:78px;font-size:13px}
+ .pf-play button{font-size:13px;padding-inline:10px}.pf-play{gap:6px}
+ }</style>
+ <div class="lab-controls"><div class="lab-bar">${evidence('架构推演')}<span class="lab-muted">以下为教学模型，所有速率均为假设值。</span></div><div class="lab-bar"><button data-config="serial">串行基线</button><button data-config="pipeline">开启流水线</button><button class="lab-plain" data-config="reset">↺ 重置</button></div></div>
+ <div class="pf-grid"><div class="lab-card">
+  <div class="lab-boxhead"><h2>${jobs.length} 块数据，${m.count} 个核</h2>${pills([[1,'1×'],[4,'4×'],[16,'16×']],zoom,'scale')}</div>
+  <div class="pf-stats">${metric('模拟总耗时',us(total))}${metric('相对基线',fmt(speed)+'×')}${metric('链路忙碌占比',Math.round(usage*100)+'%')}</div>
+  <div class="pf-preview"><div>串行基线<i style="width:100%"></i><b>${us(base.time)}</b></div><div>当前设置<i style="width:${100/speed}%"></i><b>${us(total)}</b></div></div>
+  <div class="pf-timeline"><div class="pf-legend">${names.map((n,i)=>`<span>${n}<small>${parts[i]}</small></span>`).join('')}</div>
+   <div class="pf-scroll"><div class="pf-lines" data-total="${total}" style="width:${zoom*100}%;--now:100%"><div class="pf-scale">${Array.from({length:5},(_,i)=>`<span>${+(total*i/4).toFixed(1)}${i===4?' μs':''}</span>`).join('')}</div>
+    ${names.map((_,j)=>`<div class="pf-chartline">${'<i></i>'.repeat(5)}${bars(j)}</div>`).join('')}</div></div>
+  </div>
+  <div class="lab-bar pf-play"><button id="pf-play">播放</button><input id="pf-scrub" type="range" min="0" max="1000" value="1000" aria-label="查看模拟时间"><span id="pf-stamp">${us(total)}</span></div>
+  <p class="lab-muted">前三行只看 AIV ${selected.core}。最后一行展示共享链路，浅色块来自其他核。点任意色块查看同一块数据的四个阶段。</p>
+  <div class="pf-select"><label>查看 <select id="pf-chunk">${jobs.map(job=>`<option value="${job.i}" ${job.i===selected.i?'selected':''}>第 ${job.i+1} 块</option>`).join('')}</select></label><small>AIV ${selected.core} · ${selected.kb} KiB · 缓冲 ${selected.slot?'B':'A'}</small></div>
+  <div class="pf-times">${selected.stages.map(([start,end],j)=>`<div style="border-color:${colors[j]}">${names[j]}<small>${fmt(start)} – ${fmt(end)} μs</small></div>`).join('')}</div>
+  <p>${advice}</p>
+ </div><div class="lab-card">
+ <h2>调整参数</h2><div class="pf-params">
+ ${select('size','数据大小',[64,256,512,1024,2048,4096],v=>v<1024?v+' KiB':v/1024+' MiB')}
+ ${select('tile','每块大小',[16,32,64],v=>v+' KiB')}
+ ${select('cores','AIV 核数',[1,2,4,8,16])}
+ ${select('depth','队列深度',[1,2,4,8,16])}
+ ${select('parallel','并发上限',[1,2,4,8,16])}
+ ${toggle('double','核内双缓冲')}
+ ${toggle('overlap','计算与通信重叠')}
+ ${select('rate','链路带宽',[8,16,24,48,96],v=>v+' GB/s')}
+ ${select('latency','请求准备时间',[0,1,3,6,10],v=>v+' μs')}
+ </div>
+ <p class="lab-muted">每核 ${p.double?2:1} 个暂存块。共享链路最多有 ${Math.min(p.depth,p.parallel)} 个在途请求。核数越多，分到每核的块越少，实际启用核数不超过块数。</p>
+ <div class="pf-assume"><details ${ui.advanced?'open':''}><summary>时间是怎么算的？</summary>
+ <p class="lab-muted">每个核轮流领取数据块。读入和写出各按 80 GB/s 加 0.3 μs 计算，向量阶段按 40 GB/s 加 0.4 μs 计算。各单元独占，同一缓冲需等写完才能复用。写出到独立的 HBM 后才能通信。</p>
+ <p class="lab-muted">发送准备耗时 ${p.latency} μs，可与别的请求重叠。载荷串行占用一条 ${p.rate} GB/s 的链路。并发取并发上限和队列深度中的较小值。基线保留相同核数与通信参数，关闭双缓冲并等所有块写完再通信。</p>
+ <p class="lab-muted">第 ${selected.i+1} 块在 ${us(selected.issue)} 发起通信。传输时间为 ${selected.kb} × 1024 ÷ (${p.rate} × 1000) = ${us(selected.kb*1024/(p.rate*1000))}。链路忙碌时间合计 ${us(m.totals[3])}，空闲 ${us(m.idle)}。省略互联竞争、缓存和真实指令开销。</p></details></div></div></div>`;
+  if(zoom>1){const pane=root.querySelector('.pf-scroll');pane.scrollLeft=Math.max(0,(selected.stages[0][0]/total*zoom-.1)*pane.clientWidth)}
+ }
+ root.onchange=e=>{
+  const b=e.target,k=b.dataset.pf;
+  if(k){p[k]=b.type==='checkbox'?b.checked:+b.value;chosen=0;render();root.querySelector('[data-pf="'+k+'"]').focus({preventScroll:true})}
+  if(b.id==='pf-chunk'){chosen=+b.value;render()}
+ };
+ root.oninput=e=>{if(e.target.id==='pf-scrub'){stop();tick=+e.target.value/1000;frameAt(tick);root.querySelector('#pf-play').textContent='播放'}};
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {job,scale,config}=b.dataset;
+  if(b.id==='pf-play')return animate();
+  if(job!=null)chosen=+job;
+  else if(scale)zoom=+scale;
+  else if(config==='reset'){p={...defaults};chosen=0;zoom=1}
+  else if(config)p.double=p.overlap=config==='pipeline';
+  else return;
+  render()
+ };
+ ui.cleanup(stop);ui.refresh(render);render()
+});
+
+
+
+window.addEventListener('hashchange',routeLab);routeLab();
+})();
+</script>
+</body></html>
