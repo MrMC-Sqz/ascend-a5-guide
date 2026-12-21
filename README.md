@@ -1,10 +1,25 @@
 # 昇腾 A5 交互图解
 
-[打开交互实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#labs) · [阅读 20 章手册](https://mrmc-sqz.github.io/ascend-a5-guide/#ch01) · [DDR → HBM](https://mrmc-sqz.github.io/ascend-a5-guide/?route=h2d#transfer) · [HBM → DDR](https://mrmc-sqz.github.io/ascend-a5-guide/?route=d2h#transfer)
+[学习路径](https://mrmc-sqz.github.io/ascend-a5-guide/) · [知识地图](https://mrmc-sqz.github.io/ascend-a5-guide/#map) · [交互实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#labs) · [阅读 30 章手册](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-01) · [DDR → HBM](https://mrmc-sqz.github.io/ascend-a5-guide/?route=h2d#transfer) · [HBM → DDR](https://mrmc-sqz.github.io/ascend-a5-guide/?route=d2h#transfer)
 
 主机 CPU 运行应用，主机内存叫 DDR。每张 NPU 有自己的高速内存 HBM，AI Core 在卡内执行计算。从整机开始，跟着一份数据，看看程序怎样指挥硬件。
 
 网页是独立的 [index.html](index.html)。下载后可离线阅读、播放和交互。打开外部源码链接需要联网。网页不会连接服务器，也不需要安装 CANN。
+
+## 六篇学习路径
+
+| 从这里开始 | 要回答的问题 |
+| --- | --- |
+| [01–04　认识整机](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-01) | CPU 和 NPU 怎样分工？数据在哪块内存里？ |
+| [05–08　理解计算](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-05) | 向量加法、矩阵乘法和核内搬运分别由谁执行？ |
+| [09–14　理解通信](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-09) | URMA 和 UBMem 怎样访问对端？Jetty、MTE、UDMA 和 SDMA 各管哪一步？ |
+| [15–19　理解通信软件栈](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-15) | HCCL、HCOMM、SHMEM 和 HIXL 提供了哪些能力？ |
+| [20–24　从接口追到硬件](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-20) | 怎样从一行拷贝或集合通信调用追到执行分支？ |
+| [25–30　实机与性能](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25) | 怎样看懂拓扑、设备能力和两张卡的实测结果？ |
+
+**知识地图**可以自由选概念，也可以按步骤比较[队列写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-put-shmem)和[映射写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-mapped-shmem)。每个概念都能跳转到章节和实验。图上数字表示讲解顺序，实际执行路径取决于版本、设备和运行配置。
+
+**阅读与查找**　从章节进入实验后，可以返回原章或查看相关章节。首页会记住上次打开的章节和手动标记的学习进度，数据只保存在当前浏览器。按 `/` 或 `⌘/Ctrl + K` 搜索章节、实验室、术语和接口。旧链接 `#ch01` 至 `#ch20` 仍指向原内容，新目录使用 `#lesson-01` 至 `#lesson-30`。
 
 ## 九个可以动手的实验
 
@@ -12,11 +27,11 @@
 | --- | --- |
 | [整机探索](https://mrmc-sqz.github.io/ascend-a5-guide/#explore) | 任选一张卡，点进 AI Core，再分开看 AIC 和 AIV。点代码定位硬件。 |
 | [计算实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#compute) | 改一个数，追踪 NPU 0 相加、跨卡传输和 NPU 1 的 ReLU。切到矩阵乘法，点结果格查看对应的行与列。 |
-| [搬运演示](https://mrmc-sqz.github.io/ascend-a5-guide/#transfer) | 在图上点选两个端点，逐步看谁发请求、谁搬数据。 |
+| [搬运路径演示](https://mrmc-sqz.github.io/ascend-a5-guide/#transfer) | 在图上点选两个端点，逐步看谁发请求、谁搬数据。 |
 | [搬运引擎实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#engines) | 从通路矩阵选两块内存，点 MTE、UDMA、SDMA 查看执行步骤和代码。再看 Host CPU、AICPU、AIV 与 CCU 各自负责哪段工作。 |
-| [双屏对比](https://mrmc-sqz.github.io/ascend-a5-guide/#compare) | 对照同一条路径，观察 URMA 提交工作请求时，UBMem 的数据在哪里。手机上两栏上下排列。 |
-| [地址映射](https://mrmc-sqz.github.io/ascend-a5-guide/#mapping) | 先映射，跳过授权尝试读取。再授权、写值、读回，最后解除映射。 |
-| [Jetty 通信](https://mrmc-sqz.github.io/ascend-a5-guide/#jetty) | 试试 WRITE、READ 和 SEND。把发送队列填满，再让硬件执行，从完成队列取回记录。 |
+| [URMA 与 UBMem 对比](https://mrmc-sqz.github.io/ascend-a5-guide/#compare) | 对照同一条路径，观察 URMA 提交工作请求时，UBMem 的数据在哪里。手机上两栏上下排列。 |
+| [地址映射实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#mapping) | 先映射，跳过授权尝试读取。再授权、写值、读回，最后解除映射。 |
+| [Jetty 通信实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#jetty) | 试试 WRITE、READ 和 SEND。把发送队列填满，再让硬件执行，从完成队列取回记录。 |
 | [源码探索](https://mrmc-sqz.github.io/ascend-a5-guide/#source) | 分别跟读 torch.add、AllReduce 和 SHMEM 单边写。点击代码行定位对应提交和文件。 |
 | [性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) | 对比 0、1 卡和主机 DDR 的实测带宽、P50 与 P95 延迟，或切换到模拟时间轴观察任务重叠。 |
 
