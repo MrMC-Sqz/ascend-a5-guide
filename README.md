@@ -6,13 +6,14 @@
 
 网页是独立的 [index.html](index.html)。下载后可离线阅读、播放和交互。打开外部源码链接需要联网。网页不会连接服务器，也不需要安装 CANN。
 
-## 八个可以动手的实验
+## 九个可以动手的实验
 
 | 入口 | 试一试 |
 | --- | --- |
 | [整机探索](https://mrmc-sqz.github.io/ascend-a5-guide/#explore) | 任选一张卡，点进 AI Core，再分开看 AIC 和 AIV。点代码定位硬件。 |
 | [计算实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#compute) | 改一个数，追踪 NPU 0 相加、跨卡传输和 NPU 1 的 ReLU。切到矩阵乘法，点结果格查看对应的行与列。 |
 | [搬运演示](https://mrmc-sqz.github.io/ascend-a5-guide/#transfer) | 在图上点选两个端点，逐步看谁发请求、谁搬数据。 |
+| [搬运引擎实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#engines) | 从通路矩阵选两块内存，点 MTE、UDMA、SDMA 查看执行步骤和代码。再看 Host CPU、AICPU、AIV 与 CCU 各自负责哪段工作。 |
 | [双屏对比](https://mrmc-sqz.github.io/ascend-a5-guide/#compare) | 对照同一条路径，观察 URMA 提交工作请求时，UBMem 的数据在哪里。手机上两栏上下排列。 |
 | [地址映射](https://mrmc-sqz.github.io/ascend-a5-guide/#mapping) | 先映射，跳过授权尝试读取。再授权、写值、读回，最后解除映射。 |
 | [Jetty 通信](https://mrmc-sqz.github.io/ascend-a5-guide/#jetty) | 试试 WRITE、READ 和 SEND。把发送队列填满，再让硬件执行，从完成队列取回记录。 |
@@ -20,6 +21,14 @@
 | [性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) | 对比 0、1 卡和主机 DDR 的实测带宽、P50 与 P95 延迟，或切换到模拟时间轴观察任务重叠。 |
 
 **怎样看证据**　实机验证覆盖标明的属性、数据校验和计时。源码确认对应特定版本的实现。并排演示按教学阶段对齐，[模拟时间轴](https://mrmc-sqz.github.io/ascend-a5-guide/?view=sim#performance) 使用假设值。实测曲线单独取自设备测试，两者可以随时切换。
+
+## 先看 MTE3 写到哪里
+
+1. 打开[跨卡写入](https://mrmc-sqz.github.io/ascend-a5-guide/#engines)，点 MTE3。SHMEM 的 URMA 示例中，MTE3 把工作项写入发送队列，门铃通知 UDMA 去搬 HBM 里的正文。
+2. 保持两端不变，切换到 [UBMem](https://mrmc-sqz.github.io/ascend-a5-guide/?engine=ubmem#engines)。MTE2 从源卡读入一块正文，MTE3 向映射的目标地址写出。核内 UB 是暂存区，卡间 UB 是互联。
+3. 切换到[同卡复制](https://mrmc-sqz.github.io/ascend-a5-guide/?engine=sdma#engines)，对照系统 SDMA 和向量核 MTE。打开[矩阵核](https://mrmc-sqz.github.io/ascend-a5-guide/?engine=mte1#engines)，观察 MTE2、MTE1 和 Fixpipe 各自连接的存储。
+
+图中代码按步骤简写，源码链接指向具体实现。通路矩阵覆盖 13 组起终点，空格只代表没有对应的教学示例。下方性能解读沿用已发布的 0、1 卡实测数据，跨卡实测使用 HIXL 和 AIV 搬运核，不能把耗时直接归给图中的 SHMEM 函数。
 
 ## 0、1 卡实测带宽与延迟
 

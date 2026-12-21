@@ -1182,6 +1182,148 @@ body.lab-focus .lab-shell{padding-bottom:12px}
 @media(max-width:640px){.lab-relation{flex-wrap:wrap;gap:4px;font-size:14px;padding:12px}.lab-relation span:nth-child(2){flex-basis:100%;order:3}}
 @media print{.lab-relation,.lab-shell,.labs-link,#term-pop{display:none!important}}
 
+
+/* 搬运引擎 */
+#engines{scroll-margin-top:300px}
+.lab-hub{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:880px){.lab-hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.en{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);--en-line:#d9dce1}
+.en .en-tools,.en .en-pair,.en .en-pair label,.en .en-shortcuts,.en .en-bar,.en .en-steps,.en .en-legend,.en .en-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.en-tools{scroll-margin-top:62px}
+.en .en-tools{gap:10px 22px;justify-content:space-between}
+.en .en-pair label{font-size:14px;gap:7px;color:var(--muted)}
+.en .en-pair select{min-width:152px;padding:8px 12px;letter-spacing:0}
+.en #en-swap{font-size:20px;padding:0;width:40px;line-height:1;background:#e9eaee;border:0}
+.en .en-mode{color:var(--blue);font-size:15px}
+.en .en-shortcuts{gap:5px 18px;margin:-8px 0 -10px}
+.en .en-shortcuts button{background:none;border:0;border-radius:0;color:var(--muted);font-size:14px;padding:4px 1px;min-height:34px;border-bottom:2px solid transparent}
+.en .en-shortcuts button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
+.en-main{display:grid;gap:16px;grid-template-columns:minmax(0,1.72fr) minmax(336px,1fr)}
+.en .en-main h2{font-size:21px;margin:0;line-height:1.35}
+.en .en-visual,.en .en-detail{display:flex;flex-direction:column;min-width:0}
+.en .en-legend{gap:10px;color:var(--muted);font-size:13px}
+.en-legend span:before{content:'';display:inline-block;width:14px;margin-right:5px;vertical-align:4px;border-top:3px solid #c55a0a}
+.en-legend .en-cmd:before{border-color:#1267c8}
+.en-legend .en-map:before{border-color:#8054bd;border-top-style:dotted}
+.en-legend .en-done:before{border-color:#00806b}
+.en .en-graph{width:100%;margin:auto 0;padding-block:12px 16px}
+.en .en-graph svg{display:block;width:100%;max-width:818px;margin:auto;line-height:1;font-family:var(--sans);overflow:visible}
+.en-node[role]{cursor:pointer;transition:filter .15s}
+.en-node[role]:hover,.en-node[role]:focus-visible{filter:saturate(1.5) brightness(.95)}
+.en-node[role]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@keyframes en-dash{to{stroke-dashoffset:-34}}
+.en-flow{animation:en-dash 1.25s linear infinite}
+@media(prefers-reduced-motion:reduce){.en-flow{animation:none;display:none}}
+.en .en-steps{border-radius:12px;gap:4px;flex-wrap:nowrap;background:#f3f4f6;padding:4px}
+.en .en-steps button{background:transparent;padding:6px 4px;font-size:14px;border-radius:9px;flex:1 1 0;min-height:35px;color:var(--muted);border:0}
+.en .en-steps button small{font:inherit;color:inherit;margin-right:6px;font-size:12px}
+.en .en-steps button[aria-current=step]{color:var(--blue);background:white;box-shadow:0 1px 4px #0001;font-weight:600}
+.en .en-bar{margin-top:12px;gap:8px}
+.en .en-bar .en-count{margin-right:auto;font-size:13px}
+.en #en-next{min-width:101px}
+.en a{font-size:14px}
+.en .en-who{font-size:15px;color:var(--blue);margin-bottom:18px}
+.en .en-detail h2{font-size:clamp(20px,1.72vw,26px);line-height:1.35;letter-spacing:-.026em;text-wrap:balance}
+.en .en-detail p{font-size:16px;line-height:1.68;text-wrap:pretty}
+.en .en-snippet{margin-top:12px}
+.en .en-snippet pre{font:13px/1.65 var(--code);letter-spacing:0;background:var(--soft);border:0;color:#153c62;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;padding:14px 16px;border-radius:13px;margin:8px 0 14px;tab-size:2}
+.en .en-detail .en-advance{color:var(--muted);font-size:14px}
+.en .en-foot{margin-top:auto;font-size:14px;color:var(--muted);padding-top:12px;border-top:1px solid var(--rule)}
+.en .en-ways{margin:16px 0 10px}
+.en .en-ways>*{display:grid;width:100%;grid-template-columns:.65fr 1.45fr 1.55fr 1fr 1.35fr;text-align:left;font-size:15px;gap:8px;padding:12px 15px;line-height:1.5;letter-spacing:0;border:1px solid transparent;border-radius:12px}
+.en .en-ways>div{padding-block:4px;color:var(--muted);font-size:14px}
+.en .en-ways b{font-weight:550}
+.en .en-ways>button[aria-pressed=true]{background:#eef5ff;color:#124e8d}
+.en .en-ways>button[aria-pressed=true] b{color:var(--blue)}
+.en .en-compare p.lab-muted{font-size:14px;padding-top:6px;margin-top:0}
+.en .en-ref button{display:grid;align-items:center;width:100%;text-align:left;grid-template-columns:.8fr 1.32fr 1.22fr 1.4fr auto;gap:8px;font-size:15px;padding:13px 4px;border-radius:0;border:0;border-top:1px solid var(--rule)}
+.en .en-ref code{font:14px var(--code);padding:0;color:var(--muted)}
+.en .en-ref i{font-style:normal;color:var(--blue)}
+.en .en-mx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:stretch;text-align:center;margin:13px 0}
+.en .en-mx span,.en .en-mx i,.en .en-mx button{display:grid;place-items:center;border:0;padding:7px 1px;border-radius:9px;font-size:14px}
+.en .en-mx span{color:var(--muted);font-weight:540}
+.en .en-mx i{font-style:normal;color:#adb2bc;background:#f8f9fa}
+.en .en-mx button{min-width:0;color:#045bb4;background:#eaf3ff;font-weight:550}
+.en .en-mx button:hover{background:#d9eaff}
+.en .en-mx button[aria-pressed=true]{color:white;background:var(--blue)}
+.en .en-matrix p{font-size:15px}
+.en .en-matrix[hidden],.en .en-results[hidden]{display:none}
+@media(max-width:1150px){.en-main{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr)}.en .en-main .lab-card{padding:17px}.en .en-tools{gap:10px}.en .en-pair select{min-width:134px}}
+@media(max-width:960px){
+ .en-main{grid-template-columns:minmax(0,1fr)}
+ .en .en-tools{justify-content:flex-start;gap:10px 16px}
+ .en .en-mode{margin-right:auto}
+ .en .en-graph svg{max-width:720px}
+ .en .en-pair{width:100%}
+ .en .en-pair label{flex:1;min-width:0}
+ .en .en-pair select{flex:1}
+ .en .en-detail .en-who{margin-bottom:10px}
+ .en .en-ways>*{grid-template-columns:.8fr 1.2fr 1.3fr .88fr 1.12fr;padding:10px;font-size:14px}
+}
+@media(max-width:640px){
+ .en,.en .en-main{gap:12px}
+ .en .en-tools{gap:9px}
+ .en .en-pair{gap:7px;flex-wrap:nowrap}
+ .en #en-swap{width:32px;min-height:34px;flex:none}
+ .en .en-pair label{font-size:12px;gap:4px}
+ .en .en-pair select{font-size:13px;min-width:0;padding:6px 7px;min-height:36px}
+ .en .en-mode .lab-seg button,.en #en-matrix{font-size:13px;padding-inline:8px}
+ .en .en-shortcuts{justify-content:space-between;gap:3px;margin:-6px 0 0}
+ .en .en-shortcuts button{font-size:13px}
+ .en .en-main h2,.en .lab-boxhead h2{font-size:18px}
+ .en .en-main .lab-card{padding:13px}
+ .en .en-detail h2{font-size:21px}
+ .en .en-graph{padding:10px 0}
+ .en .en-graph svg{max-width:400px}
+ .en .en-legend{font-size:12px;gap:7px}
+ .en .en-visual .lab-boxhead{gap:4px 10px}
+ .en .en-bar .en-count{font-size:11px}
+ .en .en-bar button{font-size:13px;min-height:36px}
+ .en #en-prev,.en #en-next{padding-inline:12px;min-width:0}
+ .en .en-steps button{font-size:13px;padding:4px 0}
+ .en .en-steps button small{font-size:11px;margin-right:3px}
+ .en .en-snippet pre{font-size:12px;padding:12px}
+ .en .en-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .en .en-ways>div{display:none}
+ .en .en-ways button{display:flex;flex-direction:column;font-size:13px;border-color:var(--rule)}
+ .en .en-ways b{font-size:15px}
+ .en .en-ways span:before{content:attr(data-th);display:block;font-size:11px;color:var(--muted)}
+ .en .en-notes p,.en .en-compare p,.en .en-detail p,.en .en-matrix p{font-size:15px}
+ .en .en-ref button{grid-template-columns:.75fr 1.5fr 1fr auto;font-size:13px;gap:4px;padding-inline:0}
+ .en .en-ref button span:nth-child(3){display:none}
+ .en .en-ref code{font-size:12px}
+ .en .en-mx{gap:2px}.en .en-mx span,.en .en-mx i,.en .en-mx button{font-size:11px;border-radius:5px;padding:6px 0;min-height:34px}
+}
+@media(max-width:465px){
+ .en .en-pair label{display:block;font-size:0}.en .en-pair select{width:100%;font-size:14px}
+}
+@media(max-width:390px){
+ .en #en-matrix svg,.en .en-count,.en .en-steps small{display:none}
+ .en .en-mode .lab-seg button,.en #en-matrix{font-size:12px;padding-inline:6px}
+ .en .en-bar #en-play{margin-right:auto}
+ .en .en-mx span,.en .en-mx i,.en .en-mx button{font-size:10px}
+ .en .en-shortcuts button{font-size:12px}
+}
+
+
+.en .en-state{display:grid;grid-template-columns:1fr 1fr;margin:5px 0 18px;gap:12px}
+.en-state dt,.en-state dd{margin:0;line-height:1.6}
+.en-state dt{font-size:13px;color:var(--muted)}
+.en-state dd{font-size:15px;color:var(--ink);font-weight:550}
+.en-state div+div{border-left:1px solid var(--rule);padding-left:16px}
+.en .en-graph svg.en-portrait{max-width:400px}
+.en .en-detail .lab-term{color:inherit}
+@media(max-width:440px){.en .en-state dd{font-size:14px}.en .en-state{margin-bottom:12px}}
+@media(min-width:881px) and (max-width:1090px){.lab-hub a h2{font-size:19px}}
+
+
+.en .en-ref code{word-break:break-word;white-space:normal}
+@media(max-width:760px){
+ .en .en-ref button{grid-template-columns:1fr 1.5fr 16px;gap:3px 6px;padding:10px 4px}
+ .en .en-ref button span:nth-child(3){display:none}
+ .en .en-ref code{grid-column:1/3;grid-row:2}
+ .en .en-ref i{grid-column:3;grid-row:1/3}
+}
 </style></head>
 <body>
 <div class="global">
@@ -1536,7 +1678,7 @@ function stop(){
   if(activeFigure){const p=activeFigure.querySelector('.play');p.textContent='演示';p.classList.remove('playing')}
   activeFigure=null;
 }
-function isLabPage(){return /^#(labs|explore|compute|transfer|compare|mapping|jetty|source|performance)$/.test(location.hash)}
+function isLabPage(){return /^#(labs|explore|compute|transfer|engines|compare|mapping|jetty|source|performance)$/.test(location.hash)}
 function openChapter(){
   stop();document.body.classList.remove('open');
   if(find.open)find.close();if(zoom.open)zoom.close();
@@ -2439,6 +2581,7 @@ const pages={
  explore:['整机探索','从主机和八张 NPU 出发，逐层查看芯片、计算核和内存。','整机探索'],
  compute:['计算实验室','亲手换一组数字，跟着加法、跨卡传输和矩阵乘法看数据怎样变化。','计算'],
  transfer:['搬运演示','点选两块内存，追踪 1 MiB 数据经过的硬件和调用的接口。','搬运'],
+ engines:['搬运引擎实验室','切换 URMA 和 UBMem，看同一个 MTE3 什么时候写队列，什么时候写数据。','搬运引擎'],
  compare:['URMA 与 UBMem','用相同的起点和终点，对照队列请求和映射访问。','双屏对比'],
  mapping:['地址映射','在 NPU 0 上建立通往 NPU 1 的地址映射。试试跳过授权会发生什么。','地址映射'],
  jetty:['Jetty 通信实验室','自己提交 WRITE、READ 和 SEND，观察发送队列、接收缓冲和完成记录。','Jetty'],
@@ -2457,6 +2600,14 @@ const terms={
  HBM:'高带宽内存。这台机器上每张卡有自己的设备内存。',
  UDMA:'设备侧通信搬运引擎。它可以执行队列里描述的读写任务。',
  MTE:'核内数据搬运单元。向量核示例中 MTE2 读入，MTE3 写出。',
+ MTE1:'矩阵核的搬运流水。示例从 L1 把矩阵块装入 L0A 或 L0B，交给 Cube 运算。',
+ SDMA:'系统级 DMA 引擎。示例由主机向设备流提交本地拷贝，让 SDMA 读写两块 HBM。',
+ AICPU:'芯片内的通用处理器，可以执行通信调度程序，安排复制和同步。',
+ CCU:'集合通信处理引擎。执行预先编排的通信算法，协调搬运、同步和归约计算。',
+ L1:'在矩阵核示例里用于存放输入块的局部存储。',
+ L0C:'矩阵乘加的累加结果所在的局部存储。',
+ Cube:'负责执行矩阵乘加的计算单元，使用 L0A、L0B 提供的输入。',
+ Fixpipe:'矩阵核的结果输出流水，可按给定格式将 L0C 的结果写到全局内存。',
  MTE2:'把全局内存中的数据搬到核内。具体目标取决于核类型与指令。',
  MTE3:'这里负责把向量核内的暂存数据写出到全局内存。',
  AIC:'矩阵计算核，含 Cube 矩阵运算单元，处理分块矩阵乘加等任务。',
@@ -2540,7 +2691,7 @@ const code=(lines,selected)=>`<pre class="lab-code">${lines.map(l=>{
 const pills=(values,current,attr)=>`<div class="lab-seg">${values.map(([id,text])=>`<button data-${attr}="${id}" aria-pressed="${id===current}">${text}</button>`).join('')}</div>`;
 let advanced=false,draw=null,disposes=[];
 // 手册中的关联章节可以直接进入实验。保留每一章的阅读顺序和手册首页。
-const related={ch01:'explore',ch02:'explore',ch03:'compute',ch04:'compute',ch06:'performance',ch07:'compare',ch08:'jetty',ch09:'mapping',ch10:'transfer',ch11:'jetty',ch12:'source',ch13:'compare',ch14:'mapping',ch15:'source',ch16:'explore',ch17:'transfer',ch20:'labs'};
+const related={ch01:'explore',ch02:'explore',ch03:'compute',ch04:'engines',ch06:'performance',ch07:'compare',ch08:'jetty',ch09:'mapping',ch10:'transfer',ch11:'jetty',ch12:'source',ch13:'engines',ch14:'mapping',ch15:'source',ch16:'explore',ch17:'transfer',ch20:'labs'};
 for(const [chapter,key] of Object.entries(related)){
  const part=$('#'+chapter+' .paper');
  if(!part)continue;
@@ -2585,7 +2736,7 @@ function routeLab(){
 }
 window.appendLabResults=(q,res)=>{
  for(const [k,[title,summary]] of Object.entries(pages)){
-   if(!q||![title,summary,k,({mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线 延时 实测 延迟 测速 传输 基准 URMA UBMem HIXL AIV P50 P95 DDR HBM CSV',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'AIV AIC CPU AI Core'})[k]||''].join(' ').toLowerCase().includes(q))continue;
+   if(!q||![title,summary,k,({engines:'MTE MTE1 MTE2 MTE3 SDMA UDMA AICPU AIV CCU URMA UBMem Jetty 复制 DataCopy Fixpipe LoadData HBM DDR 硬件通路矩阵 aclrtMemcpyAsync',mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线 延时 实测 延迟 测速 传输 基准 URMA UBMem HIXL AIV P50 P95 DDR HBM CSV',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'AIV AIC CPU AI Core'})[k]||''].join(' ').toLowerCase().includes(q))continue;
    const a=document.createElement('a');a.href='#'+k;a.innerHTML=`<b>实验室　${title}</b><small>${summary}</small>`;a.onclick=()=>$('#find').close();res.append(a)
  }
 };
@@ -2607,6 +2758,7 @@ function emblem(k){
   explore:line('M120 41v23M43 80V64H197V80M120 64V80',blue)+chip(87,9,'CPU',ink)+loop(3,i=>chip(i*77+10,78,'NPU')),
   compute:mem(14,10,'HBM')+line('M51 54V76H120V54',amber)+chip(88,11,'AIV')+line('M120 77H193V53',teal)+mem(155,10,'HBM')+text(120,111,'[  −2,  3  ]   +   [  1,  4  ]',teal,18),
   transfer:mem(9,44,'DDR')+mem(157,44,'HBM')+arrow(91,54,54)+line('M145 71H91l6 -5m-6 5l6 5',amber,2.7)+text(119,32,'UB',blue)+loop(3,i=>box(102+i*14,65,9,10,'#fff',amber,2)),
+  engines:mem(5,73,'HBM')+chip(87,12,'MTE')+mem(161,73,'HBM')+line('M42 71V34H81l-5 -5m5 5-5 5M158 34H198V68l-5 -5m5 5 5 -5',teal,2.5)+arrow(78,95,11,blue)+box(90,79,58,32,blue,'#e9f3ff')+text(119,100,'UDMA',blue,13)+arrow(149,95,10,blue),
   compare:queue(15,22,blue)+arrow(118,33,40)+chip(166,11,'UDMA',blue)+line('M15 65H229','#d2d2d7',1)+mem(24,78,'UB')+arrow(118,96,40,amber)+chip(166,75,'MTE'),
   mapping:loop(3,i=>box(17,17+i*35,70,27,i===1?violet:edge,i===1?'#f3edff':'white',5)+text(52,35+i*35,'0x'+(i+7)+'000',i===1?violet:ink,12)+box(163,17+i*35,60,27,amber,i===2?'#ffead5':'white',5)+text(193,35+i*35,'HBM',amber,12))+line('M88 65C135 65 115 100 159 100l-6 -6m6 6l-6 6',violet,2.6),
   jetty:queue(9,21,blue)+text(52,16,'SQ',blue)+line('M106 31H200V94H111l6 -5m-6 5l6 5',edge)+chip(132,42,'执行')+queue(9,83,teal)+text(52,121,'CQ',teal),
@@ -2616,7 +2768,7 @@ function emblem(k){
  return `<svg viewBox="0 0 240 132" aria-hidden="true">${pic[k]}</svg>`
 }
 register('labs',root=>{
- const names=['整机探索','计算实验室','搬运演示','双屏对比','地址映射','Jetty 通信','源码探索','性能实验室'];
+ const names=['整机探索','计算实验室','搬运演示','搬运引擎实验室','双屏对比','地址映射','Jetty 通信','源码探索','性能实验室'];
  root.innerHTML=`<div class="lab-hub">${labs.map((k,i)=>`<a href="#${k}">${emblem(k)}<h2>${names[i]}<span>→</span></h2><p>${pages[k][1]}</p></a>`).join('')}</div>
  <div class="hub-proof">${[['实机验证','在指定机器上执行过对应检查'],['源码确认','能在给出的代码位置找到实现'],['架构推演','用简化模型解释硬件动作'],['待验证','还需要实际跟踪或测试']].map(([key,t])=>`<div>${evidence(key)}<small>${t}</small></div>`).join('')}</div>`
 });
@@ -4761,6 +4913,13 @@ function measuredLab(root,ui,dataset){
  const lookup=(s,bytes)=>pointIndex.get([pair,bytes,s.id].join('/'));
  const coverage=k=>uniq(rows.filter(p=>pairOf(p)===k&&p.mode!=='baseline').map(p=>p.mode)).length;
  let pair=pairList.slice().sort((a,b)=>coverage(b)-coverage(a)||Number(rows.some(p=>pairOf(p)===b))-Number(rows.some(p=>pairOf(p)===a)))[0],idx=Math.max(0,sizes.indexOf(1048576)),latency='p50',hide=new Set(),allRows=false;
+ const perfParams=new URL(location.href).searchParams;
+ const wantPath=(perfParams.get('perfRoute')||'').replace('-', '>');
+ const wantSize=Number(perfParams.get('bytes'));
+ if(pairList.includes(wantPath)&&rows.some(p=>pairOf(p)===wantPath)){
+  pair=wantPath;
+  if(sizes.includes(wantSize))idx=sizes.indexOf(wantSize)
+ }
  const current=()=>series.filter(s=>sizes.some(b=>lookup(s,b)));
  if(!current().some(s=>lookup(s,sizes[idx])))idx=sizes.indexOf(rows.find(p=>pairOf(p)===pair).bytes);
  const name=s=>group(s.mode)+(s.tag?' · '+s.tag:'');
@@ -5158,6 +5317,801 @@ register('performance',(root,ui)=>{
  change(url.searchParams.get('view')==='sim'?'sim':'real')
 });
 
+
+// 控制与执行分开看。每条演示取一个明确的接口或实现分支。
+function engineRoles(root,ui){
+ const cann=(repo,rev)=>'https://gitcode.com/cann/'+repo+'/blob/'+rev+'/';
+ const comm=cann('hcomm','69d1749bc65143ef35a8385f28495501b015d6cb');
+ const coll=cann('hccl','cd92b3145ea145919ec3df6ea3b8c45f413d7842')+'src/ops/all_reduce/';
+ const driver=cann('driver','44955dd9fd6c151f9ddf03613756b9387b7bc1fa')+'src/ascend_hal/svm/v3/';
+ const udma=cann('shmem','21f679339e8f940a7bd662eaddcc59c5101969b0')+'src/device/gm2gm/engine/shmem_device_udma.hpp';
+ const bench='https://github.com/MrMC-Sqz/ascend-a5-guide/blob/839814f4cd0431ef5ad277c4fc1bd045286b6267/bench/mapped_bench.asc';
+ const aicpu=comm+'docs/zh/comm_op_dev_guide/aicpu_comm_op_dev/';
+ const ub=comm+'src/legacy/ascend950/unified_platform/resource/';
+ const jetty=driver+'urma_adapt/urma_jetty/svm_urma_jetty.c';
+ const ccu=coll+'algorithm/template/ccu/';
+ const ref=(url,n,label)=>external(url+'#L'+n,label+' L'+n);
+ const roles={host:'Host CPU',aicpu:'AICPU',aiv:'AIV',ccu:'CCU'};
+ const examples={
+  host:{
+   title:'主机把 DDR 数据写到 NPU',
+   intro:'CPU 调用同步拷贝。这里看驱动选择 URMA 的分支，通信硬件搬数据，无需启动 AIV。',
+   steps:[
+    ['cpu','Host CPU','调用拷贝','CPU 先指定传输方向','目标是设备内存，源是主机内存。接口只声明要往哪里拷，选择哪个后端还要看驱动和环境。',
+     'aclrtMemcpy(dst, capacity, src, n,\n    ACL_MEMCPY_HOST_TO_DEVICE);',
+     ref(bench,151,'基准程序'),ref(driver+'op/ub_adapt/svm_ub_memcpy.c',43,'方向判断')],
+    ['queue','JFS','提交写请求','驱动填写工作请求','这条路径用 WRITE。驱动填好地址和长度，通过发送对象 JFS 提交描述，硬件据此从 DDR 取数。',
+     'svm_urma_chan_submit(devid, chan_id,\n    &submit_para, &out_wr_num);',
+     ref(driver+'op/ub_adapt/svm_ub_memcpy.c',104,'通道提交'),ref(jetty,342,'发送队列')],
+    ['done','JFC','等待完成','主机等到拷贝完成才返回','驱动轮询完成队列 JFC，检查结果。底层 URMA 用异步队列，外层仍能向调用者提供同步拷贝。',
+     'cnt = urma_poll_jfc(jetty->jfc, 1, jetty->crs);',
+     ref(jetty,390,'完成队列'),ref(driver+'op/ub_adapt/svm_ub_memcpy.c',260,'等待函数')]
+   ]},
+  aicpu:{
+   title:'让接收卡主动读取数据',
+   intro:'AICPU 是 NPU 内的通用处理器。这里它编排收发和同步，SDMA 搬本卡数据，UDMA 执行跨卡读，全程无需 AIV。',
+   steps:[
+    ['cpu','Host CPU','启动 AICPU','主机准备，设备编排','主机先申请通信资源，在两张卡上分别启动发送与接收程序。这里选用 AICPU_TS 引擎和 UB_CTP 通道。',
+     'aclrtLaunchKernelWithConfig(funcHandle,\n    blockDim, stream, &cfg, argsHandle, nullptr);',
+     ref(aicpu+'op_dispatch.md',55,'下发接口'),ref(aicpu+'overall_flow.md',3,'执行流程')],
+    ['copy','SDMA','本卡中转','发送卡先把数据放到中转区','发送卡的 AICPU 安排一次本地复制。SDMA 将输入搬到同卡 HBM 的通信缓冲区，随后发送卡发出就绪通知。',
+     'HcommLocalCopyOnThread(threadHandle,\n    localAddr, inputPtr, size);',
+     ref(aicpu+'task_sched.md',31,'发送端'),ref(comm+'src/base_comm/resources/comm_engine_res/threads/aicpu_ts_thread.cc',371,'SDMA 分支')],
+    ['wire','UDMA','跨卡读回','请求和数据走相反方向','接收卡等到就绪通知，再通过 URMA 队列发出 READ。请求指向发送卡，数据从发送卡中转区流回接收卡。接收方还要通知对方已读完。',
+     'HcommReadOnThread(threadHandle, channelHandle,\n    outputPtr, remoteAddr, size);',
+     ref(aicpu+'task_sched.md',44,'接收端'),ref(ub+'connection/aicpu/ub_conn_lite.cc',348,'UDMA 读'),ref(ub+'transport/aicpu/ub_transport_lite_impl.cc',655,'门铃')]
+   ]},
+  aiv:{
+   title:'向量核把本卡数据写到对端',
+   intro:'UBMem 路径中，AIV 控制 MTE 分块读写正文，搬运期间会占用向量核。这里用已开启双向 Peer Access 的跨卡写示例。',
+   steps:[
+    ['cpu','AIV','划分任务','先让向量核能访问对端地址','主机检查并启用对端访问，准备好本地和远端指针，再启动核函数。每个 AIV 只处理自己负责的一段。',
+     'bench_copy<<<workers, nullptr, stream>>>(\n    src, dst, n, workers);',
+     ref(bench,153,'启动内核'),ref(bench,63,'对端访问')],
+    ['in','MTE2','读入正文','数据先进入向量核','MTE2 把本卡 HBM 的一块数据读入核内 Unified Buffer。事件让 MTE3 等待读入结束，避免取到未写完的数据。',
+     'AscendC::DataCopy(buf, in[off], count);',
+     ref(bench,33,'读入与同步')],
+    ['out','MTE3','跨卡写出','映射地址决定写到哪里','目标地址对应对端 HBM，MTE3 把正文写出。下一块复用缓冲区前要等写完，最后还要等核函数所在的流完成。',
+     'AscendC::DataCopy(out[off], buf, count);',
+     ref(bench,36,'写出与同步'),ref(bench,154,'主机等待')]
+   ]},
+  request:{
+   title:'向量核把本卡数据写到对端',
+   intro:'URMA 路径中，AIV 也能发起通信。这个 SHMEM 示例用 MTE3 写工作描述，由 UDMA 搬正文。提交和等待仍会使用向量核。',
+   steps:[
+    ['cpu','AIV','发起写入','向量核组织一笔写请求','非阻塞写给出源、目标、元素数和对端编号。这里选带缓冲区的 PIPE_MTE3 分支，暂存的是工作描述。',
+     'aclshmemx_udma_put_nbi(dst, src, buf,\n    elem_size, pe, sync_id);',
+     ref(udma,1585,'SHMEM 接口')],
+    ['queue','MTE3','写工作描述','队列收的是搬运指令','MTE3 把工作描述写入发送队列。等描述写完，再写门铃通知通信硬件。此时用户数据还不能视为已送达。',
+     'aclshmemi_udma_ring_sq_doorbell(\n    cur_head, qp_ctx_entry);',
+     ref(udma,1331,'写队列和门铃')],
+    ['wire','UDMA','搬运正文','通信硬件执行请求','UDMA 依据描述从本地 HBM 取数据并写到对端。向量核调用 quiet 等待相应操作完成，接收方使用数据前还需约定同步。',
+     'aclshmemx_udma_quiet(pe);',
+     ref(udma,1414,'等待完成')]
+   ]},
+  ccu:{
+   title:'让两张卡各拿到相加后的结果',
+   intro:'当 AllReduce 选中 CCU 算法，集合通信单元执行预置程序。它能安排 URMA 搬运，使用内部归约单元做加法，无需 AIV 逐块处理。',
+   steps:[
+    ['cpu','Host CPU','声明目标','每张卡都参与求和','各端按相同约定调用 AllReduce。通信库会根据拓扑、数据等条件选择算法，仅凭入口函数还无法断定用了 CCU。',
+     'HcclAllReduce(send, recv, count, dtype,\n    HCCL_REDUCE_SUM, comm, stream);',
+     ref(coll+'all_reduce.cc',23,'HCCL 入口'),ref(coll+'all_reduce.cc',234,'选择算法')],
+    ['queue','CCU','接收任务','把预先准备的程序交给 CCU','在本例的单轮归约算法中，通信库传入本次任务参数并启动 CCU。参与方先互相交换输入地址与访问凭据。',
+     'HcommCcuKernelLaunch(templateResource.threads[0],\n    templateResource.ccuKernels[0], taskArgs.data(), argSize);',
+     ref(ccu+'ccu_temp_all_reduce_mesh_1D_one_shot.cc',127,'任务下发'),ref(ccu+'kernel/ccu_kernel_all_reduce_mesh1d_one_shot.cc',85,'前同步')],
+    ['sum','归约单元','合并结果','既要搬运，也要计算','CCU 通过 URMA 取得远端数据，使用内部暂存区 MemorySlice 和归约单元合并各方输入，完成后再同步。两张卡输入 2 和 3，最后都得到 5。',
+     'PreSync(ctx);\nCCU_CHK_RET(DoGroupReduce(ctx));\nPostSync(ctx);',
+     ref(ccu+'kernel/ccu_kernel_all_reduce_mesh1d_one_shot.cc',170,'执行顺序'),external('https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=33','白皮书 第 4.6.4 节')]
+   ]}
+ };
+ const art={
+  cpu:'<rect x="6" y="6" width="20" height="20" rx="4"/><rect x="11" y="11" width="10" height="10" rx="2"/><path d="M11 3v3m5-3v3m5-3v3M11 26v3m5-3v3m5-3v3M3 11h3m-3 5h3m-3 5h3m20-10h3m-3 5h3m-3 5h3"/>',
+  queue:'<rect x="4" y="6" width="24" height="11" rx="3"/><path d="M12 6v11m8-11v11M5 24h21m-4-4 4 4-4 4"/>',
+  done:'<circle cx="16" cy="16" r="12"/><path d="m10 16 4 4 8-9"/>',
+  copy:'<rect x="4" y="4" width="18" height="8" rx="2"/><rect x="10" y="20" width="18" height="8" rx="2"/><path d="M22 8h2q3 0 3 4v4m-3-3 3 3 3-3M10 24H8q-3 0-3-4v-4m-3 3 3-3 3 3"/>',
+  wire:'<rect x="2" y="7" width="7" height="18" rx="2"/><rect x="23" y="7" width="7" height="18" rx="2"/><path d="M9 16h14M9 12h14M9 20h14"/>',
+  sum:'<path d="M24 9V5H8l10 11L8 27h16v-4"/>',
+  in:'<path d="M5 19v6q0 2 3 2h16q3 0 3-2v-6M16 4v16m-6-6 6 6 6-6"/>',
+  out:'<path d="M5 19v6q0 2 3 2h16q3 0 3-2v-6M16 20V4m-6 6 6-6 6 6"/>'
+ };
+ const icon=k=>`<svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art[k]}</svg>`;
+ const segment=(items,attr,label)=>`<div class="lab-seg er-${attr}" role="group" aria-label="${label}">${Object.entries(items).map(([k,v])=>`<button type="button" data-er-${attr}="${k}">${v}</button>`).join('')}</div>`;
+ let role='aicpu',path='aiv',step=1;
+ root.innerHTML=`<style>
+ .er-card .er-head,.er-card .er-caption,.er-card .er-refs{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+ .er-card .er-caption{margin:16px 0 4px}
+ .er-card .er-head h2,.er-card h3{margin:0}
+ .er-card .er-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:18px 34px;margin-top:16px}
+ .er-card .er-text{margin:0;color:var(--muted);font-size:15px;text-wrap:pretty}
+ .er-card .er-pair{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:6px;align-items:center;text-align:center;font-size:14px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--rule)}
+ .er-card .er-pair small{display:block;font-size:12px;font-weight:400}
+ .er-card .er-pair span{display:block;color:#095eae;font-size:13px;font-weight:550}
+ .er-card .er-pair span+span{color:#a84b07}
+ .er-card .er-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-block:8px}
+ .er-card .er-node{border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;position:relative;padding:12px 3px;border:1px solid transparent;transition:background var(--motion)}
+ .er-card .er-node[aria-pressed=true]{background:#eef6ff;color:#005ab6;border-color:#c7e1fa}
+ .er-card .er-node:not(:last-child):after{content:"→";position:absolute;right:-25px;text-align:center;width:24px;top:50%;transform:translateY(-50%);font-size:20px;color:#8a8b90}
+ .er-card .er-node b{font:600 16px/1.38 var(--display);margin-top:4px}
+ .er-card .er-node span{font-size:14px}
+ .er-card .er-navbox>small{display:block;text-align:center;font-size:13px}
+ .er-card .er-detail{min-width:0;border-left:1px solid var(--rule);padding-left:28px}
+ .er-card .er-detail p{font-size:15px;margin:5px 0 10px;text-wrap:pretty}
+ .er-card .er-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:var(--soft);padding:10px 13px;border-radius:11px;font:13px/1.52 var(--code)}
+ .er-card .er-refs{justify-content:flex-start;gap:3px 16px;font-size:13px;margin-top:7px}
+ .er-card .er-refs a{padding-block:3px}
+ @media(max-width:960px){
+  .er-card .er-body{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px}
+  .er-card .er-detail{border:0;border-top:1px solid var(--rule);padding:14px 0 0}
+  .er-card .er-node{padding-block:8px}
+  .er-card .er-nav{margin-top:0}
+ }
+ @media(max-width:650px){
+  .er-card .er-role{display:grid;grid-template-columns:1.32fr 1fr .78fr .8fr;width:100%}
+  .er-card .er-role button{padding-inline:3px;font-size:13px;min-width:0}
+  .er-card .er-caption{margin-top:12px}
+  .er-card .er-nav{gap:15px}
+  .er-card .er-node:not(:last-child):after{right:-16px;width:15px;font-size:15px}
+  .er-card .er-node{padding-inline:1px;border-radius:10px}
+  .er-card .er-node svg{height:26px}
+  .er-card .er-node b{font-size:14px}
+  .er-card .er-node span{font-size:12px;letter-spacing:-.025em}
+  .er-card .er-detail p,.er-card .er-text{font-size:14px}
+  .er-card .er-detail pre{font-size:12px;padding:9px 10px}
+ }
+ </style><section class="lab-card er-card" aria-label="谁在指挥搬运">
+  <div class="er-head"><h2>谁在指挥搬运？</h2>${segment(roles,'role','选择控制或执行单元')}</div>
+  <div class="er-caption"><h3></h3>${segment({aiv:'UBMem',request:'URMA'},'path','选择向量核通信路径')}</div>
+  <p class="er-text"></p>
+  <div class="er-body">
+   <div class="er-navbox"><div class="er-lane"></div><div class="er-nav" role="group" aria-label="按执行顺序选择一步"></div><small>点选步骤，查看对应的接口与源码。</small></div>
+   <div class="er-detail" aria-live="polite"></div>
+  </div>
+ </section>`;
+ const q=s=>root.querySelector(s);
+ function render(reset){
+  const scene=examples[role==='aiv'?path:role];
+  if(reset){
+   q('.er-caption h3').textContent=scene.title;
+   q('.er-path').hidden=role!=='aiv';
+   q('.er-text').textContent=scene.intro;
+   q('.er-nav').innerHTML=scene.steps.map(([k,title,label],i)=>`<button type="button" class="er-node" data-er-step="${i}">${icon(k)}<b>${esc(title)}</b><span>${esc(label)}</span></button>`).join('');
+  }
+  for(const [attr,value] of [['role',role],['path',path],['step',String(step)]])root.querySelectorAll('[data-er-'+attr+']').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.getAttribute('data-er-'+attr)===value)));
+  q('.er-lane').innerHTML=role==='aicpu'?`<div class="er-pair">
+   <b>发送卡<small>HBM 中转区</small></b>
+   <div><span>← 读请求</span><span>返回数据 →</span></div>
+   <b>接收卡<small>HBM 输出区</small></b>
+  </div>`:'';
+  const [,,,title,body,sample,...refs]=scene.steps[step];
+  q('.er-detail').innerHTML=`<h3>${step+1} / 3　${esc(title)}</h3><p>${esc(body)}</p><pre>${esc(sample)}</pre><div class="er-refs">${refs.join('')}</div>`;
+ }
+ root.onclick=e=>{
+  const b=e.target.closest('[data-er-role],[data-er-path],[data-er-step]');if(!b)return;
+  const {erRole,erPath,erStep}=b.dataset;
+  if(erStep!=null){step=Number(erStep);render(false);return}
+  if(erRole)role=erRole;
+  if(erPath)path=erPath;
+  step=1;render(true)
+ };
+ render(true)
+}
+function engineInsights(root,dataset,src,dst){
+ const points=dataset.points.filter(p=>p.src===src&&p.dst===dst);
+ const sizes=[64,256,65536,1048576,4194304,67108864].filter(n=>points.some(p=>p.bytes===n));
+ if(!sizes.length)return;
+ const label=n=>n>=1048576?n/1048576+' MiB':n>=1024?n/1024+' KiB':n+' B';
+ const memory={ddr:'CPU DDR',npu0:'HBM 0',npu1:'HBM 1'};
+ const path=memory[src]+' → '+memory[dst],host=src==='ddr'||dst==='ddr';
+ const api=host?'aclrtMemcpy':'HIXL TransferSync';
+ const selected=Number(root.dataset.eiBytes);
+ const start=sizes.includes(selected)?selected:sizes.includes(1048576)?1048576:sizes[0];
+ root.innerHTML=`<style>
+ .ei-card{container-type:inline-size;font-variant-numeric:tabular-nums}
+ .ei-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .ei-options button{min-width:68px;padding-inline:12px;white-space:nowrap}
+ .ei-row{display:grid;grid-template-columns:minmax(250px,auto) 1fr 106px 118px;align-items:center;gap:18px;min-height:37px;font-size:15px}
+ .ei-head{margin:16px 0 4px;min-height:32px;padding-bottom:7px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+ .ei-head strong{font-size:15px;color:var(--ink)}
+ .ei-name{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+ .ei-name b,.ei-result b{font-weight:600}
+ .ei-name span,.ei-val span{font-size:13px;color:var(--muted)}
+ .ei-track{background:var(--soft,#f5f5f7);height:9px;border-radius:5px}
+ .ei-track i{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+ .ei-single i{background:#54bba8}
+ .ei-multi i{background:#008573}
+ .ei-val{white-space:nowrap;text-align:right}
+ .ei-result{margin:12px 0;padding:12px 15px;border-radius:12px;background:var(--soft,#f5f5f7);font-size:15px;line-height:1.6}
+ .ei-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:13px;line-height:1.6}
+ .ei-foot a{font-size:14px;white-space:nowrap}
+ @container (max-width:735px){
+  .ei-row{grid-template-columns:minmax(0,1fr) 91px 107px;gap:6px 9px;padding-block:9px}
+  .ei-name{flex-wrap:wrap;gap:0 6px}
+  .ei-track{grid-row:2;grid-column:1/-1;height:6px}
+  .ei-head{margin:6px 0 0}
+  .ei-head>span:first-of-type{display:none}
+  .ei-options{width:100%}
+  .ei-options button{min-width:0;padding-inline:5px}
+ }
+ @container (max-width:485px){
+  .ei-options{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ei-row{grid-template-columns:minmax(0,1fr) 72px 78px;font-size:14px;column-gap:4px}
+  .ei-head,.ei-val span,.ei-name span{font-size:12px}
+  .ei-name,.ei-row:not(.ei-head) .ei-val{display:flex;flex-direction:column;line-height:1.4}
+  .ei-result{font-size:14px;padding:10px 12px}
+  .ei-head strong{font-size:13px}
+ }
+ @container (max-width:316px){
+  .ei-row{grid-template-columns:minmax(0,1fr) 59px 61px;font-size:13px}
+  .ei-head{font-size:12px}
+  .ei-name b{font-size:12px}
+ }
+ </style><section class="lab-card ei-card" aria-label="搬运耗时对比">
+ <div class="lab-boxhead">
+  <div class="ei-title"><h2>同样的数据，搬一次要多久？</h2><span class="lab-evidence" data-level="实机验证">实机验证</span></div>
+  <div class="lab-seg ei-options" role="group" aria-label="单次搬运的数据量">${sizes.map(n=>`<button type="button" data-ei-size="${n}">${label(n)}</button>`).join('')}</div>
+ </div>
+ <div class="ei-body" aria-live="polite" aria-atomic="true"></div>
+ <div class="ei-foot"><span>${esc(dataset.date)} · 每组 ${Number(points[0].n)} 次，从主机发起调用计时，到同步完成为止，取中位数（P50）。<br>URMA 测的是 ${api}，UBMem 测的是 AIV 访问映射内存。${host?'主机驱动在独立诊断中验证。':'上图对照的是 SHMEM 源码，实测调用了不同接口。跨卡 UBMem 只收录通过校验的写入。'}</span>
+ <a href="#performance">查看性能实验室的完整曲线 →</a></div>
+ </section>`;
+ function show(bytes){
+  root.dataset.eiBytes=bytes;
+  root.querySelector('.ei-foot a').setAttribute('href',`?perfRoute=${src}-${dst}&bytes=${bytes}#performance`);
+  root.querySelectorAll('[data-ei-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.eiSize)===bytes));
+  const group=points.filter(p=>p.bytes===bytes);
+  const one=group.find(p=>p.method==='aiv1'),many=group.find(p=>p.method==='aiv16');
+  const cores=Math.min(16,bytes/32); // 与 mapped_bench.asc 的最小分段一致
+  const rows=[...group.filter(p=>p.mode==='urma'),one,many].filter(Boolean);
+  const longest=Math.max(...rows.map(p=>p.p50));
+  const row=p=>{
+   const multi=p.method==='aiv16',urma=p.mode==='urma';
+   const name=urma?'URMA · '+(host?'CPU':'HIXL'):'UBMem · '+(multi?cores:1)+' AIV';
+   const from=p.op==='READ'?dst:src;
+   const who=from==='ddr'?'CPU ':from==='npu0'?'0 卡':'1 卡';
+   const action=p.op==='READ'?'读入':'写出';
+   const rate=p.bw<1?p.bw.toPrecision(3):p.bw.toFixed(2);
+   return `<div class="ei-row">
+    <div class="ei-name"><b>${name}</b><span>${who}${action} · ${esc(p.op)}</span></div>
+    <div class="ei-track ${urma?'':multi?'ei-multi':'ei-single'}" aria-hidden="true"><i style="width:${100*p.p50/longest}%"></i></div>
+    <div class="ei-val">${p.p50.toFixed(2)} <span>µs</span></div>
+    <div class="ei-val">${rate} <span>GB/s</span></div>
+   </div>`;
+  };
+  let insight='';
+  if(one&&many){
+   const diff=many.p50-one.p50;
+   const delta=Math.abs(diff)<0.005?'与单核用时相同':`比单核${diff<0?'少':'多'}用 ${Math.abs(diff).toFixed(2)} µs`;
+   const why=bytes<=65536?'数据少时，启动核函数和等待同步的时间也算在内，多核分工未必划算。':'数据多时，多颗向量核可以各搬一段，启动开销也能分摊到更多字节上。';
+   insight=`<div class="ei-result"><b>${label(bytes)} 分给 ${cores} 颗 AIV，每颗搬 ${label(bytes/cores)}。</b>这次 UBMem 多核${delta}。${why}</div>`;
+  }
+  root.querySelector('.ei-body').innerHTML=`<div class="ei-row ei-head"><strong>${esc(path)}</strong><span>耗时条越短，完成越快</span><span class="ei-val">耗时 P50</span><span class="ei-val">有效带宽</span></div>${rows.map(row).join('')}${insight}`;
+ }
+ root.onclick=e=>{
+  const button=e.target.closest('button[data-ei-size]');
+  if(button)show(Number(button.dataset.eiSize));
+ };
+ show(start);
+}
+// —— 搬运引擎实验室 ——
+// 一条边代表一个教学示例。未列出的组合不推断为硬件禁用。
+register('engines',(root,ui)=>{
+ const q=s=>root.querySelector(s);
+ const places={
+  npu0:['NPU 0 · HBM','HBM 0'], npu1:['NPU 1 · HBM','HBM 1'], ddr:['CPU · DDR','DDR'],
+  ub:['NPU 0 · 核内 UB','核内 UB'],l1:['NPU 0 · L1','L1'],l0:['NPU 0 · L0A/B','L0A/B'],acc:['NPU 0 · L0C','L0C']
+ };
+ const choices={
+  peer:{urma:'URMA · UDMA',mem:'UBMem · MTE'},
+  host:{urma:'URMA · 主机',mem:'UBMem · MTE'},
+  local:{sdma:'SDMA',mte:'MTE2 + MTE3'},
+  load:{load:'MTE2'},store:{store:'MTE3'},l1:{l1:'MTE2'},l0:{l0:'MTE1'},fix:{fix:'Fixpipe'}
+ };
+ const routes={
+  npu0:{npu1:'peer',ddr:'host',npu0:'local',ub:'load',l1:'l1'},
+  npu1:{npu0:'peer',ddr:'host',npu1:'local'},ddr:{npu0:'host',npu1:'host'},
+  ub:{npu0:'store'},l1:{l0:'l0'},acc:{npu0:'fix'}
+ };
+ const descriptions={
+  peer:'两张卡之间写入 1 MiB',host:'主机和设备间搬运 1 MiB',local:'同卡的两块 HBM 缓冲区',
+  load:'向量核读入一块数据',store:'向量核写出一块数据',l1:'矩阵输入先到 L1',l0:'把输入送到 Cube 旁',fix:'矩阵计算结果写回 HBM'
+ };
+ const matrixText={peer:'U / M',host:'U / M',local:'S / M',load:'M2',store:'M3',l1:'M2',l0:'M1',fix:'Fix'};
+ const sample='https://github.com/MrMC-Sqz/ascend-a5-guide/blob/839814f4cd0431ef5ad277c4fc1bd045286b6267/bench/mapped_bench.asc#L';
+ const at=(repo,rev)=>'https://gitcode.com/cann/'+repo+'/blob/'+rev+'/';
+ const sh=at('shmem','21f679339e8f940a7bd662eaddcc59c5101969b0');
+ const lib=sh+'src/device/gm2gm/engine/shmem_device_',ud=lib+'udma.hpp#L',mt=lib+'mte.hpp#L';
+ const uDemo=sh+'examples/udma_demo/udma_demo_kernel.cpp#L',mDemo=sh+'examples/shmem_perftest/mte_perftest/mte_perftest_kernel.cpp#L';
+ const drv=at('driver','44955dd9fd6c151f9ddf03613756b9387b7bc1fa')+'src/ascend_hal/svm/v3/';
+ const copy=drv+'op/ub_adapt/svm_ub_memcpy.c#L',jfs=drv+'urma_adapt/urma_jetty/svm_urma_jetty.c#L';
+ const rt=at('runtime','df0de8c038924dc320e74c938f6d5ea56ee731f0');
+ const asyncDemo=rt+'example/1_basic_features/memory/6_d2d_async_memory_copy/main.cpp#L',task=rt+'src/runtime/core/src/task/task_info/memory/';
+ const cube=at('ops-math','30e83887638d88056b6a4162c71292bcd699a348')+'math/cholesky/op_kernel/arch35/cholesky_arch35.h#L';
+ const codeLink=(ref,label='源码')=>external(ref,label+' L'+ref.split('#L').pop());
+ let from='npu0',to='npu1',mode='urma',index=0,timer=null,compact=false;
+ const group=()=>routes[from][to];
+ const name=k=>places[k][0],card=k=>k==='ddr'?'主机':'NPU '+k.slice(-1);
+ const peer=()=>group()==='peer',host=()=>group()==='host',local=()=>group()==='local';
+ const activeCard=()=>card(from==='ddr'?to:from);
+
+ const cases=()=>{
+  const s=card(from),t=card(to),dev=activeCard(),h2d=from==='ddr';
+  const op=h2d?'WRITE':'READ',dir=h2d?'HOST_TO_DEVICE':'DEVICE_TO_HOST';
+  const devicePut='aclshmemx_udma_put_nbi(\n    dst, src, scratch, n, peer, id);';
+  const mappedPut='aclshmemx_mte_put_nbi(\n    dst, src, buf, 65536, n, peer, id);';
+  const post='aclrtMemcpy(dst, bytes, src, bytes,\n    ACL_MEMCPY_'+dir+');';
+  const dma='aclrtMemcpyAsync(dst, bytes, src, bytes,\n    ACL_MEMCPY_DEVICE_TO_DEVICE, stream);';
+  const read='AscendC::DataCopy(buf, in[off], count);',write='AscendC::DataCopy(out[off], buf, count);';
+  const wait='SetFlag<HardEvent::MTE2_MTE3>(0);\nWaitFlag<HardEvent::MTE2_MTE3>(0);';
+  const end='SetFlag<HardEvent::MTE3_S>(0);\nWaitFlag<HardEvent::MTE3_S>(0);';
+  const data='MTE2 读入数据，MTE3 把数据写出。';
+  // 每帧为短标题、执行者、讲解标题、讲解、代码、原文位置、进阶说明。
+  if(peer()&&mode==='urma')return [
+   ['全程','SHMEM · URMA','MTE3 写队列，UDMA 搬数据',s+' 的向量核 AIV 写一份工作描述，告诉通信引擎从哪里读、往哪里写。1 MiB 数据从 HBM 出发，跳过核内暂存区，直达 '+t+' 的 HBM。',devicePut,uDemo+54,'本例选择 SHMEM 的 UDMA 路径和默认 PIPE_MTE3 分支，假设两端已完成初始化。这里 n 表示 uint8_t 元素个数。'],
+   ['填单',s+' · AIV','把地址和长度写进工作描述','程序调用 put。AIV 在核内 UB 暂存一份队列工作项 WQE，写入目标地址、源地址和长度。此时 1 MiB 原文还在 HBM。','aclshmemi_udma_fill_sqe_ctx<…>(…);\naclshmemi_fill_sge_header_ctx(…);',ud+1312,'核内 UB 是 Unified Buffer。SQE 表达操作与远端目标，SGE 指明本地数据的位置和大小。这里跟踪其中一项。'],
+   ['入队',s+' · MTE3','把工作项放进发送队列','MTE3 把工作项从核内 UB 写进 Jetty 关联的发送队列 SQ。AIV 等它写好，再写门铃寄存器通知 UDMA。蓝线运送的是描述信息。','aclshmemi_udma_copy_wqe_from_ub_to_sq_async<…>(…);\naclshmemi_udma_wait_wqe_copy_from_ub_to_sq<…>(…);\naclshmemi_udma_ring_sq_doorbell(…);',ud+1331,'Jetty 是 URMA 端点资源。此处的发送队列属于通信资源。模板也有其他提交分支，不能从出现 MTE3 就断定走了 UBMem。'],
+   ['传输',s+' · UDMA','通信引擎取走真正的数据','UDMA 按队列描述，从 '+s+' 的 HBM 读取正文，沿 UnifiedBus 写到 '+t+' 的 HBM。此时不需要 AIV 再把正文搬进核内 UB。','// 写门铃是触发动作\nst_dev(cur_head, door_bell_addr, 0);\n// 后续由硬件执行',ud+1052,'这里画的是硬件语义。门铃指令不会把整份数据当参数传递。一次 put 可能拆成多项请求。'],
+   ['完成',s+' · AIV','等到写入有完成记录','非阻塞 put 返回时，数据可能还在路上。源端用 quiet 等待相关操作完成。目标程序开始使用结果前，还需双方约定好通知或屏障。','aclshmemx_udma_quiet(peer);\n// 内部检查完成队列\naclshmemi_udma_poll_cq(…);',ud+1441,'完成队列里的 CQE 报告状态。quiet 等待本端相关请求，不替代跨进程的使用时序协调。']
+  ];
+  if(peer())return [
+   ['全程','SHMEM · UBMem','MTE3 直接写出数据块','映射让 '+s+' 能用一个地址访问 '+t+' 的 HBM。AIV 用 MTE2 读入本地数据，再让 MTE3 写到这个地址。这里经过核内 UB 的是正文。',mappedPut,mt+187,'假定对端 HBM 已具备可写映射。UBMem 决定地址能否访问，选定的拷贝实现决定哪台引擎执行。这里 n 为 uint8_t 元素个数。'],
+   ['寻址',s+' · AIV','先算出对端的地址','SHMEM 根据对称内存的偏移和对端映射基址找到目标指针。紫线表示地址关系。此时还没有数据流过互联。','auto ptr = aclshmem_ptr(dst, pe);\n// ptr 指向对端的目标区',mt+190,'需要初始化、访问权限和正确的 PE 编号。直接访问映射地址时，这段代码不必为每块数据构造 Jetty 工作项。'],
+   ['读入',s+' · MTE2','把第一块读进核内 UB','MTE2 从源卡 HBM 读入 64 KiB。MTE3 必须等这次读入完成，才能取走同一块内容。现在数据仍在源卡内部。','aclshmemi_copy_gm2ub(buf, src, block_size);\nSetFlag<HardEvent::MTE2_MTE3>(id);\nWaitFlag<HardEvent::MTE2_MTE3>(id);',mt+201,'示例选择一个向量核和 64 KiB 暂存区。事件在核内不同执行流水之间建立顺序。'],
+   ['写出',s+' · MTE3','向映射地址写入 64 KiB','MTE3 从核内 UB 取出数据，写到映射的远端地址。写请求经过 UB 互联，最终落到 '+t+' 的 HBM。AIV 参与了逐块搬运。','aclshmemi_copy_ub2gm(\n    remote_ptr + i * repeat_elem,\n    buf, block_size);',mt+204,'复用同一缓冲区前需要等待 MTE3 写出完成。MTE3_MTE2 事件阻止下一块数据提前覆盖缓冲区。'],
+   ['完成',s+' · AIV','16 轮搬完，等最后一笔写出','1 MiB 分成 16 个 64 KiB 块。前 15 轮保护缓冲区复用，最后一轮由调用者发事件等待写出。目标端使用结果还要做双方同步。',end,mDemo+76,'此处 MTE3_S 让标量控制流水等待最后一次写。核内事件、主机等待流、进程间同步属于不同范围。']
+  ];
+  if(host()&&mode==='urma')return [
+   ['全程','主机驱动 · URMA',h2d?'CPU 发起写入':'CPU 发起读回','主机调用同步拷贝。这个驱动分支把操作交给 URMA 通信通道，'+(h2d?'由主机发出数据，写入设备 HBM。':'主机向设备发出读请求，数据从 HBM 返回 DDR。')+'全程无需启动 AIV 搬运核。',post,sample+151,'这台 950DT 的独立驱动诊断观察到 URMA 提交。接口只指定方向，不能把所有 aclrtMemcpy 都归到同一后端。'],
+   ['准备','主机 · 驱动','给两端内存准备通信权限','主机驱动申请通道、注册主机内存段，取得读写两端所需的段信息。设备端不需要先启动一个向量核去读写 DDR。','svm_urma_chan_alloc(devid, &chan_id);\nsvm_ub_copy_register_seg_in_context(…);',copy+280,'通信段描述可访问范围与权限。这里和给 AIV 建立设备可用的 DDR 地址是两条不同的准备流程。'],
+   ['提交','主机 · JFS','提交 '+op+' 工作请求','主机在发送对象 JFS 上提交请求。'+(h2d?'WRITE 由拥有源数据的主机发起。':'READ 由需要数据的主机发起，请求和返回数据方向相反。'),'// URMA_OPC_'+op+'\nsvm_urma_chan_submit(devid, chan_id,\n    &submit_para, &out_wr_num);',copy+104,'诊断在正式计时外核对了 svm_urma_chan_submit 与 Svm_fill_jfs_info 两种日志。READ 和 WRITE 均按主机视角命名。'],
+   ['传输','URMA · 通信通道',h2d?'从主机 DDR 写入设备':'把设备 HBM 读回主机','看橙色箭头。正文从 '+name(from)+' 经过 UB 互联进入 '+name(to)+'。图里标出主机驱动的通信路径，未细分设备内部的执行单元。','// 驱动按方向决定操作码\nreturn (dir == SVM_H2D_CPY)\n    ? URMA_OPC_WRITE : URMA_OPC_READ;',copy+43,'上一步已提交请求。本步回看操作码选择逻辑，无需再发起一次复制。不能从该主机日志推断使用了 AIV 或某个特定的设备 UDMA 队列。'],
+   ['完成','主机 · JFC','检查完成状态，返回应用','驱动等待完成队列 JFC 报告结果并检查状态。同步拷贝成功返回后，主机才继续下一步操作。','ascend_urma_wait_jfc(…);\ncnt = urma_poll_jfc(…);',jfs+381,'完成记录提供状态。真正的数据已写到目标缓冲区，主机不会从完成队列里取回传输正文。']
+  ];
+  if(host())return [
+   ['全程',dev+' · UBMem','向量核通过映射访问 DDR',dev+' 上的 AIV 指挥两次搬运。'+(h2d?'MTE2 沿互联读主机 DDR，MTE3 写入本卡 HBM。':'MTE2 读本卡 HBM，MTE3 沿互联写回主机 DDR。')+'两次搬运之间，数据会停在核内 UB。','bench_copy<<<workers, nullptr, stream>>>(\n    src, dst, n, workers);',sample+153,'这里演示单个 AIV。DDR 先注册并映射。设备可用的指针和主机最初拿到的指针不必相同。'],
+   ['映射','主机 · Runtime','让 AIV 能找到主机内存','CPU 查询 AIV 映射能力，注册 DDR，取得设备使用的别名地址。'+(h2d?'它是核函数的输入地址。':'它是核函数的输出地址。'),'aclrtHostRegisterV2(h, capacity,\n    ACL_HOST_REG_MAPPED);\naclrtHostGetDevicePointer(h, &alias, 0);',sample+110,'AIV 可以访问这种注册内存，并不保证设备侧 UDMA 也有相同能力。主机通过 URMA 注册通信段又是另一件事。'],
+   ['读入',dev+' · MTE2',h2d?'从映射 DDR 读取':'从本卡 HBM 读取','MTE2 把一块数据读入向量核的暂存区。'+(h2d?'数据在这一步跨越主机与设备的互联。':'这一步只在设备内部进行。')+'读完后才允许 MTE3 使用该缓冲区。',read+'\n'+wait,sample+33,'DataCopy 的第一个参数是目标。输入张量使用全局地址，buf 是向量核的 LocalTensor。'],
+   ['写出',dev+' · MTE3',h2d?'写到本卡 HBM':'写到主机 DDR','MTE3 把核内数据写到 '+name(to)+'。'+(h2d?'写出只用本地通路。':'这一步通过 UB 互联写到映射的主机内存。')+'写完才能复用缓冲区。',write,sample+36,'选择两个方向对比。主机侧 WRITE 对应设备侧读 DDR，主机侧 READ 对应设备侧写 DDR。数据方向没有变。'],
+   ['完成','AIV 与主机 CPU','核内等写完，主机等流结束','核内标量单元通过事件等 MTE3 写完。CPU 等待流完成之后，才能安全地校验结果和解除映射。',end+'\n// Host\naclrtSynchronizeStream(stream);',sample+42,'性能实验同时计入核函数启动和主机等待流的开销。映射、内存注册与校验在计时之外。']
+  ];
+
+
+  if(mode==='sdma')return [
+   ['全程','Runtime · SDMA','同一张卡，也能不经向量核复制','主机把复制任务排入流。这里两块普通 HBM 分配属于同一设备，驱动按地址选择 SDMA。系统搬运引擎读 A、写 B，无需远端映射或 URMA 请求。',dma,asyncDemo+45,'D2D 表示设备内存之间，Async 表示异步提交。两者都不能单独证明用了 SDMA。这里沿 CANN v9.2.1 的同卡常规分支讲解。'],
+   ['提交','主机 · Runtime','向流提交复制任务','先在 '+dev+' 上分配互不重叠的 A、B 两块 HBM。参数中目标地址在前，源地址在后。提交成功时，不能马上复用缓冲区。',dma,asyncDemo+45,'这里两块缓冲区都在同一逻辑设备上。没有 CPU DDR 中转，也没有启动用户编写的 AIV 核函数。'],
+   ['选路','Runtime 与驱动','用源和目标地址判断通路','在这个常规分支里，驱动检查地址属性，发现两个设备编号相同，返回 SDMA。Runtime 再准备对应的任务描述。','// 驱动检查设备编号\nif (src_devid == dst_devid) {\n    *trans_type = MEM_TRANS_TYPE_SDMA;\n    return 0;\n}',drv+'api/master/svm_get_transway.c#L22','跨卡时还会检查互联和地址能力。SDMA 本身也有片间用途。这个例子只说明同卡的选路。'],
+   ['复制','设备 · SDMA','SDMA 读 A，再写 B','运行时填好 SDMA 任务的类型、长度和地址，设备调度系统下发任务。正文在卡内传输，不占用用户的向量搬运核。','sqe->header.type = RT_DAVID_SQE_TYPE_SDMA;',task+'memory_task_v200_base.cc#L71','SDMA 任务同样使用队列。出现 SQE 并不自动表示出现了 URMA Jetty。'],
+   ['完成','主机 · Runtime','等待该流完成','主机在读取结果或释放两块缓冲区之前，等待流里的已提交任务执行完成，并检查返回状态。','aclrtSynchronizeStream(stream);',asyncDemo+49,'此例按公开源码说明，未给 SDMA 填入卡间或主机基准的数值。']
+  ];
+  if(local())return [
+   ['全程',dev+' · AIV','也可以让向量核分块搬','两块 HBM 都在本卡。'+data+'这里使用本地地址，无需跨设备映射。与 SDMA 路径不同，用户的搬运核要占用 AIV。',read+'\n// 等待 MTE2 完成\n'+write,sample+33,'取实测程序的搬运核说明同卡用法，图上省略地址准备。实测程序覆盖主机和跨卡路径，本例没有同卡实测。两次 DataCopy 之间要加同步。'],
+   ['启动','主机 · Runtime','让向量核执行拷贝','将同卡的两个设备地址作为输入和输出。这里沿用搬运核的分块结构，演示启动一个 AIV。','bench_copy<<<1, nullptr, stream>>>(\n    src, dst, bytes, 1);',sample+153,'以一个线程块处理整段，分块上限为 64 KiB。'],
+   ['读入',dev+' · MTE2','读入输入区 A','AIV 的 MTE2 从本卡输入 HBM 读一块内容到核内 UB，再发事件通知写出流水。',read+'\n'+wait,sample+33,'尽管也经过核内 UB，这里没有访问对端映射。核内 UB 与 UBMem 属于不同概念。'],
+   ['写出',dev+' · MTE3','写到输出区 B','MTE3 读取核内 UB，并将内容写到同一设备的另一块 HBM。下一轮读入要等这块缓冲区释放。',write,sample+36,'AIV 的标量单元负责循环，MTE 处理数据流。向量算术流水无需对数据做加法。'],
+   ['完成','AIV 与主机 CPU','确认最后的写入完成','核内等待最后一次 MTE3 写出，随后主机等流完成。这里没有跨卡参与者，无需对端通知。',end+'\n// Host\naclrtSynchronizeStream(stream);',sample+42,'这里展示与 SDMA 相同的输入和输出。实际选择应考虑是否要把计算与拷贝合并进同一个核函数。']
+  ];
+  const inside={
+   load:['MTE2','把数据送进向量核','MTE2 从设备全局地址读出一块数据，装入向量核自己的 Unified Buffer。向量计算或后续写出都可以使用它。',read,sample+33,'向量核 UB 要先分配。示例中 buf 是 LocalTensor，in 是 GlobalTensor。',wait,sample+34,'这里接着让 MTE3 取走这一块，写出流水等待 MTE2。若改由向量算术单元使用，须配套它自己的同步。'],
+   store:['MTE3','把核内数据写回全局内存','MTE3 取出向量核 UB 里准备好的数据，写到本卡 HBM 的目标地址。调用同一个 DataCopy，输入和输出的存储位置决定了方向。',write,sample+36,'要保证生产者已经把 buf 写好，且写出的大小没有超出目标空间。',end,sample+42,'MTE3_S 让标量控制单元等待最后一次写完。需要复用同一缓冲区时，还要保护下一次读入。'],
+   l1:['MTE2','从 HBM 取一个矩阵块','这一次 MTE2 属于矩阵核 AIC。它把全局内存中的一块输入读进 L1，供下一步重复使用。向量核的 MTE2 则可以把数据送到核内 UB。','DataCopy(l1Dst, src[offset], params);',cube+2199,'示意代码简化了分块下标和布局参数，实际矩阵可能需要排布转换。','SetFlag<HardEvent::MTE2_MTE1>(id);\nWaitFlag<HardEvent::MTE2_MTE1>(id);',cube+2270,'MTE1 等 L1 里的内容就绪，才可以继续把它送往 L0A 或 L0B。'],
+   l0:['MTE1','把矩阵块送到 Cube 旁','MTE1 从 L1 把两个输入片段分别送入 L0A 和 L0B。Cube 矩阵计算单元接下来从这里取数。这个步骤完全在矩阵核内部。','LoadData(l0Dst, l1Src, param);',cube+2221,'这里跟踪 A 块。B 块还需要一次相应的加载。MTE1、MTE2 是流水名称，编号不代表执行顺序。','SetFlag<HardEvent::MTE1_M>(id);\nWaitFlag<HardEvent::MTE1_M>(id);\nMmad(l0C, l0A, l0B, params);',cube+2273,'Cube 等输入就绪才执行矩阵乘加，累加结果保存在 L0C。'],
+   fix:['Fixpipe','把 Cube 结果送回 HBM','矩阵乘加结果先在 L0C 累加。这个算子用 Fixpipe 按输出布局写回全局内存。MTE3 负责的向量核写出是另一条路径。','Fixpipe(outGM[offset], l0C, params);',cube+2289,'使用前要先等待矩阵计算完成。示例源码还设置了原子加，这里只画输出的方向。','SetFlag<HardEvent::FIX_MTE2>(id);\nWaitFlag<HardEvent::FIX_MTE2>(id);',cube+2291,'这里的调用者协调 Fixpipe 和后续 MTE2。结果写回路径与 URMA 队列和跨设备地址映射无关。']
+  }[mode];
+  const [unit,title,body,snippet,ref,note,after,afterRef,sync]=inside;
+  return [
+   ['全程','核内搬运 · '+unit,title,body,snippet,ref,note],
+   ['传输','NPU 0 · '+unit,places[from][1]+' → '+places[to][1],note+' 该步骤使用本地地址，不需要 URMA 或 UBMem。',snippet,ref,body],
+   ['衔接',mode==='load'||mode==='store'?'AIV · 向量核':'AIC · 矩阵核','等数据就绪再继续',sync,after,afterRef,'硬件流水可以并行工作，所以要在存在数据依赖的位置显式建立顺序。这里展示的是该源码选择的一组事件。']
+  ];
+ };
+ // 硬件示意按容器宽度重排，窄屏将对端移到下方，保持字和连线可读。
+ function diagram(){
+  const m=compact,W=m?350:700,H=peer()?(m?410:330):local()?354:m?326:330;
+  const colors={cmd:'#1267c8',data:'#c55a0a',map:'#8054bd',done:'#00806b',faint:'#c6cfda'};
+  const skins={
+   blue:['#1267c8','#e9f3ff','#8fb7e5'],green:['#00796a','#e0f6f1','#88cdbf'],violet:['#7050a4','#f2ecfb','#c1abdf'],
+   gold:['#a74e0a','#fff2de','#efa959'],grey:['#52657d','#fff','#c3cedd'],idle:['#8794a5','#f3f5f7','#d8dfe6']
+  };
+  let bg='',arrows='',nodes='';
+  const ink='#20364f',muted='#506884';
+  const box=(x,y,w,h,f,c='none',r=9,sw=1.2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
+  const text=(x,y,t,c=ink,f=14,a='middle',v=550)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${a}" font-weight="${v}" font-size="${f}">${esc(t)}</text>`;
+  const line=(d,c,w=1.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const region=(x,y,w,h,t,sub='')=>{
+    bg+=box(x,y,w,h,'#f5f8fb','#d4dee9',16)+box(x+15,y+16,8,8,ink,'none',2)+text(x+30,y+25,t,ink,m?14:16,'start',650)+text(x+w-16,y+24,sub,muted,m?12:13,'end',500);
+  };
+  const unit=(x,y,w,h,t,skin='green',sub='')=>{
+    const [c,f,b]=skins[skin];
+    bg+=box(x,y,w,h,f,b,12)+text(x+12,y+21,t,c,m?13:15,'start',620)+text(x+w-11,y+21,sub,c,12,'end',500)
+  };
+  const on=k=>k!=='-'&&(index===0||String(k).includes(index));
+  function wire(k,d,type='data'){
+    const live=on(k),key=live?type:'faint',c=colors[key],width=live?(type==='data'?3.6:2.6):1.8;
+    arrows+=`<path d="${d}" stroke="${c}" stroke-width="${width}" stroke-linecap="round" fill="none" stroke-linejoin="round" ${type==='map'?'stroke-dasharray="3 5"':''} marker-end="url(#en-tail-${key})"/>`;
+    if(live&&type!=='map')arrows+=`<path class="en-flow" d="${d}" fill="none" stroke="white" stroke-opacity=".88" stroke-width="${width-1}" stroke-linecap="round" stroke-dasharray="2 15"/>`
+  }
+  const label=(x,y,s,key='cmd')=>{
+    const w=s.length*(m?10:12)+12;
+    nodes+=box(x-w/2,y-14,w,20,'white','none',5)+text(x,y,s,colors[key],m?12:13)
+  };
+  function node(x,y,w,title,sub,kind,steps,style='chip',h=52,action){
+   const hot=index&&on(steps),idle=steps==='-';
+   const [c,f,b]=skins[idle?'idle':kind],l=x-w/2,t=y-h/2,mem=style==='mem',chip=style==='chip',queue=style==='queue';
+   const jump=action||String(steps)[0],clickable=action||!idle;
+   const desc=title+(sub?' · '+sub:'')+(action&&idle?'，切换到相关示例':'');
+   const role=clickable?`role="button" tabindex="0" aria-label="${esc(desc)}，查看对应步骤" data-en-node="${jump}"`:'';
+   let z='';
+   if(hot)z+=box(l-4,t-4,w+8,h+8+(mem?5:0),'none',b,13,2);
+   if(chip)z+=loop(5,i=>line(`M${l-4} ${t+8+i*(h-16)/4}h${w+8}`,b,2.7));
+   if(mem)z+=box(l,t+7,w,h,'#fff',b,7)+box(l,t+3.5,w,h,'#fff',b,7);
+   z+=box(l,t,w,h,f,hot?c:b,style==='pill'?h/2:8,hot?2:1.2);
+   if(mem&&w>=95)z+=loop(4,i=>box(l+8+3*i,y-12,1.7,24,i%2?b:c,'none',.4));
+   if(queue)z+=loop(5,i=>box(x-28+i*12,y+4,9,11,i<2?c:'white',b,2));
+   const tx=x+(mem&&w>=95?7:0);
+   z+=text(tx,y+(sub||queue?-3:5),title,c,m?13:15,'middle',640);
+   if(sub&&!queue)z+=text(tx,y+15,sub,idle?c:muted,m?11.5:12.5,'middle',500);
+   nodes+=`<g class="en-node" ${role}><title>${esc(desc)}</title>${z}</g>`
+  }
+  const ur=mode==='urma',s=activeCard();
+  if(peer()){
+   const R=m?348:469,Y=m?245:262,x=m?53:77,b=m?119:168,v=m?185:261,u=m?284:390;
+   region(2,2,R-2,m?293:324,s,'源卡');
+   if(m)region(2,331,346,77,card(to),'');
+   else region(540,2,158,324,card(to),'目标卡');
+   unit(14,46,m?213:301,119,'AIV · 向量核','green',ur?'准备请求':'搬运正文');
+   node(x,115,m?54:70,'MTE2','读入','green',ur?'-':'2','box',52,ur?'mem':null);
+   node(b,115,m?50:64,'UB',ur?'工作项':'数据块','green',ur?'12':'23','box');
+   node(v,115,m?54:72,'MTE3','写出','green',ur?'2':'3','box');
+   node(x,Y,m?88:128,'HBM','源数据','gold',ur?'3':'2','mem');
+   const destX=m?u:619,destY=m?366:Y;
+   node(destX,destY,m?102:126,'HBM','目标区','gold','34','mem');
+   if(ur){
+    node(u,115,m?98:112,'Jetty · SQ','','blue','2','queue');
+    node(u,Y,m?97:116,'UDMA','搬运正文','blue','324');
+    wire('12',`M${b+(m?26:33)} 115H${v-(m?29:38)}`,'cmd');
+    wire(2,`M${v+(m?28:37)} 115H${u-(m?50:58)}`,'cmd');
+    wire(2,`M${u} 142V${Y-31}`,'cmd');
+    label(u,m?182:184,'门铃');
+    wire(3,`M${x+(m?45:65)} ${Y}H${u-(m?53:63)}`);
+    wire(3,m?`M${u} ${Y+29}V338`:`M453 ${Y}H504V115H554`);
+    if(!m){
+     node(619,115,126,'UB 端口','对端接收','blue','3','pill');
+     wire(3,'M619 142V234');
+    }
+    if(index===4){wire(4,`M${u-(m?49:60)} ${Y-11}H${v}V144`,'done');label(v,190,'完成')}
+    if(m)label(226,312,'UB 互联','data');else label(504,203,'UB','data');
+   }else{
+    node(u,115,m?98:116,'对端地址','已映射','violet','13','box');
+    node(u,Y,m?95:112,'UDMA','未调用','grey','-','chip',52,'urma');
+    wire(1,`M${u-(m?50:59)} 115H${v+(m?29:38)}`,'map');
+    wire(2,`M${x} ${Y-27}V143`);
+    wire(2,`M${x+(m?28:36)} 115H${b-(m?26:33)}`);
+    wire(3,`M${b+(m?26:33)} 115H${v-(m?29:38)}`);
+    if(m){
+     wire(3,`M${v} 142V366H231`);label(123,312,'UB 互联','data');
+    }else{
+     node(619,115,118,'UMMU','检查地址','violet','3','box');
+     wire(1,'M449 115H558','map');
+     wire(3,`M${v} 142V194H619V234`);label(506,178,'UB','data');
+    }
+    if(index===4)wire(4,`M${v} 142V185H${b}V142`,'done');
+   }
+  }
+
+
+  else if(host()){
+   const a=m?58:108,b=W/2,c=W-a,w=m?88:142,h2d=from==='ddr';
+   region(2,2,W-4,106,'Host 主机',h2d?'源端':'目标端');
+   region(2,150,W-4,H-152,s,h2d?'目标端':'源端');
+   node(a,65,w,'CPU',ur?'提交请求':'注册映射','grey',ur?'124':'14');
+   node(b,65,w,ur?'JFS':'DDR 别名',ur?'工作请求':'设备地址',ur?'blue':'violet',ur?'12':'1','box');
+   node(c,65,w,'DDR','主机内存','gold',ur?'3':h2d?'2':'3','mem');
+   wire(1,`M${a+w/2+5} 65H${b-w/2-2}`,ur?'cmd':'map');
+   const act=ur?'3':h2d?'2':'3';
+   label(c-(m?44:59),134,'UB 互联','data');
+   if(ur){
+    node(a,236,w,'AIV','未启动','grey','-','chip',52,'mem');
+    node(b,236,w,'HBM','设备内存','gold','3','mem');
+    node(c,236,w,'UB 端口','通信通道','blue','23');
+    wire(2,`M${b} 92V191H${c-14}V208`,'cmd');
+    wire(3,h2d?`M${c} 99V208`:`M${c} 208V100`);
+    wire(3,h2d?`M${c-w/2-6} 236H${b+w/2+2}`:`M${b+w/2+1} 236H${c-w/2-6}`);
+    if(index===4){
+     wire(4,`M${c-15} 208V160H${a}V93`,'done');
+     label((a+b-38)/2,160,'JFC','done')
+    }
+    nodes+=text(b,302,'主机发起 '+(h2d?'WRITE':'READ')+' · 设备端不运行搬运核',muted,m?12:15)
+   }else{
+    unit(m?107:206,193,m?234:465,116,'AIV · 向量核','green','');
+    const l=m?150:284,r=m?222:437,z=m?294:596,u=m?58:110;
+    node(a,258,w,'HBM','设备内存','gold',h2d?'3':'2','mem');
+    node(l,258,u,h2d?'MTE3':'MTE2',h2d?'写出':'读入','green',h2d?'3':'2','box');
+    node(r,258,u-7,'UB','数据块','green','23','box');
+    node(z,258,u,h2d?'MTE2':'MTE3',h2d?'读入':'写出','green',act,'box');
+    wire(1,`M${b} 92V190`,'map');
+    wire(act,h2d?`M${c} 99V191H${z}V230`:`M${z} 230V191H${c}V100`);
+    const join=(x,y,k)=>wire(k,h2d?`M${y-1} 258H${x+1}`:`M${x+1} 258H${y-1}`);
+    join(a+w/2,l-u/2,h2d?3:2);join(l+u/2,r-(u-7)/2,h2d?3:2);join(r+(u-7)/2,z-u/2,h2d?2:3);
+    if(index===4)wire(4,`M${h2d?l:z} 230V186H${a}V94`,'done')
+   }
+  }
+  else if(local()){
+   const sd=mode==='sdma',a=m?61:106,b=W/2,c=W-a,w=m?84:136,h=m?74:122;
+   region(2,2,W-4,254,s,'本地复制 · 两块独立分配');
+   unit(16,45,W-32,106,'AIV · 向量核',sd?'idle':'green',sd?'无需启动':'暂存数据块');
+   node(a,109,h,'MTE2','读入','green',sd?'-':'2','box',52,sd?'mte':null);
+   node(b,109,h,'UB','暂存区','green',sd?'-':'23','box');
+   node(c,109,h,'MTE3','写出','green',sd?'-':'3','box',52,sd?'mte':null);
+   node(a,208,w,'HBM A','输入区','gold',sd?'3':'2','mem');
+   node(c,208,w,'HBM B','输出区','gold','34','mem');
+   node(b,208,w,'SDMA',sd?'复制任务':'未调用','blue',sd?'32':'-','chip',52,sd?null:'sdma');
+   node(b,315,m?174:226,'主机 CPU',sd?'提交异步任务':'启动搬运核','grey','14','pill');
+   if(sd){
+    wire(12,`M${b} 288V236`,'cmd');
+    wire(3,`M${a+w/2+1} 208H${b-w/2-5}`);
+    wire(3,`M${b+w/2+5} 208H${c-w/2-1}`);
+    if(index===4)wire(4,`M${b+18} 235V288`,'done')
+   }else{
+    wire(1,`M${b-(m?87:113)} 315H12V109H${a-h/2-1}`,'cmd');
+    wire(2,`M${a} 181V136`);wire(2,`M${a+h/2+1} 109H${b-h/2-1}`);
+    wire(3,`M${b+h/2+1} 109H${c-h/2-1}`);wire(3,`M${c} 136V181`);
+    if(index===4)wire(4,`M${c+h/2+1} 109H${W-10}V315H${b+(m?88:114)}`,'done')
+   }
+  }
+  else{
+   const av=['load','store'].includes(mode),load=mode==='load',a=m?58:110,b=W/2,c=W-a,w=m?86:147;
+   region(2,2,W-4,H-4,'NPU 0',av?'向量核 · AIV':'矩阵核 · AIC');
+   if(av){
+
+    unit(m?106:215,49,m?230:453,232,'AIV · 向量核','green','本地');
+    node(a,170,w,'HBM','全局内存','gold','1','mem');
+    node(c,170,w,'UB','核内暂存','green','12','mem');
+    node(b,110,w,'MTE2','读入','green',load?'1':'-','box',52,'load');
+    node(b,230,w,'MTE3','写出','green',load?'-':'1','box',52,'store');
+    wire(load?1:'-',`M${a} 143V110H${b-w/2-1}`);
+    wire(load?1:'-',`M${b+w/2+1} 110H${c}V143`);
+    wire(load?'-':1,`M${c} 204V230H${b+w/2+1}`);
+    wire(load?'-':1,`M${b-w/2-1} 230H${a}V204`);
+    if(index===2)wire(2,`M${load?c-w/2:a+w/2} 170H${b}V${load?202:138}`,'done');
+    nodes+=text(b,306,'点 MTE2 或 MTE3 切换读写方向',muted,m?12:14)
+   }else{
+    const l1=mode==='l1',l0=mode==='l0',fix=mode==='fix';
+    bg+=`<path d="M${m?116:208} 44 H${W-25} Q${W-12} 44 ${W-12} 56 V277 Q${W-12} 290 ${W-25} 290 H${m?116:208} Q${m?107:195} 290 ${m?107:195} 278 V219 H22 Q10 219 10 207 V157 Q10 143 22 143 H${m?107:195} V56 Q${m?107:195} 44 ${m?116:208} 44Z" fill="#e0f6f1" stroke="#88cdbf"/>`+text(m?121:210,64,'AIC · 矩阵核','#00796a',14,'start');
+    const n=(x,y,t,sub,kind,active,action,type='box')=>node(x,y,w,t,sub,kind,active?'12':'-',type,46,action);
+    n(a,104,'HBM','输入','gold',l1,'l1','mem');
+    n(b,104,'MTE2','读入','green',l1,'l1');
+    n(c,104,'L1','矩阵块','gold',l1||l0,'l1','mem');
+    n(c,179,'MTE1','加载','green',l0,'l0');
+    n(b,179,'L0A/B','乘法输入','gold',l0,'l0','mem');
+    n(b,255,'L0C','累加结果','gold',fix,'fix','mem');
+    n(a,255,'HBM','输出','gold',fix,'fix','mem');
+    n(a,179,'Fixpipe','写回','blue',fix,'fix');
+    wire(l1?1:'-',`M${a+w/2+1} 104H${b-w/2-1}`);
+    wire(l1?1:'-',`M${b+w/2+1} 104H${c-w/2-1}`);
+    wire(l0?1:'-',`M${c} 135V155`);wire(l0?1:'-',`M${c-w/2-1} 179H${b+w/2+1}`);
+    wire(fix?1:'-',`M${b-w/2-1} 250H${a+w/2+8}V179H${a+w/2+1}`);
+    wire(fix?1:'-',`M${a} 203V231`);
+    n(c,255,'Cube','矩阵乘加','green',l0&&index===2,'fix');
+    wire(l0&&index===2?2:'-',`M${b+w/2} 190H${c-w/2-10}V246H${c-w/2-1}`,'cmd');
+    wire('-',`M${c-w/2-1} 255H${b+w/2+1}`);
+    nodes+=text(b,308,'点引擎看各段。Cube 执行计算，生成 L0C 的结果。',muted,m?11.8:14)
+   }
+  }
+  const heads=Object.entries(colors).map(([k,c])=>`<marker id="en-tail-${k}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="9" orient="auto" refX="7.4" refY="4.5"><path d="M0 0L8 4.5 0 9Z" fill="${c}"/></marker>`).join('');
+  return `<svg class="${m?'en-portrait':'en-wide'}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(descriptions[group()])}，${esc(choices[group()][mode])}"><defs>${heads}</defs>${bg}${arrows}${nodes}</svg>`;
+ }
+ const presets={urma:['npu0','npu1','urma'],ubmem:['npu0','npu1','mem'],host:['ddr','npu0','urma'],sdma:['npu0','npu0','sdma'],l1:['npu0','l1','l1'],mte1:['l1','l0','l0'],mte2:['npu0','ub','load'],mte3:['ub','npu0','store'],fix:['acc','npu0','fix']};
+ const anchors={load:'mte2',store:'mte3',l0:'mte1',fix:'fix'};
+ const intro={
+  peer:[['urma','URMA','把工作描述交给队列','AIV 提交，UDMA 执行','暂存工作项','quiet 检查完成'],
+        ['mem','UBMem','访问映射的对端地址','AIV 控制 MTE2、MTE3','暂存正文','核内事件与双方同步']],
+  host:[['urma','URMA','主机驱动提交工作请求','主机发起，通信硬件执行','不经 AIV','驱动等 JFC 完成'],
+        ['mem','UBMem','设备使用 DDR 映射','AIV 控制 MTE2、MTE3','暂存正文','事件与流同步']],
+  local:[['sdma','SDMA','Runtime 下发复制任务','主机提交，SDMA 执行','不经 AIV','等待流完成'],
+         ['mte','MTE','核函数访问本地地址','AIV 控制 MTE2、MTE3','暂存正文','事件与流同步']]
+ };
+ const tableInfo=[
+  ['MTE2','HBM → 核内 UB','读入向量输入','DataCopy','mte2'],
+  ['MTE3','核内 UB → HBM','写回向量结果','DataCopy','mte3'],
+  ['MTE2','HBM → L1','读入矩阵块','DataCopy','l1'],
+  ['MTE1','L1 → L0A/B','装入乘法输入','LoadData','mte1'],
+  ['Fixpipe','L0C → HBM','写回矩阵结果','Fixpipe','fix'],
+  ['SDMA','本卡 HBM → HBM','系统拷贝示例','aclrtMemcpyAsync','sdma',2],
+  ['主机 URMA','DDR → HBM','驱动提交 WRITE','aclrtMemcpy','host',2],
+  ['MTE3','核内 UB → 发送队列','URMA 递交工作项','aclshmemx_udma_put_nbi','urma',2],
+  ['UDMA','本卡 HBM → 对端','URMA 传输正文','aclshmemx_udma_put_nbi','urma',3],
+  ['MTE2 / 3','本卡 HBM → 对端','UBMem 分块读写','aclshmemx_mte_put_nbi','ubmem',3]
+ ];
+ const keys=Object.keys(places),srcKeys=Object.keys(routes),dstKeys=keys.filter(k=>srcKeys.some(a=>routes[a][k]));
+ const opts=(list,selected)=>list.map(k=>`<option value="${k}" ${selected===k?'selected':''}>${esc(name(k))}</option>`).join('');
+ const adr=(a,b)=>esc(name(a)+' → '+name(b));
+ const grid=()=>`<div class="en-mx" role="group" aria-label="通路矩阵，行是起点，列是终点"><span>从 ＼ 到</span>${dstKeys.map(t=>`<span>${places[t][1]}</span>`).join('')}${srcKeys.map(s=>`<span>${places[s][1]}</span>${dstKeys.map(t=>{
+   const kind=routes[s][t],desc=kind?adr(s,t)+'，'+Object.values(choices[kind]).join(' 或 '):'';
+   return kind?`<button data-en-pair="${s}:${t}" aria-pressed="${s===from&&t===to}" title="${desc}" aria-label="${desc}">${matrixText[kind]}</button>`:'<i aria-hidden="true">·</i>'
+  }).join('')}`).join('')}</div>`;
+ root.innerHTML=`<div class="en">
+  <div class="en-tools">
+   <div class="en-pair">
+    <label>起点<select id="en-from" aria-label="起点"></select></label><button id="en-swap" aria-label="交换起点和终点" title="交换方向">⇄</button>
+    <label>终点<select id="en-to" aria-label="终点"></select></label>
+   </div>
+   <div class="en-mode" role="group" aria-label="选一种搬运方式"></div>
+   <button id="en-matrix" class="lab-plain" aria-expanded="false" aria-controls="en-presets"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h14v14H1zM6 1v14M1 6h14M10.5 6v9M6 10.5h9" stroke="currentColor" stroke-width="1.25" fill="none"/></svg> 通路矩阵</button>
+  </div>
+  <div class="en-shortcuts" role="group" aria-label="切换示例"></div>
+  <div class="lab-card en-matrix" id="en-presets" hidden>
+   <div class="lab-boxhead"><h2>从哪读，往哪写？</h2><button data-en-close class="lab-plain">收起矩阵 ↑</button></div>
+   <p>点交叉格，切到对应通路。HBM 0 和 HBM 1 分属两张卡，片上存储以 NPU 0 为例。同一张卡上的 HBM 复制使用两块不同的缓冲区。</p>
+   <div class="en-matrix-content"></div>
+   <p><b>U / M</b>　URMA 或 UBMem　 <b>S / M</b>　SDMA 或核内 MTE　 <b>M1–M3</b>　MTE1–3　 <b>Fix</b>　Fixpipe</p>
+   <small>空格表示本实验未演示该组合。硬件实际能力还取决于型号、映射、权限和运行环境。</small>
+  </div>
+  <div class="en-main">
+   <section class="lab-card en-visual">
+    <div class="lab-boxhead"><h2 id="en-title"></h2><div class="en-legend"></div></div>
+    <div class="en-graph"></div>
+    <div class="en-steps" role="group" aria-label="点击查看步骤"></div>
+    <div class="en-bar"><button id="en-play" class="lab-plain">自动播放</button><small class="en-count"></small><button id="en-prev">上一步</button><button id="en-next" class="lab-primary">下一步</button></div>
+   </section>
+   <section class="lab-card en-detail" aria-live="polite" aria-atomic="true"></section>
+  </div>
+  <section class="lab-card en-compare"></section>
+  <div class="en-results"></div>
+  <div class="en-control"></div>
+  <section class="lab-card en-notes">
+   <div class="lab-boxhead"><h2>从接口反查引擎</h2><a href="#compute">去计算实验室 →</a></div>
+   <p>先看两端存储，再读指令。MTE 的编号区分硬件流水，矩阵输入可以先过 MTE2，再过 MTE1。点一行回到硬件图。下表列出本页示例选中的执行路径，同一个接口也可能走其他分支。</p>
+   <div class="en-ref">${tableInfo.map(([engine,path,use,fn,k,i=0])=>`<button data-jump-step="${i}" data-en-example="${k}"><b>${engine}</b><span>${path}</span><span>${use}</span><code>${fn}</code><i>↗</i></button>`).join('')}</div>
+   <div class="en-foot">${codeLink(cube+2221,'矩阵核示例')}　${codeLink(sample+33,'向量核示例')}　<a href="#ch13">两种 SHMEM put →</a></div>
+  </section>
+ </div>`;
+ function controls(){
+  q('#en-from').innerHTML=opts(srcKeys,from);q('#en-to').innerHTML=opts(Object.keys(routes[from]),to);
+  const canSwap=from!==to&&!!routes[to]?.[from];
+  q('#en-swap').disabled=!canSwap;q('#en-swap').title=canSwap?'交换方向':'此例无反向演示';
+  const options=Object.entries(choices[group()]);
+  q('.en-mode').innerHTML=options.length>1?pills(options,mode,'en-mode'):`<strong>${options[0][1]} · 本地通路</strong>`;
+  q('.en-shortcuts').innerHTML=[['urma','跨卡写入','peer'],['host','主机与卡','host'],['sdma','同卡复制','local'],['mte2','向量核','load store'],['mte1','矩阵核','l1 l0 fix']].map(([k,name,tag])=>`<button data-en-example="${k}" aria-pressed="${tag.split(' ').includes(group())}">${name}</button>`).join('');
+  q('.en-matrix-content').innerHTML=grid();
+  q('#en-title').textContent=descriptions[group()];
+ }
+ function legendRow(){
+  const legend=[['data','数据'],['cmd','请求 / 控制'],['map','地址映射'],['done','完成']];
+  q('.en-legend').innerHTML=legend.filter(([k])=>(k!=='map'||mode==='mem')&&(k!=='done'||index===4||index===2&&!intro[group()])).map(([k,t])=>`<span class="en-${k}">${t}</span>`).join('');
+ }
+ function compare(){
+  const rows=intro[group()],tip=ui.tip;
+  const concept=peer()?'两条路径都用到了 MTE3。看它写到哪里，就能分清它送的是队列工作项还是原始数据。':
+   host()?'同一份数据，主机可以主动'+(from==='ddr'?'写入 HBM，设备也能主动读 DDR。':'读取 HBM，设备也能主动写 DDR。')+'箭头表示数据方向，读写名称取决于发起方。':
+   '这里是本地复制。两种方法都不需要跨设备权限。SDMA 能让向量核去做别的事，MTE 适合核函数边计算边搬运。';
+  q('.en-compare').innerHTML=rows?`<div class="lab-boxhead"><h2>${local()?'要不要占用向量核？':'同一份数据，谁在搬？'}</h2><a href="${local()?'#ch04':'#compare'}">${local()?'认识核内搬运':'去双屏对比'} →</a></div>
+   <p>${concept}</p>
+   <div class="en-ways"><div><b>方式</b><b>如何发起</b><b>谁来执行</b><b>核内 UB</b><b>如何等完成</b></div>
+   ${rows.map(([k,t,...cols])=>`<button data-en-mode="${k}" aria-pressed="${mode===k}"><b>${t}</b>${cols.map((c,i)=>`<span data-th="${['发起','执行','核内 UB','完成'][i]}">${c}</span>`).join('')}</button>`).join('')}</div>
+   <p class="lab-muted">${local()?'接口中的 D2D 只说明方向。判断 SDMA 要继续看 Runtime 和驱动的选路。':`${tip('URMA')} 用请求描述操作，${tip('UBMem')} 让对端内存可以通过地址访问。核内 UB 是暂存区，芯片之间的 UB 是 UnifiedBus 互联。${peer()?'两种方式都需要双方约定目标数据的使用时机。':'图中主机 URMA 仅说明这次诊断覆盖的驱动分支。'}`}</p>`:
+   `<div class="lab-boxhead"><h2>这一段需要 URMA 或 UBMem 吗？</h2><a href="#compute">看完整计算 →</a></div><p>本例只碰本地存储。${['load','store'].includes(mode)?'核内 UB 是向量核的暂存区。换成指向对端的映射地址，同一类读写指令也能参与跨卡通信。':'矩阵输入的搬运顺序是 HBM → L1 → L0A/B。Cube 计算后把结果留在 L0C，由 Fixpipe 写回。'}想看跨卡传输，可切回上面的“跨卡写入”。</p>`;
+ }
+
+
+ function status(){
+  if(!intro[group()])return '';
+  const descriptors=peer()&&mode==='urma';
+  const useCore=mode==='mem'||mode==='mte';
+  const carries=descriptors?'UDMA':useCore?'MTE2 与 MTE3':mode==='sdma'?'SDMA':'URMA 通信通道';
+  const stage=descriptors?['工作描述 WQE','填写 WQE','工作项入队','正文不经过 UB','可复用']:['分块数据','等待读入','暂存一块数据','正在写出','可复用'];
+  const where=index===4?'已完成写入':index===3?'写入目标区':index===2&&useCore?'核内缓冲区':index===0?carries:'仍在源端';
+  return `<dl class="en-state"><div><dt>核内 UB</dt><dd>${useCore||descriptors?stage[index]:'无需使用'}</dd></div><div><dt>${index?'数据状态':'谁搬正文'}</dt><dd>${where}</dd></div></dl>`
+ }
+ function drawScene(){
+  const frames=cases(),current=frames[index],end=index===frames.length-1;
+  const [,who,title,explain,snippet,ref,note]=current;
+  legendRow();q('.en-graph').innerHTML=diagram();
+  q('.en-steps').innerHTML=frames.map(([label],i)=>`<button data-en-step="${i}" aria-current="${i===index?'step':'false'}">${i?'<small>'+i+'</small>':''}${label}</button>`).join('');
+  q('#en-prev').disabled=!index;
+  q('#en-next').textContent=end?'回到全程':'下一步';
+  q('#en-play').textContent=timer?'暂停':'自动播放';
+  q('.en-count').textContent=index?index+' / '+(frames.length-1):'可点图中部件';
+  const badge=ui.evidence(local()&&mode==='mte'?'架构推演':'源码确认');
+  const termsIn=t=>esc(t).replace(/\b(UBMem|URMA|MTE[123]?|UDMA|Jetty|SDMA|AIV|AIC|L0C|L1|Fixpipe|WQE|SQ|JFS|JFC|HBM|DDR|Cube|CQE)\b/g,k=>ui.tip(k));
+  q('.en-detail').innerHTML=`<div class="lab-boxhead en-who"><b>${esc(who)}</b>${badge}</div><h2>${esc(title)}</h2><p>${termsIn(explain)}</p>
+    <div class="en-snippet"><div class="lab-boxhead"><small>${index?'相关代码':'入口代码'} · 节选与简写</small>${codeLink(ref)}</div><pre>${esc(snippet)}</pre></div>
+    ${status()}${ui.advanced?`<p class="en-advance">${termsIn(note)}</p>`:''}
+    <div class="en-foot">${peer()?'<a href="#ch13">对照两段 put 源码 →</a>':host()?'<a href="#ch17">查看设备能力与校验 →</a>':local()&&mode==='sdma'?codeLink(task+'memory_memcpy_async_task.cc#L414','Runtime 选路'):'<a href="#compute">查看核内计算 →</a>'}</div>`;
+ }
+ const stop=()=>{clearInterval(timer);timer=null;if(q('#en-play'))q('#en-play').textContent='自动播放'};
+ function step(i){
+  index=i;drawScene()
+ }
+ function setup(a,b,k,keepStep=false){
+  stop();const before=from+'>'+to,kind=routes[a]?.[b];
+  if(!kind)return;
+  from=a;to=b;mode=choices[kind][k]?k:Object.keys(choices[kind])[0];
+  if(!keepStep||index>=cases().length)index=0;
+  controls();compare();drawScene();
+  const panel=q('.en-results');
+  if(before!==a+'>'+b||!panel.childElementCount){
+    panel.hidden=!['peer','host'].includes(kind);
+    if(!panel.hidden)engineInsights(panel,dataset,a,b);
+    else panel.replaceChildren()
+  }
+ }
+ function setMatrix(show){
+  q('#en-matrix').setAttribute('aria-expanded',String(show));q('#en-presets').hidden=!show
+ }
+ const jumpToLab=()=>q('.en-tools').scrollIntoView({block:'start'});
+ const tryExample=k=>{
+  const [a,b,c]=presets[k];
+  setup(a,b,c);
+ };
+ function clickDiagram(t){
+  stop();
+  if(/^\d+$/.test(t))step(+t);else if(t===mode)step(1);else if(choices[group()][t])setup(from,to,t);else tryExample(anchors[t]||t);
+ }
+ root.addEventListener('change',e=>{
+  if(e.target.id==='en-from'){
+   const k=e.target.value;
+   setup(k,routes[k][to]?to:Object.keys(routes[k])[0],mode)
+  }else if(e.target.id==='en-to')setup(from,e.target.value,mode)
+ });
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-en-node]');if(!b)return;
+  const {enPair,enMode,enNode,enStep,enExample,enClose}=b.dataset;
+  const id=b.id,idx=Number(enStep);
+  if(enNode!=null)return clickDiagram(enNode);
+  if(enStep!=null){stop();step(idx);q('[data-en-step="'+idx+'"]').focus({preventScroll:true});return}
+  if(enMode){
+    const below=b.closest('.en-ways');
+    setup(from,to,enMode,true);
+    if(below)jumpToLab();
+    q('.en-mode [data-en-mode="'+enMode+'"]').focus({preventScroll:true});return
+  }
+  if(enExample){
+    const below=b.closest('.en-ref');
+    tryExample(enExample);
+    if(below){step(Number(b.dataset.jumpStep));jumpToLab()}return
+  }
+  if(enPair){setMatrix(false);const [a,c]=enPair.split(':');setup(a,c,mode);jumpToLab();q('#en-matrix').focus({preventScroll:true});return}
+  if(enClose!=null||id==='en-matrix'){stop();setMatrix(enClose==null&&q('#en-presets').hidden);if(!q('#en-presets').hidden&&innerWidth<641)jumpToLab();if(enClose!=null)q('#en-matrix').focus();return}
+  if(id==='en-swap'){setup(to,from,mode,true);return}
+  if(id==='en-prev'){stop();step(Math.max(0,index-1));return}
+  if(id==='en-next'){stop();step((index+1)%cases().length);return}
+  if(id==='en-play'){
+    if(timer)return stop();
+    const last=cases().length-1;
+    if(!index||index===last)index=1;
+    timer=setInterval(()=>{if(++index>=last)stop();drawScene()},3600);
+    drawScene()
+  }
+ });
+ root.addEventListener('keydown',e=>{
+  const node=e.target.closest('[data-en-node]');
+  if(node&&(e.key==='Enter'||e.key===' ')){
+   e.preventDefault();const t=node.dataset.enNode;clickDiagram(t);q('[data-en-node="'+t+'"]')?.focus({preventScroll:true})
+  }
+ });
+ const shortcut=e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest('select,input,textarea,.en-results,.en-control'))return;
+  if(e.key==='Escape'&&!q('#en-presets').hidden){setMatrix(false);q('#en-matrix').focus();return}
+  if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  const bounds=q('.en-main').getBoundingClientRect();if(bounds.bottom<80||bounds.top>innerHeight)return;
+  e.preventDefault();stop();const n=cases().length;step((index+(e.key==='ArrowRight'?1:-1)+n)%n)
+ };
+ document.addEventListener('keydown',shortcut);
+ const pause=()=>{if(document.hidden)stop()};
+ document.addEventListener('visibilitychange',pause);
+ const area=q('.en-graph');compact=area.clientWidth<545;
+ const observer=new ResizeObserver(()=>{
+   if(!area.isConnected)return;
+   const next=area.clientWidth<545;
+   if(next!==compact){compact=next;area.innerHTML=diagram()}
+ });
+ observer.observe(area);
+ ui.cleanup(()=>{stop();observer.disconnect();document.removeEventListener('keydown',shortcut);document.removeEventListener('visibilitychange',pause)});
+ ui.refresh(()=>{stop();drawScene()});
+ const start=new URL(location.href).searchParams.get('engine');
+ setup(...(Object.hasOwn(presets,start)?presets[start]:presets.urma));
+ engineRoles(q('.en-control'),ui);
+});
 
 window.addEventListener('hashchange',routeLab);routeLab();
 })();
