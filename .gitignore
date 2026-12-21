@@ -1,0 +1,7 @@
+.DS_Store
+output/
+host-device.png
+host_transfer
+inspect_a5
+*.log
+*.o
