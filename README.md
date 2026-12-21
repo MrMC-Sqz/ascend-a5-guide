@@ -17,9 +17,26 @@
 | [地址映射](https://mrmc-sqz.github.io/ascend-a5-guide/#mapping) | 先映射，跳过授权尝试读取。再授权、写值、读回，最后解除映射。 |
 | [Jetty 通信](https://mrmc-sqz.github.io/ascend-a5-guide/#jetty) | 试试 WRITE、READ 和 SEND。把发送队列填满，再让硬件执行，从完成队列取回记录。 |
 | [源码探索](https://mrmc-sqz.github.io/ascend-a5-guide/#source) | 分别跟读 torch.add、AllReduce 和 SHMEM 单边写。点击代码行定位对应提交和文件。 |
-| [性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) | 保持输入相同，切换双缓冲和通信重叠，观察时间轴。进阶模式展开模型假设。 |
+| [性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) | 对比 0、1 卡和主机 DDR 的实测带宽、P50 与 P95 延迟，或切换到模拟时间轴观察任务重叠。 |
 
-**怎样看证据**　实机验证只覆盖标明的属性查询和数据校验。源码确认对应特定版本的实现。架构推演用浏览器模型解释过程。待验证的路径仍需跟踪。并排演示按教学阶段对齐，时间轴的速率、耗时和加速比均为模型值，不能当作设备基准成绩。
+**怎样看证据**　实机验证覆盖标明的属性、数据校验和计时。源码确认对应特定版本的实现。并排演示按教学阶段对齐，[模拟时间轴](https://mrmc-sqz.github.io/ascend-a5-guide/?view=sim#performance) 使用假设值。实测曲线单独取自设备测试，两者可以随时切换。
+
+## 0、1 卡实测带宽与延迟
+
+[打开双图](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) · [测试程序与复现步骤](bench/) · [汇总 CSV](bench/summary.csv) · [逐次耗时 CSV](bench/samples.csv)
+
+在昇腾 950DT 上测试 6 个数据方向、11 档大小（64 B 到 64 MiB）。220 个测量点各预热 8 次、计时 101 次。下表取 1 MiB，分别列出主机端到端中位耗时与按该耗时换算的有效带宽。卡间对照使用源端写入。网页还可勾选 URMA 读、单 AIV 搬运，并导出全部测量点。
+
+| 数据方向 | URMA 耗时 / 带宽 | UBMem 16 AIV 耗时 / 带宽 |
+| --- | --- | --- |
+| DDR → NPU 0 | 30.11 μs / 34.82 GB/s | 31.81 μs / 32.96 GB/s |
+| NPU 0 → DDR | 30.15 μs / 34.78 GB/s | 29.37 μs / 35.70 GB/s |
+| DDR → NPU 1 | 28.63 μs / 36.63 GB/s | 31.92 μs / 32.85 GB/s |
+| NPU 1 → DDR | 28.72 μs / 36.51 GB/s | 29.39 μs / 35.68 GB/s |
+| NPU 0 → NPU 1 | 66.29 μs / 15.82 GB/s | 31.03 μs / 33.79 GB/s |
+| NPU 1 → NPU 0 | 69.02 μs / 15.19 GB/s | 32.36 μs / 32.40 GB/s |
+
+主机 URMA 测的是同步 `aclrtMemcpy`，卡间 URMA 测的是 HIXL 的设备端 UB CTP。UBMem 的计时包括核函数启动和等待流完成。额外测试的 UBMem 跨卡读在 64 KiB 遇到校验失败，已整组排除。结果只适用于这里的实现和单笔同步调用，不能用来推断硬件峰值。
 
 ## 先跟着 1 MiB 数据走一遍
 
@@ -35,7 +52,7 @@
 | 本卡 HBM → DDR | 主机提交 READ，设备数据返回主机 | AIV 读本卡 HBM，写入映射的 DDR |
 | 一张卡的 HBM → 另一张卡的 HBM | 源卡提交请求，UDMA 执行写入 | 源卡通过对端映射分块写入 |
 
-**主机与设备之间**，示例程序对普通 `aclrtMemcpy` 往返和 AIV 双向映射搬运做了逐字节校验。表中主机发起的 READ 和 WRITE 来自 [CANN 驱动的 UB 同步拷贝分支](https://gitcode.com/cann/driver/blob/44955dd9fd6c151f9ddf03613756b9387b7bc1fa/src/ascend_hal/svm/v3/op/ub_adapt/svm_ub_memcpy.c#L43)。单凭 `aclrtMemcpy` 成功无法确定本次调用是否走了该分支。
+**主机与设备之间**，示例程序对普通 `aclrtMemcpy` 往返和 AIV 双向映射搬运做了逐字节校验。表中主机发起的 READ 和 WRITE 来自 [CANN 驱动的 UB 同步拷贝分支](https://gitcode.com/cann/driver/blob/44955dd9fd6c151f9ddf03613756b9387b7bc1fa/src/ascend_hal/svm/v3/op/ub_adapt/svm_ub_memcpy.c#L43)。单凭返回值无法判定后端。另对 0、1 卡做了[独立驱动诊断](bench/trace.csv)，两个方向各档均观察到 URMA 提交。
 
 **跨卡部分**依据 CANN SHMEM 的 [UDMA](https://gitcode.com/cann/shmem/blob/21f679339e8f940a7bd662eaddcc59c5101969b0/src/device/gm2gm/engine/shmem_device_udma.hpp#L1585) 和 [MTE](https://gitcode.com/cann/shmem/blob/21f679339e8f940a7bd662eaddcc59c5101969b0/src/device/gm2gm/engine/shmem_device_mte.hpp#L187) 源码绘制。网页按教学顺序拆解动作，未采集硬件执行轨迹。
 

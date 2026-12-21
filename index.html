@@ -1291,7 +1291,7 @@ int64_t link = -1, cores = -1;
 aclrtHostMemMapCapability cap{};
 aclError rc = <i>aclrtHostMemMapCapabilities</i>(0, ACL_RT_HAC_TYPE_AIV, &amp;cap);
 <em>// 先核对 rc，再解读 cap。这个 AIV 查询得到 rc = 0、cap = 1</em>
-<i>aclrtDestroyContext</i>(ctx);</pre></div><h2>把能力查询变成一次真实搬运</h2><p>这台 950DT 服务器上，NPU 0 到 7 分别运行了同一个测试。每次使用一张空闲卡，分配 1 MiB 主机内存和设备内存。使用 CANN 9.2.1，每种结果都逐字节比对。</p><div class="twrap"><table><tr><th>测试一遍</th><th>怎么核对</th><th>结果</th></tr><tr><td>普通拷贝往返</td><td>aclrtMemcpy 从 DDR 送入 HBM，再拷到另一块 DDR</td><td>8 / 8 通过</td></tr><tr><td><a href="#transfer" data-example="h2d ubmem">AIV 读 DDR ↗</a></td><td>注册 DDR，核函数写入 HBM，普通 D2H 读回比较</td><td>8 / 8 通过</td></tr><tr><td><a href="#transfer" data-example="d2h ubmem">AIV 写 DDR ↗</a></td><td>更换数据，普通 H2D 准备 HBM，核函数写回已清零的 DDR</td><td>8 / 8 通过</td></tr></table></div><p>这些结果验证数据正确性。没有采集硬件轨迹、带宽或延时，不能据此判断普通拷贝选中了哪条驱动分支。<a href="https://github.com/MrMC-Sqz/ascend-a5-guide/blob/main/host_transfer.asc" target="_blank" rel="noopener">打开完整搬运样例 ↗</a>　<a href="https://github.com/MrMC-Sqz/ascend-a5-guide#在-a5-上复现主机与设备的双向搬运" target="_blank" rel="noopener">复现步骤 ↗</a></p><h2>三个看起来矛盾的地方</h2><p><b>有 UB 互联，为什么 UDMA 一栏是 0？</b> 接口只问这个引擎对指定 Host 注册内存的访问能力。它没有问能否搬 HBM、是否支持其他注册方式，也没有测普通 H2D 拷贝。不能据此否定所有 URMA 方案。</p><p><b>为什么看见两种 UB 容量？</b> 白皮书表 4-2 的 512 KB 按 AI Core 统计。设备属性 <code>ACL_DEV_ATTR_UBUF_PER_VECTOR_CORE</code> 给的是每个 Vector Core 最大可用局部空间，本机返回 221,184 字节，即 216 KiB。两项的分母和可用范围不同。</p><p><b>有返回值就能信吗？</b> 首次没有当前上下文，调用返回 107002。创建进程自己的临时上下文后查询才成功，随后已销毁。另查 <code>aclrtDeviceCanAccessPeer</code>，0 → 1 返回可支持，还需要建立实际访问关系。</p><details class="details"><summary>完整示例　/　用 C++ 查询这台机器的设备属性</summary><p>程序默认只查属性和对端访问能力。附加 --host-map 才为设备 0 创建临时上下文。编译和启动命令在开头的注释中。手册中的数据由同名 API 查询取得，此 C++ 版本已用本地头文件做语法检查，未在服务器编译运行。</p><button id="saveSample">保存 inspect_a5.cpp</button><div class="snippet"><div><span>C++17 · CANN Runtime</span><button class="copy">复制</button></div><pre id="queryExample">// 昇腾 A5 图解，第 16–17 章。以 Linux 的 CANN 9.2.1 接口为例。
+<i>aclrtDestroyContext</i>(ctx);</pre></div><h2>把能力查询变成一次真实搬运</h2><p>这台 950DT 服务器上，NPU 0 到 7 分别运行了同一个测试。每次使用一张空闲卡，分配 1 MiB 主机内存和设备内存。使用 CANN 9.2.1，每种结果都逐字节比对。</p><div class="twrap"><table><tr><th>测试一遍</th><th>怎么核对</th><th>结果</th></tr><tr><td>普通拷贝往返</td><td>aclrtMemcpy 从 DDR 送入 HBM，再拷到另一块 DDR</td><td>8 / 8 通过</td></tr><tr><td><a href="#transfer" data-example="h2d ubmem">AIV 读 DDR ↗</a></td><td>注册 DDR，核函数写入 HBM，普通 D2H 读回比较</td><td>8 / 8 通过</td></tr><tr><td><a href="#transfer" data-example="d2h ubmem">AIV 写 DDR ↗</a></td><td>更换数据，普通 H2D 准备 HBM，核函数写回已清零的 DDR</td><td>8 / 8 通过</td></tr></table></div><p>这轮八卡检查只验证数据正确性。另一次实验专测 0、1 卡，在独立诊断中核对了主机驱动提交的 URMA 请求。<a href="#performance">比较实测带宽与延迟 →</a></p><p><a href="https://github.com/MrMC-Sqz/ascend-a5-guide/blob/main/host_transfer.asc" target="_blank" rel="noopener">打开完整搬运样例 ↗</a>　<a href="https://github.com/MrMC-Sqz/ascend-a5-guide#在-a5-上复现主机与设备的双向搬运" target="_blank" rel="noopener">复现步骤 ↗</a></p><h2>三个看起来矛盾的地方</h2><p><b>有 UB 互联，为什么 UDMA 一栏是 0？</b> 接口只问这个引擎对指定 Host 注册内存的访问能力。它没有问能否搬 HBM、是否支持其他注册方式，也没有测普通 H2D 拷贝。不能据此否定所有 URMA 方案。</p><p><b>为什么看见两种 UB 容量？</b> 白皮书表 4-2 的 512 KB 按 AI Core 统计。设备属性 <code>ACL_DEV_ATTR_UBUF_PER_VECTOR_CORE</code> 给的是每个 Vector Core 最大可用局部空间，本机返回 221,184 字节，即 216 KiB。两项的分母和可用范围不同。</p><p><b>有返回值就能信吗？</b> 首次没有当前上下文，调用返回 107002。创建进程自己的临时上下文后查询才成功，随后已销毁。另查 <code>aclrtDeviceCanAccessPeer</code>，0 → 1 返回可支持，还需要建立实际访问关系。</p><details class="details"><summary>完整示例　/　用 C++ 查询这台机器的设备属性</summary><p>程序默认只查属性和对端访问能力。附加 --host-map 才为设备 0 创建临时上下文。编译和启动命令在开头的注释中。手册中的数据由同名 API 查询取得，此 C++ 版本已用本地头文件做语法检查，未在服务器编译运行。</p><button id="saveSample">保存 inspect_a5.cpp</button><div class="snippet"><div><span>C++17 · CANN Runtime</span><button class="copy">复制</button></div><pre id="queryExample">// 昇腾 A5 图解，第 16–17 章。以 Linux 的 CANN 9.2.1 接口为例。
 // 在已安装 toolkit 的服务器上编译。下列目录以手册里的机器为例。
 // source /usr/local/Ascend/cann/set_env.sh
 // SDK=/usr/local/Ascend/cann/aarch64-linux
@@ -1458,7 +1458,7 @@ int main(int argc, char** argv)
     <div class="walk-notes">
       <details class="host-only"><summary>验证范围与完整示例</summary>
         <p>在同一台八卡昇腾 950DT 上，使用 CANN 9.2.1 逐卡验证。每张卡都报告主机互联为 UB，注册内存映射能力为 AIV = 1、UDMA = 0。普通拷贝往返和 AIV 两个方向的 1 MiB 数据校验都通过了。</p>
-        <p>URMA 视图展开<a href="https://gitcode.com/cann/driver/blob/44955dd9fd6c151f9ddf03613756b9387b7bc1fa/src/ascend_hal/svm/v3/op/ub_adapt/svm_ub_op.c#L21" target="_blank" rel="noopener">驱动的 UB 同步拷贝分支 ↗</a>。其中主机用 JFS 提交、JFC 取完成记录。<code>aclrtMemcpy</code> 只指定方向，无从强制走这个分支。本次没有采集后端调用轨迹。其他引擎和异步路径的请求方向可能不同。</p>
+        <p>URMA 视图展开<a href="https://gitcode.com/cann/driver/blob/44955dd9fd6c151f9ddf03613756b9387b7bc1fa/src/ascend_hal/svm/v3/op/ub_adapt/svm_ub_op.c#L21" target="_blank" rel="noopener">驱动的 UB 同步拷贝分支 ↗</a>。其中主机用 JFS 提交、JFC 取完成记录。<code>aclrtMemcpy</code> 只指定方向，无从强制走这个分支。另对 0、1 卡单独开启驱动日志，确认了双向 URMA 提交。<a href="#performance">查看实测带宽和延迟 →</a>　其他引擎和异步路径的请求方向可能不同。</p>
         <p>UBMem 视图展示设备通过映射地址访问同机 DDR 的方式。示例用 Runtime 注册、取设备别名，再由 AIV 分块读写，无需单独调用 liburma 或 SHMEM。读写通过事件串行化，便于理解。核内 UB 是 Unified Buffer，互联 UB 是 UnifiedBus。</p>
         <p>图中省略部分调度与地址翻译，连线表示逻辑关系。为便于阅读，代码节选省略了部分参数、条件、命名空间和错误处理。网页离线演示，不连接设备。<a href="https://github.com/MrMC-Sqz/ascend-a5-guide#在-a5-上复现主机与设备的双向搬运" target="_blank" rel="noopener">编译与运行 ↗</a></p>
       </details>
@@ -1484,7 +1484,7 @@ int main(int argc, char** argv)
       </tbody>
     </table>
     <h3>为什么 URMA 标的是驱动分支？</h3>
-    <p>本机 8 张 950DT 的 <code>aclrtMemcpy</code> 往返校验都通过了。选中 UB 同步分支时，主机驱动会提交 URMA 请求。本次没有跟踪每次拷贝实际选中的分支。</p>
+    <p>本机 8 张 950DT 的 <code>aclrtMemcpy</code> 往返校验都通过了。选中 UB 同步分支时，主机驱动会提交 URMA 请求。仅对 0、1 卡另做了驱动诊断，双向 11 档都看到了 URMA 提交。其他卡的后端仍需核对。</p>
     <h3>UDMA 查询为 0，还能搬吗？</h3>
     <p>这个 0 只表示设备侧 UDMA 不支持直接使用这类注册 DDR 的映射。主机 URMA 使用通信段。UBMem 示例使用 AIV 访问映射，两个方向都已逐字节校验 1 MiB。</p>
     <p class="matrix-foot">本页演示同机操作，网页不连接设备。卡间演示假设通信资源、权限或对端映射已就绪。</p>
@@ -1713,7 +1713,7 @@ function describeHost(){
   layer:'样例 · 数据校验',ref:[sample,u?(h?82:83):h?99:107],
   code:u?[...(h?['aclrtMemcpy(r.check, bytes, r.d, bytes,','    ACL_MEMCPY_DEVICE_TO_HOST);']:['// D2H 已完成，检查两份 DDR 数据']),'equal("memcpy-roundtrip",','      r.h, r.check);']:[...(h?['aclrtMemcpy(r.check, bytes, r.d, bytes,','    ACL_MEMCPY_DEVICE_TO_HOST);']:[]),'equal("mapped-'+dir+'", r.h, r.check);','aclrtHostUnregister(r.h);'],
   mark:u?(h?[2,3]:[1,2]):h?[2,3]:[0,1],
-  detail:u?'8 张卡的 memcpy-roundtrip 均为 PASS。校验覆盖 1,048,576 字节。要确认选用了哪个硬件后端，还需要跟踪驱动执行路径。':'8 张卡的 mapped-'+dir+' 均为 PASS。两个方向用不同的输入图案。两次核函数都执行完并校验后，程序才注销映射、释放内存。'};
+  detail:u?'8 张卡的 memcpy-roundtrip 均为 PASS。校验覆盖 1,048,576 字节。0、1 卡另做的诊断记录了主机 URMA 提交，其他卡的后端仍需跟踪。':'8 张卡的 mapped-'+dir+' 均为 PASS。两个方向用不同的输入图案。两次核函数都执行完并校验后，程序才注销映射、释放内存。'};
  const steps=u?[zero,{
   actor:cpu+' · 同步调用',title:h?'主机发起一次写入':'主机发起一次读回',
   text:pre+'。CPU 调用 aclrtMemcpy，目标地址写在前面，源地址写在后面。'+(h?'从主机看，数据要送到设备。':'虽然数据从 NPU 出发，下命令的仍然是 CPU。'),
@@ -2443,7 +2443,7 @@ const pages={
  mapping:['地址映射','在 NPU 0 上建立通往 NPU 1 的地址映射。试试跳过授权会发生什么。','地址映射'],
  jetty:['Jetty 通信实验室','自己提交 WRITE、READ 和 SEND，观察发送队列、接收缓冲和完成记录。','Jetty'],
  source:['源码探索','从一行代码出发，逐层追到框架、运行时和硬件。','读源码'],
- performance:['性能实验室','调整分块、核数和队列深度，观察计算、搬运和通信能否重叠。','性能']
+ performance:['性能实验室','对比 0、1 卡和主机内存之间的实测带宽与延迟，或用模拟时间轴观察计算与通信的重叠。','性能']
 };
 const $=s=>document.querySelector(s),shell=$('#laboratory'),frame=$('#lab-stage');
 const modules={},register=(key,fn)=>modules[key]=fn;
@@ -2585,7 +2585,7 @@ function routeLab(){
 }
 window.appendLabResults=(q,res)=>{
  for(const [k,[title,summary]] of Object.entries(pages)){
-   if(!q||![title,summary,k,({mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'AIV AIC CPU AI Core'})[k]||''].join(' ').toLowerCase().includes(q))continue;
+   if(!q||![title,summary,k,({mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线 延时 实测 延迟 测速 传输 基准 URMA UBMem HIXL AIV P50 P95 DDR HBM CSV',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'AIV AIC CPU AI Core'})[k]||''].join(' ').toLowerCase().includes(q))continue;
    const a=document.createElement('a');a.href='#'+k;a.innerHTML=`<b>实验室　${title}</b><small>${summary}</small>`;a.onclick=()=>$('#find').close();res.append(a)
  }
 };
@@ -3549,7 +3549,7 @@ register('compare',(root,ui)=>{
  'URMA 检查通信请求的完成，UBMem 要等最后一块数据写出，两边的等待对象不同。',
  '目标数据相同。两条路线对通信资源、地址权限和核内暂存空间的要求不同。'
  ];
- const hostNotes=['普通往返和映射搬运均在八张卡上验证。URMA 展示驱动可能选用的后端，UBMem 展示实测的 AIV 访问方式。','URMA 的方向参数不指定硬件。UBMem 先向 Runtime 申请设备可以用的 DDR 地址。','URMA 注册通信段，UBMem 已经用 DDR 的别名启动向量核。',()=>from<0?'URMA 主机提交 WRITE。UBMem 路径中 NPU 已向上发读请求，数据向下进入向量核。':'URMA 主机提交 READ。UBMem 路径中 NPU 先读取本地 HBM。',()=>from<0?'URMA 数据从主机发往设备。UBMem 数据已经在芯片内，只剩写入 HBM。':'两边数据都向上。URMA 由主机请求读回，UBMem 由向量核主动写出。','主机侧 JFC 记录通信完成。AIV 侧用事件保证写完，随后主机等流同步返回。','两种校验都通过。普通拷贝的实际驱动分支未跟踪，无法据此判断哪条路径更快。'];
+ const hostNotes=['普通往返和映射搬运均在八张卡上验证。0、1 卡还单独验证了主机侧 URMA 提交。UBMem 展示 AIV 怎样访问映射。','URMA 的方向参数不指定硬件。UBMem 先向 Runtime 申请设备可以用的 DDR 地址。','URMA 注册通信段，UBMem 已经用 DDR 的别名启动向量核。',()=>from<0?'URMA 主机提交 WRITE。UBMem 路径中 NPU 已向上发读请求，数据向下进入向量核。':'URMA 主机提交 READ。UBMem 路径中 NPU 先读取本地 HBM。',()=>from<0?'URMA 数据从主机发往设备。UBMem 数据已经在芯片内，只剩写入 HBM。':'两边数据都向上。URMA 由主机请求读回，UBMem 由向量核主动写出。','主机侧 JFC 记录通信完成。AIV 侧用事件保证写完，随后主机等流同步返回。','两种校验都通过。比较速度时，需要固定方向和数据量，再看性能实验室里的实测耗时。'];
  const stop=()=>{clearInterval(timer);timer=null};
  function render(){
   const host=dir()!=='d2d',subtitle=(host?hostNotes:contrasts)[index];
@@ -3575,8 +3575,8 @@ register('compare',(root,ui)=>{
    }).join('')}</div>
    <div class="duo-nav"><div class="duo-message">${typeof subtitle==='function'?subtitle():subtitle}</div>
    <div class="lab-bar"><button data-cmp="reset" aria-label="重置">↺</button><button data-cmp="play">${timer?'暂停':'自动播放'}</button><button data-cmp="prev" ${!index?'disabled':''}>上一步</button><button class="lab-primary" data-cmp="next">${index===6?'再看一遍':'下一步 →'}</button></div></div>
-   ${host?`<p class="lab-muted">${evidence('待验证')} 普通拷贝校验通过。具体是否走 URMA 分支，需要跟踪驱动。</p>`:''}
-   <p class="lab-muted">两栏按教学阶段对齐，不代表真实耗时。点部件看作用，点代码看本步活跃的硬件。点内存可换向。蓝色为请求，橙色为数据，紫色为地址，绿色为完成。</p>`;
+   ${host?`<p class="lab-muted">${evidence('实机验证')} 0、1 卡的独立诊断中，主机双向拷贝均观察到 URMA 请求提交。</p>`:''}
+   <p class="lab-muted">两栏按教学阶段对齐。<a href="#performance">查看 0、1 卡的实测耗时 →</a>　点部件看作用，点代码看本步活跃的硬件。点内存可换向。蓝色为请求，橙色为数据，紫色为地址，绿色为完成。</p>`;
   root.querySelectorAll('.duo-side').forEach((s,i)=>{
     const marker=selected?.i===i?selected:null;
     if(marker)s.querySelectorAll('[data-part],.mem-hit').forEach(p=>{
@@ -4339,7 +4339,7 @@ register('source', (root, ui) => {
 
 // —— performance ——
 // 离散事件教学模型。全部时间为假设值，用于比较相同假设下的排程。
-register('performance',(root,ui)=>{
+const simulationLab=(root,ui)=>{
  const defaults={size:1024,tile:64,cores:2,depth:4,parallel:2,double:true,overlap:true,rate:24,latency:3};
  let p={...defaults},chosen=0,zoom=1,playing=0,tick=0;
  const colors=['#2874ce','#0a8773','#d5762c','#8362bc'];
@@ -4506,9 +4506,657 @@ register('performance',(root,ui)=>{
   else return;
   render()
  };
- ui.cleanup(stop);ui.refresh(render);render()
-});
+ ui.pause(stop);ui.cleanup(stop);ui.refresh(render);render()
+};
 
+// 通过逐字节校验的实测数据。由 bench/aggregate.py --json bench/samples.csv 生成 points。
+const dataset={"date":"2026-12-21","methods":{"hixl":{"name":"HIXL","description":"只配置设备端 ub_ctp。计时包含 HIXL TransferSync 的提交和等待。独立诊断逐档确认 UB_D2D 链路与同步操作完成。"},"svm":{"name":"aclrtMemcpy","description":"主机调用同步 aclrtMemcpy，DDR 用 aclrtMallocHost 分配。独立诊断逐档确认了驱动填充 JFS 工作请求和提交 URMA 通道。应用没有显式指定后端。"},"aiv16":{"name":"最多 16 AIV","description":"多颗向量核各搬一段，每段至少 32 B。64 B 用 2 颗，256 B 用 8 颗，1 KiB 起用 16 颗。"},"aiv1":{"name":"1 AIV","description":"只用一颗向量核。两种配置均按最多 64 KiB 一块读进核内 UB 再写出，计时包含启动核函数和等待流同步。"}},"sizes":[64,256,1024,4096,16384,65536,262144,1048576,4194304,16777216,67108864],"notes":["昇腾 950DT，CANN 9.2.1。同一台机器，单次只发起一笔传输，同步完成后再发下一笔。每个点预热 8 次、正式计时 101 次。两轮更换输入图案，分别在轮末逐字节核对目标。","主机单调时钟记录端到端耗时，分配、映射、建链和校验都在计时外。诊断与计时分开运行，计时关闭调试日志。","曲线反映这组程序与配置下的有效速率。队列深度、并发和软件开销都会影响数值，不能用来推断物理链路峰值。"],"points":[{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":64,"op":"WRITE","n":101,"p50":51.72,"p95":54.71,"bw":0.001237432328},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":64,"op":"READ","n":101,"p50":51.67,"p95":54.92,"bw":0.001238629766},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":64,"op":"WRITE","n":101,"p50":10.86,"p95":12.42,"bw":0.005893186004},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":64,"op":"WRITE","n":101,"p50":9.13,"p95":10.25,"bw":0.007009857612},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":256,"op":"WRITE","n":101,"p50":45.71,"p95":51.83,"bw":0.005600525049},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":256,"op":"READ","n":101,"p50":48.35,"p95":52.07,"bw":0.005294725957},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":256,"op":"WRITE","n":101,"p50":13.24,"p95":14.37,"bw":0.019335347432},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":256,"op":"WRITE","n":101,"p50":9.28,"p95":10.3,"bw":0.027586206897},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":1024,"op":"WRITE","n":101,"p50":45.12,"p95":46.86,"bw":0.022695035461},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":1024,"op":"READ","n":101,"p50":48.25,"p95":50.19,"bw":0.021222797927},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":1024,"op":"WRITE","n":101,"p50":11.46,"p95":12.4,"bw":0.089354275742},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":1024,"op":"WRITE","n":101,"p50":9.38,"p95":10.19,"bw":0.109168443497},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":4096,"op":"WRITE","n":101,"p50":46.1,"p95":47.95,"bw":0.08885032538},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":4096,"op":"READ","n":101,"p50":48.19,"p95":50.62,"bw":0.084996887321},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":4096,"op":"WRITE","n":101,"p50":10.23,"p95":11.72,"bw":0.400391006843},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":4096,"op":"WRITE","n":101,"p50":9.46,"p95":10.26,"bw":0.432980972516},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":16384,"op":"WRITE","n":101,"p50":46.12,"p95":48.12,"bw":0.355247181266},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":16384,"op":"READ","n":101,"p50":48.42,"p95":50.57,"bw":0.338372573317},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":16384,"op":"WRITE","n":101,"p50":10.25,"p95":11.16,"bw":1.59843902439},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":16384,"op":"WRITE","n":101,"p50":9.75,"p95":10.58,"bw":1.68041025641},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":65536,"op":"WRITE","n":101,"p50":47.39,"p95":48.85,"bw":1.382907786453},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":65536,"op":"READ","n":101,"p50":49.75,"p95":51.72,"bw":1.317306532663},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":65536,"op":"WRITE","n":101,"p50":11.54,"p95":12.83,"bw":5.679029462738},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":65536,"op":"WRITE","n":101,"p50":11.2,"p95":12.11,"bw":5.851428571429},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":262144,"op":"WRITE","n":101,"p50":51.22,"p95":54.87,"bw":5.118000780945},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":262144,"op":"READ","n":101,"p50":52.87,"p95":56.42,"bw":4.958275014186},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":262144,"op":"WRITE","n":101,"p50":16.83,"p95":18.57,"bw":15.575995246583},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":262144,"op":"WRITE","n":101,"p50":19.31,"p95":20.28,"bw":13.57555670637},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":1048576,"op":"WRITE","n":101,"p50":66.29,"p95":69.06,"bw":15.818011766481},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":1048576,"op":"READ","n":101,"p50":68.79,"p95":71.73,"bw":15.243145806076},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":1048576,"op":"WRITE","n":101,"p50":31.03,"p95":32.32,"bw":33.792330003223},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":1048576,"op":"WRITE","n":101,"p50":52.0,"p95":53.13,"bw":20.164923076923},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":4194304,"op":"WRITE","n":101,"p50":130.68,"p95":135.88,"bw":32.095990205081},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":4194304,"op":"READ","n":101,"p50":133.0,"p95":136.21,"bw":31.536120300752},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":4194304,"op":"WRITE","n":101,"p50":95.67,"p95":97.75,"bw":43.841371380788},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":4194304,"op":"WRITE","n":101,"p50":212.97,"p95":216.18,"bw":19.694341926093},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":16777216,"op":"WRITE","n":101,"p50":1644.03,"p95":1650.7,"bw":10.204933000006},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":16777216,"op":"READ","n":101,"p50":1654.2,"p95":1669.16,"bw":10.142193205175},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":16777216,"op":"WRITE","n":101,"p50":512.03,"p95":891.67,"bw":32.766080112493},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":16777216,"op":"WRITE","n":101,"p50":2299.97,"p95":2310.86,"bw":7.294536885264},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":67108864,"op":"WRITE","n":101,"p50":6509.83,"p95":6519.82,"bw":10.308850461533},
+{"mode":"urma","method":"hixl","src":"npu0","dst":"npu1","bytes":67108864,"op":"READ","n":101,"p50":6484.21,"p95":6505.66,"bw":10.349582138765},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"npu1","bytes":67108864,"op":"WRITE","n":101,"p50":1746.97,"p95":1762.92,"bw":38.41443413453},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"npu1","bytes":67108864,"op":"WRITE","n":101,"p50":9629.18,"p95":9694.78,"bw":6.969322829151},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":64,"op":"READ","n":101,"p50":9.16,"p95":9.94,"bw":0.006986899563},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":64,"op":"WRITE","n":101,"p50":9.02,"p95":9.94,"bw":0.007095343681},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":64,"op":"WRITE","n":101,"p50":8.5,"p95":9.46,"bw":0.007529411765},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":256,"op":"READ","n":101,"p50":9.07,"p95":9.36,"bw":0.02822491731},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":256,"op":"WRITE","n":101,"p50":10.46,"p95":11.56,"bw":0.02447418738},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":256,"op":"WRITE","n":101,"p50":8.66,"p95":9.38,"bw":0.029561200924},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":1024,"op":"READ","n":101,"p50":9.17,"p95":9.61,"bw":0.111668484188},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":1024,"op":"WRITE","n":101,"p50":9.46,"p95":10.27,"bw":0.108245243129},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":1024,"op":"WRITE","n":101,"p50":8.58,"p95":9.4,"bw":0.119347319347},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":4096,"op":"READ","n":101,"p50":9.28,"p95":9.56,"bw":0.441379310345},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":4096,"op":"WRITE","n":101,"p50":8.82,"p95":9.46,"bw":0.464399092971},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":4096,"op":"WRITE","n":101,"p50":8.69,"p95":9.88,"bw":0.471346375144},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":16384,"op":"READ","n":101,"p50":9.59,"p95":9.88,"bw":1.708446298227},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":16384,"op":"WRITE","n":101,"p50":8.84,"p95":9.71,"bw":1.853393665158},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":16384,"op":"WRITE","n":101,"p50":8.79,"p95":9.56,"bw":1.86393629124},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":65536,"op":"READ","n":101,"p50":10.57,"p95":11.0,"bw":6.200189214759},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":65536,"op":"WRITE","n":101,"p50":9.12,"p95":10.13,"bw":7.185964912281},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":65536,"op":"WRITE","n":101,"p50":9.63,"p95":10.71,"bw":6.805399792316},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":262144,"op":"READ","n":101,"p50":14.46,"p95":14.73,"bw":18.128907330567},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":262144,"op":"WRITE","n":101,"p50":12.32,"p95":13.13,"bw":21.277922077922},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":262144,"op":"WRITE","n":101,"p50":13.72,"p95":14.52,"bw":19.106705539359},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":1048576,"op":"READ","n":101,"p50":30.15,"p95":30.61,"bw":34.77864013267},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":1048576,"op":"WRITE","n":101,"p50":29.37,"p95":30.38,"bw":35.70228123936},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":1048576,"op":"WRITE","n":101,"p50":29.45,"p95":30.39,"bw":35.605297113752},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":4194304,"op":"READ","n":101,"p50":92.89,"p95":95.11,"bw":45.15345031758},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":4194304,"op":"WRITE","n":101,"p50":96.86,"p95":98.55,"bw":43.302746231675},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":4194304,"op":"WRITE","n":101,"p50":96.86,"p95":98.34,"bw":43.302746231675},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":16777216,"op":"READ","n":101,"p50":342.46,"p95":346.1,"bw":48.990293756935},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":16777216,"op":"WRITE","n":101,"p50":360.89,"p95":362.2,"bw":46.488448003547},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":16777216,"op":"WRITE","n":101,"p50":360.79,"p95":362.06,"bw":46.50133318551},
+{"mode":"urma","method":"svm","src":"npu0","dst":"ddr","bytes":67108864,"op":"READ","n":101,"p50":1343.11,"p95":1350.58,"bw":49.965277601983},
+{"mode":"ubmem","method":"aiv16","src":"npu0","dst":"ddr","bytes":67108864,"op":"WRITE","n":101,"p50":1415.87,"p95":1417.65,"bw":47.397617012861},
+{"mode":"ubmem","method":"aiv1","src":"npu0","dst":"ddr","bytes":67108864,"op":"WRITE","n":101,"p50":1415.75,"p95":1417.2,"bw":47.401634469363},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":64,"op":"WRITE","n":101,"p50":55.42,"p95":59.47,"bw":0.001154817755},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":64,"op":"READ","n":101,"p50":48.8,"p95":51.21,"bw":0.00131147541},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":64,"op":"WRITE","n":101,"p50":10.61,"p95":11.97,"bw":0.00603204524},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":64,"op":"WRITE","n":101,"p50":9.01,"p95":9.85,"bw":0.007103218646},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":256,"op":"WRITE","n":101,"p50":48.91,"p95":54.85,"bw":0.005234103455},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":256,"op":"READ","n":101,"p50":46.21,"p95":48.31,"bw":0.005539926423},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":256,"op":"WRITE","n":101,"p50":12.53,"p95":13.7,"bw":0.020430965682},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":256,"op":"WRITE","n":101,"p50":8.96,"p95":9.93,"bw":0.028571428571},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":1024,"op":"WRITE","n":101,"p50":49.17,"p95":51.91,"bw":0.020825706732},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":1024,"op":"READ","n":101,"p50":45.87,"p95":48.56,"bw":0.022323959015},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":1024,"op":"WRITE","n":101,"p50":10.79,"p95":12.1,"bw":0.094902687674},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":1024,"op":"WRITE","n":101,"p50":8.96,"p95":9.83,"bw":0.114285714286},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":4096,"op":"WRITE","n":101,"p50":48.83,"p95":52.51,"bw":0.083882858898},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":4096,"op":"READ","n":101,"p50":45.7,"p95":48.56,"bw":0.089628008753},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":4096,"op":"WRITE","n":101,"p50":10.04,"p95":11.37,"bw":0.40796812749},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":4096,"op":"WRITE","n":101,"p50":9.1,"p95":10.63,"bw":0.45010989011},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":16384,"op":"WRITE","n":101,"p50":49.52,"p95":51.44,"bw":0.330856219709},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":16384,"op":"READ","n":101,"p50":46.21,"p95":48.1,"bw":0.354555291063},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":16384,"op":"WRITE","n":101,"p50":10.29,"p95":11.26,"bw":1.592225461613},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":16384,"op":"WRITE","n":101,"p50":9.58,"p95":10.6,"bw":1.710229645094},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":65536,"op":"WRITE","n":101,"p50":49.79,"p95":51.68,"bw":1.316248242619},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":65536,"op":"READ","n":101,"p50":46.64,"p95":48.75,"bw":1.405145797599},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":65536,"op":"WRITE","n":101,"p50":11.6,"p95":12.95,"bw":5.649655172414},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":65536,"op":"WRITE","n":101,"p50":10.9,"p95":11.9,"bw":6.01247706422},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":262144,"op":"WRITE","n":101,"p50":54.44,"p95":56.57,"bw":4.815282880235},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":262144,"op":"READ","n":101,"p50":51.11,"p95":53.96,"bw":5.129015848171},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":262144,"op":"WRITE","n":101,"p50":17.91,"p95":19.08,"bw":14.636739251815},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":262144,"op":"WRITE","n":101,"p50":19.3,"p95":20.29,"bw":13.582590673575},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":1048576,"op":"WRITE","n":101,"p50":69.02,"p95":72.48,"bw":15.192350043466},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":1048576,"op":"READ","n":101,"p50":64.73,"p95":72.5,"bw":16.199227560636},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":1048576,"op":"WRITE","n":101,"p50":32.36,"p95":33.77,"bw":32.403461063041},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":1048576,"op":"WRITE","n":101,"p50":51.93,"p95":52.74,"bw":20.192104756403},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":4194304,"op":"WRITE","n":101,"p50":134.43,"p95":136.99,"bw":31.200654615785},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":4194304,"op":"READ","n":101,"p50":128.16,"p95":131.58,"bw":32.72709113608},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":4194304,"op":"WRITE","n":101,"p50":98.69,"p95":100.89,"bw":42.499787212484},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":4194304,"op":"WRITE","n":101,"p50":213.72,"p95":215.96,"bw":19.625229271945},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":16777216,"op":"WRITE","n":101,"p50":1631.74,"p95":1638.64,"bw":10.281794893794},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":16777216,"op":"READ","n":101,"p50":1638.41,"p95":1646.85,"bw":10.239937500381},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":16777216,"op":"WRITE","n":101,"p50":516.95,"p95":952.47,"bw":32.454233484863},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":16777216,"op":"WRITE","n":101,"p50":2323.56,"p95":2331.58,"bw":7.220478920278},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":67108864,"op":"WRITE","n":101,"p50":6492.12,"p95":6523.58,"bw":10.336972206305},
+{"mode":"urma","method":"hixl","src":"npu1","dst":"npu0","bytes":67108864,"op":"READ","n":101,"p50":6475.77,"p95":6488.37,"bw":10.363070955269},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"npu0","bytes":67108864,"op":"WRITE","n":101,"p50":1758.43,"p95":1773.32,"bw":38.164080458136},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"npu0","bytes":67108864,"op":"WRITE","n":101,"p50":9500.63,"p95":9555.81,"bw":7.063622517665},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":64,"op":"READ","n":101,"p50":7.77,"p95":8.72,"bw":0.008236808237},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":64,"op":"WRITE","n":101,"p50":8.8,"p95":21.14,"bw":0.007272727273},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":64,"op":"WRITE","n":101,"p50":8.55,"p95":9.55,"bw":0.007485380117},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":256,"op":"READ","n":101,"p50":7.61,"p95":7.88,"bw":0.033639947438},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":256,"op":"WRITE","n":101,"p50":10.2,"p95":10.99,"bw":0.025098039216},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":256,"op":"WRITE","n":101,"p50":8.78,"p95":9.8,"bw":0.029157175399},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":1024,"op":"READ","n":101,"p50":7.73,"p95":8.28,"bw":0.132470892626},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":1024,"op":"WRITE","n":101,"p50":9.17,"p95":10.3,"bw":0.111668484188},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":1024,"op":"WRITE","n":101,"p50":8.61,"p95":9.57,"bw":0.118931475029},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":4096,"op":"READ","n":101,"p50":7.83,"p95":8.05,"bw":0.523116219668},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":4096,"op":"WRITE","n":101,"p50":8.64,"p95":9.64,"bw":0.474074074074},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":4096,"op":"WRITE","n":101,"p50":8.65,"p95":9.55,"bw":0.473526011561},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":16384,"op":"READ","n":101,"p50":8.08,"p95":8.36,"bw":2.027722772277},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":16384,"op":"WRITE","n":101,"p50":8.65,"p95":9.77,"bw":1.894104046243},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":16384,"op":"WRITE","n":101,"p50":8.76,"p95":9.55,"bw":1.870319634703},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":65536,"op":"READ","n":101,"p50":9.08,"p95":9.3,"bw":7.217621145374},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":65536,"op":"WRITE","n":101,"p50":9.11,"p95":9.95,"bw":7.193852908891},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":65536,"op":"WRITE","n":101,"p50":9.65,"p95":10.65,"bw":6.791295336788},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":262144,"op":"READ","n":101,"p50":13.05,"p95":13.4,"bw":20.087662835249},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":262144,"op":"WRITE","n":101,"p50":12.23,"p95":13.29,"bw":21.4345053148},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":262144,"op":"WRITE","n":101,"p50":13.94,"p95":14.67,"bw":18.805164992826},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":1048576,"op":"READ","n":101,"p50":28.72,"p95":29.33,"bw":36.510306406685},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":1048576,"op":"WRITE","n":101,"p50":29.39,"p95":30.46,"bw":35.677985709425},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":1048576,"op":"WRITE","n":101,"p50":29.94,"p95":31.28,"bw":35.022578490314},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":4194304,"op":"READ","n":101,"p50":92.69,"p95":94.91,"bw":45.250879275003},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":4194304,"op":"WRITE","n":101,"p50":97.01,"p95":98.58,"bw":43.235790124729},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":4194304,"op":"WRITE","n":101,"p50":96.98,"p95":98.2,"bw":43.249164776243},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":16777216,"op":"READ","n":101,"p50":342.92,"p95":346.95,"bw":48.924577160854},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":16777216,"op":"WRITE","n":101,"p50":360.93,"p95":362.23,"bw":46.483295929959},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":16777216,"op":"WRITE","n":101,"p50":360.87,"p95":362.66,"bw":46.491024468645},
+{"mode":"urma","method":"svm","src":"npu1","dst":"ddr","bytes":67108864,"op":"READ","n":101,"p50":1342.37,"p95":1351.58,"bw":49.992821651259},
+{"mode":"ubmem","method":"aiv16","src":"npu1","dst":"ddr","bytes":67108864,"op":"WRITE","n":101,"p50":1415.96,"p95":1417.67,"bw":47.394604367355},
+{"mode":"ubmem","method":"aiv1","src":"npu1","dst":"ddr","bytes":67108864,"op":"WRITE","n":101,"p50":1415.42,"p95":1417.78,"bw":47.412685987198},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":64,"op":"WRITE","n":101,"p50":8.89,"p95":10.32,"bw":0.007199100112},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":64,"op":"READ","n":101,"p50":9.44,"p95":10.65,"bw":0.006779661017},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":64,"op":"READ","n":101,"p50":9.1,"p95":10.47,"bw":0.007032967033},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":256,"op":"WRITE","n":101,"p50":8.86,"p95":9.16,"bw":0.028893905192},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":256,"op":"READ","n":101,"p50":9.59,"p95":10.92,"bw":0.02669447341},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":256,"op":"READ","n":101,"p50":9.12,"p95":10.64,"bw":0.028070175439},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":1024,"op":"WRITE","n":101,"p50":8.91,"p95":9.12,"bw":0.11492704826},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":1024,"op":"READ","n":101,"p50":9.36,"p95":11.06,"bw":0.109401709402},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":1024,"op":"READ","n":101,"p50":9.22,"p95":10.18,"bw":0.111062906725},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":4096,"op":"WRITE","n":101,"p50":9.07,"p95":9.32,"bw":0.451598676957},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":4096,"op":"READ","n":101,"p50":9.27,"p95":10.52,"bw":0.441855447681},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":4096,"op":"READ","n":101,"p50":9.32,"p95":10.56,"bw":0.439484978541},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":16384,"op":"WRITE","n":101,"p50":9.43,"p95":9.66,"bw":1.737433722163},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":16384,"op":"READ","n":101,"p50":9.52,"p95":11.92,"bw":1.721008403361},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":16384,"op":"READ","n":101,"p50":9.55,"p95":10.76,"bw":1.715602094241},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":65536,"op":"WRITE","n":101,"p50":10.5,"p95":10.93,"bw":6.241523809524},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":65536,"op":"READ","n":101,"p50":10.5,"p95":12.19,"bw":6.241523809524},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":65536,"op":"READ","n":101,"p50":10.94,"p95":12.6,"bw":5.990493601463},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":262144,"op":"WRITE","n":101,"p50":14.45,"p95":14.93,"bw":18.141453287197},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":262144,"op":"READ","n":101,"p50":14.74,"p95":16.41,"bw":17.784531886024},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":262144,"op":"READ","n":101,"p50":18.22,"p95":19.33,"bw":14.387705817783},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":1048576,"op":"WRITE","n":101,"p50":30.11,"p95":31.37,"bw":34.824842245101},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":1048576,"op":"READ","n":101,"p50":31.81,"p95":33.01,"bw":32.963722099969},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":1048576,"op":"READ","n":101,"p50":47.97,"p95":49.29,"bw":21.858995205337},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":4194304,"op":"WRITE","n":101,"p50":92.64,"p95":94.47,"bw":45.27530224525},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":4194304,"op":"READ","n":101,"p50":99.2,"p95":100.93,"bw":42.281290322581},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":4194304,"op":"READ","n":101,"p50":171.62,"p95":174.61,"bw":24.439482577788},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":16777216,"op":"WRITE","n":101,"p50":342.84,"p95":346.17,"bw":48.93599346634},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":16777216,"op":"READ","n":101,"p50":363.08,"p95":364.85,"bw":46.208042304726},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":16777216,"op":"READ","n":101,"p50":665.12,"p95":668.87,"bw":25.224344479192},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu0","bytes":67108864,"op":"WRITE","n":101,"p50":1343.06,"p95":1346.59,"bw":49.967137730258},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu0","bytes":67108864,"op":"READ","n":101,"p50":1418.96,"p95":1421.3,"bw":47.294401533518},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu0","bytes":67108864,"op":"READ","n":101,"p50":2606.11,"p95":2622.28,"bw":25.750587657466},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":64,"op":"WRITE","n":101,"p50":9.04,"p95":10.09,"bw":0.007079646018},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":64,"op":"READ","n":101,"p50":9.31,"p95":10.97,"bw":0.006874328679},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":64,"op":"READ","n":101,"p50":9.03,"p95":10.43,"bw":0.007087486157},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":256,"op":"WRITE","n":101,"p50":9.05,"p95":9.69,"bw":0.028287292818},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":256,"op":"READ","n":101,"p50":9.34,"p95":10.89,"bw":0.027408993576},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":256,"op":"READ","n":101,"p50":9.12,"p95":10.34,"bw":0.028070175439},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":1024,"op":"WRITE","n":101,"p50":9.19,"p95":9.8,"bw":0.111425462459},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":1024,"op":"READ","n":101,"p50":9.27,"p95":10.31,"bw":0.11046386192},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":1024,"op":"READ","n":101,"p50":9.17,"p95":11.23,"bw":0.111668484188},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":4096,"op":"WRITE","n":101,"p50":9.24,"p95":10.01,"bw":0.44329004329},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":4096,"op":"READ","n":101,"p50":9.49,"p95":12.06,"bw":0.431612223393},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":4096,"op":"READ","n":101,"p50":9.1,"p95":10.29,"bw":0.45010989011},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":16384,"op":"WRITE","n":101,"p50":9.59,"p95":9.85,"bw":1.708446298227},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":16384,"op":"READ","n":101,"p50":9.4,"p95":10.66,"bw":1.742978723404},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":16384,"op":"READ","n":101,"p50":9.54,"p95":11.49,"bw":1.717400419287},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":65536,"op":"WRITE","n":101,"p50":9.28,"p95":10.19,"bw":7.062068965517},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":65536,"op":"READ","n":101,"p50":10.9,"p95":12.48,"bw":6.01247706422},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":65536,"op":"READ","n":101,"p50":10.87,"p95":12.34,"bw":6.029070837167},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":262144,"op":"WRITE","n":101,"p50":13.02,"p95":14.68,"bw":20.133947772657},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":262144,"op":"READ","n":101,"p50":14.79,"p95":16.09,"bw":17.724408384043},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":262144,"op":"READ","n":101,"p50":18.48,"p95":20.83,"bw":14.185281385281},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":1048576,"op":"WRITE","n":101,"p50":28.63,"p95":30.51,"bw":36.625078588893},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":1048576,"op":"READ","n":101,"p50":31.92,"p95":33.76,"bw":32.850125313283},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":1048576,"op":"READ","n":101,"p50":49.19,"p95":50.79,"bw":21.316853018906},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":4194304,"op":"WRITE","n":101,"p50":91.2,"p95":93.13,"bw":45.990175438596},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":4194304,"op":"READ","n":101,"p50":99.53,"p95":101.03,"bw":42.141103184969},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":4194304,"op":"READ","n":101,"p50":173.81,"p95":176.04,"bw":24.13154594097},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":16777216,"op":"WRITE","n":101,"p50":343.46,"p95":347.53,"bw":48.847656204507},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":16777216,"op":"READ","n":101,"p50":363.07,"p95":365.24,"bw":46.209315008125},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":16777216,"op":"READ","n":101,"p50":664.03,"p95":668.94,"bw":25.265750041414},
+{"mode":"urma","method":"svm","src":"ddr","dst":"npu1","bytes":67108864,"op":"WRITE","n":101,"p50":1342.43,"p95":1353.75,"bw":49.9905872187},
+{"mode":"ubmem","method":"aiv16","src":"ddr","dst":"npu1","bytes":67108864,"op":"READ","n":101,"p50":1418.83,"p95":1421.43,"bw":47.2987348731},
+{"mode":"ubmem","method":"aiv1","src":"ddr","dst":"npu1","bytes":67108864,"op":"READ","n":101,"p50":2605.08,"p95":2616.13,"bw":25.760768959111}]};
+// 实测结果只读取校验通过的采样点。横坐标按传输字节数的对数排列，缺测处断开。
+function measuredLab(root,ui,dataset){
+ const q=selector=>root.querySelector(selector);
+ const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const label=x=>({ddr:'CPU DDR',npu0:'NPU 0 HBM',npu1:'NPU 1 HBM'})[x]||x;
+ const group=x=>({urma:'URMA',ubmem:'UBMem',baseline:'常规拷贝'})[x]||x;
+ const method=k=>dataset.methods?.[k]||{name:k};
+ const pathLabel=pair=>pair.split('>').map(label).join(' → ');
+ const size=n=>{const [factor,unit]=n>=1048576?[1048576,'MiB']:n>=1024?[1024,'KiB']:[1,'B'];return +(n/factor).toFixed(4)+' '+unit};
+ const num=v=>!Number.isFinite(v)?'—':v===0?'0':v<0.001?Number(v.toPrecision(3)).toString():v<1?v.toFixed(4):v.toFixed(2);
+ const uniq=a=>[...new Set(a)],key=p=>[p.mode,p.method,p.op].join('|'),pairOf=p=>p.src+'>'+p.dst;
+ const good=x=>Number.isFinite(x)&&x>0;
+ const points=dataset.points.filter(p=>good(p.bytes)&&good(p.n)&&good(p.p50)&&good(p.p95)&&good(p.bw));
+ const pairList=uniq(['npu0>npu1','npu1>npu0','ddr>npu0','npu0>ddr','ddr>npu1','npu1>ddr',...points.flatMap(p=>[pairOf(p),p.dst+'>'+p.src])]);
+ const order=x=>({urma:0,ubmem:1,baseline:2})[x]??3;
+ const rows=points.slice().sort((a,b)=>pairList.indexOf(pairOf(a))-pairList.indexOf(pairOf(b))||a.bytes-b.bytes||order(a.mode)-order(b.mode)||key(a).localeCompare(key(b)));
+ const sizes=uniq([...(dataset.sizes||[]).filter(good),...rows.map(p=>p.bytes)]).sort((a,b)=>a-b);
+ if(!rows.length){root.innerHTML='<div class="lab-card">尚无通过校验的采样点。</div>';return}
+ const seriesKeys=uniq(rows.map(key)).sort((a,b)=>{
+  const [ma,ka,oa]=a.split('|'),[mb,kb,ob]=b.split('|');
+  return order(ma)-order(mb)||Number(kb==='aiv16')-Number(ka==='aiv16')||Number(ob==='WRITE')-Number(oa==='WRITE')||ka.localeCompare(kb)
+ });
+ const series=seriesKeys.map(id=>{
+   const a=rows.find(p=>key(p)===id);
+   return {id,mode:a.mode,tag:a.op,method:a.method,name:method(a.method).name||a.method,
+    color:a.mode==='urma'?(a.op==='READ'&&a.method==='hixl'?'#8148b2':'#0066cc'):(a.method==='aiv16'?'#008369':'#b9520d'),type:a.mode==='urma'?(a.op==='READ'&&a.method==='hixl'?2:0):(a.method==='aiv16'?1:3)}
+ });
+ const pointIndex=new Map(rows.map(p=>[[pairOf(p),p.bytes,key(p)].join('/'),p]));
+ const lookup=(s,bytes)=>pointIndex.get([pair,bytes,s.id].join('/'));
+ const coverage=k=>uniq(rows.filter(p=>pairOf(p)===k&&p.mode!=='baseline').map(p=>p.mode)).length;
+ let pair=pairList.slice().sort((a,b)=>coverage(b)-coverage(a)||Number(rows.some(p=>pairOf(p)===b))-Number(rows.some(p=>pairOf(p)===a)))[0],idx=Math.max(0,sizes.indexOf(1048576)),latency='p50',hide=new Set(),allRows=false;
+ const current=()=>series.filter(s=>sizes.some(b=>lookup(s,b)));
+ if(!current().some(s=>lookup(s,sizes[idx])))idx=sizes.indexOf(rows.find(p=>pairOf(p)===pair).bytes);
+ const name=s=>group(s.mode)+(s.tag?' · '+s.tag:'');
+ const dot=s=>`<i aria-hidden="true" class="am-dot d${s.type}" style="--am:${s.color}"></i>`;
+ const title=s=>name(s)+' · '+s.name;
+ const css=`<style>
+ .am{font-variant-numeric:tabular-nums;--am-grid:#e4e7ee}
+ .am .am-tools,.am .am-row,.am .am-switch,.am .am-legend,.am .am-v{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .am .am-tools,.am .am-row,.am .am-v{justify-content:space-between}
+ .am .am-tools{margin:0 0 14px;scroll-margin-top:65px}
+ .am .am-tools label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+ .am .am-tools select{font-size:15px;min-height:40px;padding-block:8px}
+ .am .am-tools button.am-arrow{font:400 21px/1 var(--sans);height:40px;min-width:40px;padding:0 9px}
+ .am #am-flip{background:#e4e4e8;border-color:transparent}
+ .am .am-options{gap:4px}
+ .am .am-options label{margin-right:4px}
+ .am .am-switch button:disabled{opacity:.36}
+ .am .am-info{color:var(--muted);font-size:14px}
+ .am .am-info .lab-evidence{margin-right:5px}
+ .am .am-headline{font:600 20px/1.35 var(--display);letter-spacing:-.025em}
+ .am .am-legend{gap:6px 14px;margin-top:12px}
+ .am .am-series{display:flex;align-items:center;gap:6px;font:500 14px/1.45 var(--sans);min-height:30px;max-width:100%}
+ .am .am-series span{white-space:nowrap}
+ .am .am-series input{margin:0 4px 0 0;width:16px;height:16px}
+ .am .am-legend label{cursor:pointer}
+ .am .am-legend label.off{opacity:.62}
+ .am .am-dot{display:inline-block;flex:none;width:10px;height:10px;background:var(--am);border:1px solid white;outline:1px solid var(--am);border-radius:50%;margin:0 3px}
+ .am .am-dot.d1,.am .am-dot.d3{border-radius:1px}
+ .am .am-dot.d1{transform:rotate(45deg);width:9px;height:9px}
+ .am .am-dot.d2{background:white;border:2px solid var(--am);outline:none;width:11px;height:11px}
+ .am .am-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+ .am .am-chart{padding:18px 20px}
+ .am .am-chart .am-row{min-height:38px;gap:6px}
+ .am .am-chart h2{margin:0;font-size:19px}
+ .am .am-chart h2 small{font-weight:400;letter-spacing:0}
+ .am .am-chart .lab-seg button{padding:5px 13px;min-height:28px}
+ .am .am-chart .lab-seg{border-radius:10px}
+ .am .am-plot{position:relative;height:clamp(184px,24vh,258px);margin:27px 22px 43px 56px;isolation:isolate}
+ .am .am-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+ .am .am-gridline{position:absolute;inset-inline:0;height:0;border-top:1px dashed var(--am-grid);pointer-events:none}
+ .am .am-gridline.zero{border-top:1px solid #cccfd8}
+ .am .am-gridline span{position:absolute;right:calc(100% + 13px);top:-1px;transform:translateY(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+ .am .am-x{position:absolute;top:calc(100% + 9px);font-size:11px;line-height:1.3;white-space:nowrap;color:var(--muted);transform:translateX(-50%)}
+ .am .am-plot .am-dot{position:absolute;margin:-5px 0 0 -5px;pointer-events:none;width:9px;height:9px}
+ .am .am-plot .am-dot.d1{width:8px;height:8px;margin:-4px 0 0 -4px}
+ .am .am-plot .am-dot.pick{box-shadow:0 0 0 5px color-mix(in srgb,var(--am) 14%,transparent);z-index:1;scale:1.28}
+ .am .am-cursor{position:absolute;top:-4px;bottom:-4px;border-left:1px dashed #68727d;pointer-events:none}
+ .am .am-plot .am-pick{position:absolute;top:-8px;bottom:-22px;border:0;min-height:0;background:none;padding:0;z-index:2;border-radius:7px;transition:none}
+ .am .am-plot .am-pick:hover{background:#0066cc0a}
+ .am .am-plot .am-pick:active{transform:none}
+ .am .am-v{font-size:14px;gap:6px;min-height:44px;border-top:1px solid var(--rule);padding:5px 0}
+ .am .am-v strong{font:600 21px/1.2 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.024em;white-space:nowrap}
+ .am .am-v strong small{font:400 13px var(--sans);color:var(--muted);letter-spacing:0}
+ .am .am-v .am-series{flex:1;min-width:0}
+ .am .am-v .am-series span{white-space:normal}
+ .am .am-v .am-series small{font-size:13px}
+ .am p.am-help{color:var(--muted);font-size:14px;margin:8px 0}
+ .am .am-missing{padding:9px 13px;color:#795011;background:#fff3df;font-size:14px;line-height:1.5;border-radius:10px;margin-top:10px}
+ .am .am-empty{font-size:16px;color:var(--muted);padding:65px 0;text-align:center}
+ .am .am-source{margin:14px 0}
+ .am .am-source li{line-height:1.55;font-size:15px;margin-block:6px}
+ .am .am-source ul{margin:9px 0 0;padding-left:21px}
+ .am .am-source details summary{font-size:15px;margin:0;padding-block:4px}
+ .am .am-source details+details{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+ .am .am-table{overflow:auto;max-height:430px;scroll-padding-top:44px;border:1px solid var(--rule);border-radius:12px;margin-top:10px}
+ .am .am-table table{width:100%;font-size:14px;border-collapse:separate;border-spacing:0;white-space:nowrap}
+ .am .am-table :is(td,th){text-align:right;width:auto;color:var(--ink);font-weight:400;padding:9px 12px;line-height:1.45}
+ .am .am-table th{font-weight:500;position:sticky;top:0;z-index:1;background:var(--soft)}
+ .am .am-table :is(td,th):first-child,.am .am-table :is(td,th):nth-child(2){text-align:left}
+ .am .am-table tr.now td{background:#eaf3ff}
+ .am .am-table td button{color:var(--blue);border:0;padding:0;min-height:25px;background:none;border-radius:3px;font-size:14px}
+ .am .am-table td button:hover{text-decoration:underline}
+ .am .am-table .am-dot{margin-right:7px}
+ .am .am-tabbar{margin-top:8px}
+ .am .am-tabbar label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+ .am .am-tabbar input{width:16px;height:16px}
+ @media(max-width:990px){
+  .am .am-chart{padding:16px}.am .am-grid{gap:12px}
+  .am .am-tools{justify-content:flex-start}.am .am-tools .am-info{flex-basis:100%}
+  .am .am-chart h2{font-size:17px}.am .am-chart .lab-seg button{padding-inline:10px}
+  .am .am-chart .am-plot{margin-inline:52px 19px}.am .am-x{font-size:11px}
+  .am .am-v strong{font-size:19px}
+ }
+ @media(max-width:790px){
+  .am .am-grid{grid-template-columns:minmax(0,1fr)}.am .am-plot{height:184px}
+ }
+ @media(max-width:640px){
+  .am .am-chart{padding:14px}.am .am-chart .am-plot{margin:20px 18px 38px 48px}
+  .am .am-grid{gap:10px;margin:10px 0}
+  .am .am-tools{margin-bottom:10px;gap:8px}.am .am-tools .am-switch{gap:5px;max-width:100%}
+  .am .am-tools label{min-width:0;gap:4px;font-size:13px}
+  .am .am-tools #am-pair{min-width:0;width:100%;padding-inline:7px;font-size:14px}
+  .am .am-tools select{padding:7px 12px;font-size:14px}
+  .am .am-route{width:100%}.am .am-route label{flex:1}
+  .am .am-route label span{display:none}
+  .am .am-headline{font-size:17px}
+  .am .am-legend{gap:0 12px;margin-top:6px}
+  .am .am-options{flex:1}.am .am-series{font-size:13px;gap:5px}.am .am-legend .am-series small{font-size:12px}
+  .am .am-info,.am p.am-help,.am .am-source li{font-size:13px}
+  .am .am-table :is(td,th){padding:7px 10px;font-size:13px}
+ }
+ @media(max-width:370px){
+  .am .am-chart{padding:11px}.am .am-v strong{font-size:18px}
+  .am .am-chart .lab-seg button{font-size:12px;padding-inline:8px}
+  .am .am-xs{display:none}.am .am-chart h2 small{font-size:12px}
+  .am .am-plot{height:165px}
+ }
+ </style>`;
+
+ const x=i=>sizes.length<2?50:100*Math.log(sizes[i]/sizes[0])/Math.log(sizes.at(-1)/sizes[0]);
+ const asPercentage=x=>x.toFixed(4)+'%';
+ const keyColor=(s,meta=false)=>`<span class="am-series">${dot(s)}<span>${html(name(s))}${meta?`<small>　${html(s.name)}</small>`:''}</span></span>`;
+ function autoShow(){
+  hide=new Set();
+  const available=current();
+  for(const id of uniq(available.map(s=>s.mode+'|'+s.method))){
+   const peers=available.filter(s=>s.mode+'|'+s.method===id);
+   if(peers.length<2)continue;
+   const score=s=>sizes.filter(b=>lookup(s,b)).length*2+(s.tag==='WRITE'?1:0);
+   peers.sort((a,b)=>score(b)-score(a)).slice(1).forEach(s=>hide.add(s.id))
+  }
+ }
+ autoShow();
+ function scale(values,metric){
+  if(!values.length)return null;
+  const min=Math.min(...values),max=Math.max(...values);
+  let bounds=[0],ratio;
+  if(metric!=='bw'&&max/min>24){
+   // 对数轴保留较短请求的可见性，标明非线性刻度。
+   const lo=Math.floor(Math.log10(min)),hi=Math.ceil(Math.log10(max));
+   const every=Math.ceil((hi-lo)/5);
+   bounds=[10**lo];for(let i=lo+every;i<=hi;i+=every)bounds.push(10**i);
+   if(bounds.at(-1)<max)bounds.push(10**hi);
+   ratio=v=>Math.log10(v/bounds[0])/Math.log10(bounds.at(-1)/bounds[0]);
+  }else{
+   const unit=10**Math.floor(Math.log10(max/4));
+   const step=unit*([1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*unit*4>=max)||10);
+   bounds=[0,1,2,3,4].map(t=>t*step);ratio=v=>v/bounds.at(-1)
+  }
+  return {log:bounds[0]>0,bounds,y:v=>asPercentage(100*(1-ratio(v))),pos:v=>Number((210*(1-ratio(v))).toFixed(3))}
+ }
+ const visible=()=>current().filter(s=>!hide.has(s.id));
+ const units=k=>k==='bw'?'GB/s':'μs';
+ const metricName=k=>k==='bw'?'有效带宽':k.toUpperCase()+' 延迟';
+ const chip=(p,k)=>p?`${num(p[k])} <small>${units(k)}</small>`:'<small>无实测点</small>';
+ function chart(k,shown){
+  const bw=k==='bw',title=bw?'有效带宽':'单次延迟';
+  const axis=scale(shown.flatMap(s=>sizes.map(b=>lookup(s,b)?.[k])).filter(good),k);
+  const tabbar=bw?'<small>按 P50 耗时换算</small>':`<div class="lab-seg" role="group" aria-label="延迟分位数">${['p50','p95'].map(v=>`<button data-am-lat="${v}" aria-pressed="${latency===v}">${v.toUpperCase()}</button>`).join('')}</div>`;
+  const cap=`<div class="am-row"><h2>${title} <small>${units(k)}${axis?.log?' · 对数轴':''}</small></h2>${tabbar}</div>`;
+  if(!axis)return `<div class="lab-card am-chart">${cap}<div class="am-empty">没有可绘制的采样点</div></div>`;
+  const labels=axis.bounds.map(v=>`<div class="am-gridline ${v===axis.bounds[0]?'zero':''}" style="top:${axis.y(v)}"><span>${Number(v.toPrecision(4))}</span></div>`).join('');
+  const n=sizes.length;
+  const steps=uniq([0,...Array.from({length:4},(_,i)=>Math.round((i+1)*(n-1)/5)),n-1]);
+  const mini=uniq([0,Math.round((n-1)/2),n-1]);
+  const ticks=uniq([...steps,...mini]).map(j=>`<span class="am-x ${steps.includes(j)?'am-wide':''} ${mini.includes(j)?'am-narrow':''}" style="left:${asPercentage(x(j))}">${size(sizes[j])}</span>`).join('');
+  let lines='',marks='';
+  for(const s of shown){
+   let path='',join=false;
+   sizes.forEach((b,i)=>{
+    const p=lookup(s,b);
+    if(!p){join=false;return}
+    path+=(join?' L':' M')+(10*x(i)).toFixed(3)+' '+axis.pos(p[k]);join=true;
+    marks+=`<i aria-hidden="true" class="am-dot d${s.type} ${idx===i?'pick':''}" data-am-dot="${i}" style="--am:${s.color};left:${asPercentage(x(i))};top:${axis.y(p[k])}"></i>`
+   });
+   lines+=`<path d="${path}" stroke="${s.color}" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+  }
+  const targets=sizes.map((b,i)=>{
+   const left=i?(x(i-1)+x(i))/2:0,right=i===n-1?100:(x(i)+x(i+1))/2;
+   const label=metricName(k)+' · '+size(b)+'　'+shown.map(s=>titleForPoint(s,b,k)).join('，');
+   return `<button type="button" class="am-pick" data-am-idx="${i}" aria-pressed="${i===idx}" aria-label="${html(label)}" title="${html(label)}" tabindex="${i===idx?0:-1}" style="left:calc(${asPercentage(left)} - ${i===0?8:0}px);width:calc(${asPercentage(right-left)} + ${(i===0?8:0)+(i===n-1?8:0)}px)"></button>`
+  }).join('');
+  const values=shown.map((s,i)=>`<div class="am-v">${keyColor(s,true)}<strong data-am-val="${i}">${chip(lookup(s,sizes[idx]),k)}</strong></div>`).join('');
+  return `<div class="lab-card am-chart" data-am-graph="${k}">${cap}<div class="am-plot" role="group" aria-label="${title}，用左右方向键切换数据量">${labels}${ticks}<span class="am-size-stamp" aria-hidden="true"></span><i class="am-cursor" style="left:${asPercentage(x(idx))}"></i><svg viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${marks}${targets}</div>${values}</div>`
+ }
+ function titleForPoint(s,b,k){
+  const p=lookup(s,b);return title(s)+' '+(p?num(p[k])+' '+units(k):'无实测点')
+ }
+ function renderTable(){
+   const choose=rows.filter(p=>allRows||pairOf(p)===pair);
+   const fields=['数据量','测量方式','操作','N','P50 (μs)','P95 (μs)','有效带宽 (GB/s)'];
+   if(allRows)fields.unshift('数据通路');
+   const body=choose.map((p,i)=>{
+    const s=series.find(t=>t.id===key(p)),b=p.bytes;
+    return `<tr data-am-row="${i}" class="${b===sizes[idx]&&pairOf(p)===pair?'now':''}">
+    ${allRows?`<td>${html(pathLabel(pairOf(p)))}</td>`:''}
+    <td><button data-am-view="${rows.indexOf(p)}" aria-label="查看${html(pathLabel(pairOf(p)))}，${size(b)}，${html(title(s))}">${size(b)}</button></td>
+    <td>${dot(s)}${html(group(p.mode))} · ${html(s.name)}</td><td>${html(p.op)}</td>
+    <td>${p.n}</td><td>${p.p50}</td><td>${p.p95}</td><td>${Number(p.bw.toPrecision(6))}</td></tr>`
+   }).join('');
+   q('.am-data').innerHTML=`<div class="am-row am-tabbar"><label><input id="am-all" type="checkbox" ${allRows?'checked':''}>显示全部通路</label><button class="lab-plain" data-am-export="table">导出表格 CSV ↓</button></div>
+    <p class="am-help">仅列出通过校验的点，包含图中未勾选的系列。点数据量可在图中定位。</p>
+    ${choose.length?`<div class="am-table" role="region" aria-label="实测数据表，可横向滚动" tabindex="0"><table><thead><tr>${fields.map(f=>`<th scope="col">${f}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`:'<p>此方向暂无采样记录。</p>'}`
+ }
+ function exportCSV(fromTable){
+  const select=rows.filter(p=>!fromTable||allRows||pairOf(p)===pair);
+  const quote=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+  const content=[['date','src','dst','bytes','mode','method','name','op','n','p50_us','p95_us','bandwidth_GB_s'],...select.map(p=>[dataset.date,p.src,p.dst,p.bytes,p.mode,p.method,method(p.method).name||p.method,p.op,p.n,p.p50,p.p95,p.bw])].map(row=>row.map(quote).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8'}));
+  a.download='a5-'+(fromTable&&!allRows?pair.replace('>','-'):'all')+'.csv';
+  root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ }
+
+ function highlight(i){
+  idx=Math.max(0,Math.min(sizes.length-1,i));
+  const bytes=sizes[idx],shown=visible();
+  q('#am-size').value=String(bytes);
+  q('#am-prev').disabled=idx===0;q('#am-next').disabled=idx===sizes.length-1;
+  q('.am-headline').textContent=pathLabel(pair)+'　·　'+size(bytes);
+  root.querySelectorAll('[data-am-graph]').forEach(graph=>{
+    const k=graph.dataset.amGraph;
+    const xat=asPercentage(x(idx));
+    graph.querySelector('.am-cursor').style.left=xat;
+    const stamp=graph.querySelector('.am-size-stamp');
+    stamp.style.left=xat;stamp.textContent=size(bytes);
+    graph.querySelectorAll('.am-x').forEach(mark=>{
+     const distance=Math.abs(parseFloat(mark.style.left)-x(idx));
+     mark.style.visibility=distance*stamp.parentNode.clientWidth/100<53?'hidden':'visible'
+    });
+    graph.querySelectorAll('[data-am-idx]').forEach(btn=>{const active=+btn.dataset.amIdx===idx;btn.setAttribute('aria-pressed',String(active));btn.tabIndex=active?0:-1});
+    graph.querySelectorAll('[data-am-dot]').forEach(n=>n.classList.toggle('pick',+n.dataset.amDot===idx));
+    graph.querySelectorAll('[data-am-val]').forEach(node=>node.innerHTML=chip(lookup(shown[+node.dataset.amVal],bytes),k))
+  });
+  const records=shown.map(s=>lookup(s,bytes)).filter(Boolean);
+  const counts=uniq(records.map(p=>p.n));
+  const report=counts.length===1?'每点 '+counts[0]+' 次':records.map(p=>group(p.mode)+' · '+method(p.method).name+' '+p.n+' 次').join('，');
+  q('.am-summary').textContent=shown.some(s=>s.method==='aiv16')?'多核配置实际使用 '+Math.min(16,bytes/32)+' 个 AIV':report;
+  const missing=['urma','ubmem'].filter(m=>!current().some(s=>s.mode===m)).map(group);
+  const status=missing.length?missing.join('、')+' 在此方向暂无可用的实测数据。':'';
+  const unavailable=shown.filter(s=>!lookup(s,bytes));
+  const notice=status+(unavailable.length?'当前数据量下，'+unavailable.map(title).join('、')+' 无实测点。':'');
+  q('.am-missing').hidden=!notice;q('.am-missing').textContent=notice;
+  const table=rows.filter(p=>allRows||pairOf(p)===pair);
+  root.querySelectorAll('[data-am-row]').forEach(tr=>{const p=table[+tr.dataset.amRow];tr.classList.toggle('now',pairOf(p)===pair&&p.bytes===bytes)});
+ }
+ function render(){
+  const available=current(),shown=visible();
+  const tableOpen=q('.am-full')?.open||false;
+  const detailsOpen=q('.am-method')?.open??ui.advanced;
+  const legend=available.map(s=>`<label class="am-series ${hide.has(s.id)?'off':''}"><input type="checkbox" style="accent-color:${s.color}" data-am-line="${series.indexOf(s)}" ${hide.has(s.id)?'':'checked'} ${shown.length===1&&!hide.has(s.id)?'disabled':''}>${dot(s)}<span>${html(name(s))}</span><small>${html(s.name)}</small></label>`).join('');
+  const desc=uniq((available.length?available:series).map(s=>s.method)).map(k=>{
+   const def=method(k);return `<li><b>${html(def.name||k)}</b>　${html(def.description||'')}</li>`
+  }).join('');
+  const notes=dataset.notes||[];
+  const [src,dst]=pair.split('>');
+  const host=src==='ddr'||dst==='ddr';
+  const start=x=>label(x).split(' HBM')[0];
+  const flow=host?
+   '主机发起 URMA '+(src==='ddr'?'写入':'读取')+'，'+start(src==='ddr'?dst:src)+' 上的 AIV 则通过映射'+(src==='ddr'?'读取':'写入')+'主机 DDR。':
+   '同一份数据可以由 '+start(src)+' 主动写入（WRITE），也可以由 '+start(dst)+' 发起读取（READ）。';
+  const bench='https://github.com/MrMC-Sqz/ascend-a5-guide/';
+  root.innerHTML=css+`<style>
+    .am .am-x:not(.am-wide){display:none}
+    @media(max-width:1000px) and (min-width:791px),(max-width:450px){
+      .am .am-x.am-wide{display:none}.am .am-x.am-narrow{display:block}
+    }
+    .am .am-options{flex-wrap:nowrap}
+    .am .am-source a{font-size:14px}.am .am-source .am-bench{margin-top:10px}
+    .am .am-source .am-bench a{display:inline-flex;align-items:center;min-height:34px}
+    .am .am-tools button.am-download{font-size:14px;padding-inline:8px}
+    .am .am-summary{color:var(--muted);font-size:14px}
+    .am .am-chart .am-v small{font-size:13px}
+    .am .am-size-stamp{position:absolute;top:calc(100% + 5px);line-height:20px;font-size:11px;border-radius:6px;background:#1d1d1f;padding:1px 5px;white-space:nowrap;color:#fff;transform:translateX(-50%);pointer-events:none}
+    .am .am-series small{overflow-wrap:anywhere}
+    .am .am-table td .am-dot{margin-left:1px}
+    @media(max-width:420px){.am .am-chart .am-v .am-series small{font-size:12px;display:block;line-height:1.3;text-indent:-1em}.am .am-v .am-series span{line-height:1.4}.am .am-v{min-height:48px}.am .am-chart .am-v strong{font-size:18px}.am .am-chart .am-v strong small{font-size:12px}}
+  </style><div class="am">
+  <div class="am-tools">
+   <div class="am-switch am-route"><label><span>数据通路</span><select id="am-pair" aria-label="选择实测数据通路">${pairList.map(k=>`<option value="${html(k)}" ${pair===k?'selected':''}>${html(pathLabel(k))}${rows.some(p=>pairOf(p)===k)?'':' · 暂无数据'}</option>`).join('')}</select></label><button id="am-flip" class="am-arrow" aria-label="交换数据方向" title="交换方向">⇄</button></div>
+   <div class="am-switch am-options"><button class="am-arrow" id="am-prev" aria-label="上一档数据量">‹</button>
+    <label><select id="am-size" aria-label="每次传输的数据量">${sizes.map(b=>`<option value="${b}" ${b===sizes[idx]?'selected':''}>${size(b)}</option>`).join('')}</select></label>
+    <button class="am-arrow" id="am-next" aria-label="下一档数据量">›</button></div>
+   <button class="lab-plain am-download" data-am-export="all">导出全部 CSV ↓</button>
+   <div class="am-info">${ui.evidence('实机验证')} 昇腾 950DT · ${html(dataset.date)}</div>
+  </div>
+  <div class="am-row" aria-live="polite" aria-atomic="true"><div class="am-headline"></div><div class="am-summary"></div></div>
+  ${available.length?`<div class="am-legend" role="group" aria-label="勾选要对比的测量方式">${legend}</div>`:''}
+  <div class="am-missing" role="status" hidden></div>
+  ${shown.length?`<div class="am-grid">${chart('bw',shown)}${chart(latency,shown)}</div>
+  <p class="am-help"><b>谁在发起？</b>　${flow}${host?'':'UBMem 跨卡读在 64 KiB 校验失败，两方向均只展示已通过校验的跨卡写。'}</p>`:''}
+  <p class="am-help">点曲线或用左右键选择数据量。P50 是中位数，P95 反映较慢请求的耗时。有效带宽按传输字节数 ÷ P50 微秒数 ÷ 1,000 计算，单位为十进制 GB/s。不同实现的提交和等待开销会影响结果。</p>
+  <div class="lab-card am-source">
+    <details ${detailsOpen?'open':''} class="am-method"><summary>怎样测量 · 方法与边界</summary>
+    <ul>${desc}${(Array.isArray(notes)?notes:[notes]).map(note=>`<li>${html(note)}</li>`).join('')}</ul>
+    <p class="am-help">箭头表示数据流向。WRITE 由写入方发起，READ 由读取方发起。表中的 N 是单个数据点参与统计的次数。</p></details>
+    <details ${tableOpen?'open':''} class="am-full"><summary>查看完整数据表 · 当前通路 ${rows.filter(p=>pairOf(p)===pair).length} 条</summary><div class="am-data"></div></details>
+    <div class="lab-bar am-bench"><a target="_blank" rel="noopener" href="${bench}tree/main/bench">测试程序与复现说明 ↗</a><a target="_blank" rel="noopener" href="${bench}blob/main/bench/samples.csv">逐次采样 CSV ↗</a></div>
+  </div></div>`;
+  renderTable();highlight(idx)
+ }
+ function setPair(k){pair=k;autoShow();render()}
+ root.onchange=e=>{
+  const b=e.target;
+  if(b.id==='am-pair'){setPair(b.value);q('#am-pair').focus({preventScroll:true})}
+  if(b.id==='am-size')highlight(sizes.indexOf(+b.value));
+  if(b.id==='am-all'){allRows=b.checked;renderTable();highlight(idx);q('#am-all').focus({preventScroll:true})}
+  if(b.dataset.amLine!=null){
+   const id=series[+b.dataset.amLine].id;
+   if(b.checked)hide.delete(id);else if(visible().length>1)hide.add(id);
+   render();q('[data-am-line="'+b.dataset.amLine+'"]')?.focus({preventScroll:true})
+  }
+ };
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {amLat,amIdx,amView,amExport}=b.dataset;
+  if(amExport)return exportCSV(amExport==='table');
+  if(amLat){
+   const details=q('.am-method')?.open;latency=amLat;render();
+   q('.am-method').open=details;q('[data-am-lat="'+amLat+'"]').focus({preventScroll:true})
+  }
+  if(b.id==='am-flip'){setPair(pair.split('>').reverse().join('>'));q('#am-flip').focus({preventScroll:true})}
+  if(b.id==='am-prev'||b.id==='am-next')highlight(idx+(b.id==='am-prev'?-1:1));
+  if(amIdx!=null)highlight(+amIdx);
+  if(amView!=null){
+   const p=rows[+amView];if(pair!==pairOf(p)){pair=pairOf(p);autoShow()}
+   hide.delete(key(p));idx=sizes.indexOf(p.bytes);render();
+   q('.am-tools').scrollIntoView({block:'start'});q('[data-am-idx="'+idx+'"]')?.focus({preventScroll:true})
+  }
+ };
+ root.onkeydown=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.matches('input,select')||e.target.closest('.am-table'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();const graph=e.target.closest('.am-chart');
+    highlight(idx+(e.key==='ArrowLeft'?-1:1));
+    graph?.querySelector('[data-am-idx="'+idx+'"]')?.focus({preventScroll:true})
+  }
+ };
+ // 缩放窗口后重新判定哪些刻度有足够空间，防止选中的标签遮挡相邻数值。
+ if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(()=>{if(q('#am-size')&&root.isConnected)highlight(idx)});
+  observer.observe(root);ui.cleanup?.(()=>observer.disconnect());
+ }
+ ui.refresh(()=>{q('.am-method').open=ui.advanced;highlight(idx)});render();
+
+}
+
+
+
+register('performance',(root,ui)=>{
+ const url=new URL(location.href);
+ const views={},modes=['real','sim'];
+ let selected;
+ root.innerHTML=`<style>
+ #performance{scroll-margin-top:280px}
+ .am .am-headline{scroll-margin-top:75px}
+ @media(max-width:640px){
+  #performance .am .am-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+  .am .am-legend .am-series{display:grid;grid-template-columns:18px 12px 1fr;gap:0 4px;padding-block:2px}
+  .am .am-legend .am-series input{grid-row:1/3}
+  .am .am-legend .am-series small{grid-column:3}
+  .am .am-legend .am-series:not(.off){color:var(--ink)}
+  .am .am-legend .am-series span{white-space:normal}
+  .am .am-headline{display:none}
+  .am .am-summary{margin:-6px 0 0;font-size:13px}
+  .am .am-tools .am-info{display:flex;align-items:center;gap:4px}
+ }
+ .pf-mode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+ .pf-mode .lab-seg button{padding:8px 22px;font-size:15px}
+ .pf-mode span{color:var(--muted);font-size:14px;line-height:1.5}
+ @media(max-width:680px){.pf-mode .lab-seg{width:100%}.pf-mode span{font-size:13px}.pf-mode{margin-bottom:12px;padding-bottom:10px}}
+ </style><div class="pf-mode"><div class="lab-seg" role="group" aria-label="性能数据来源"><button data-perf-view="real">实测数据</button><button data-perf-view="sim">模拟数据</button></div><span aria-live="polite"></span></div>`;
+ function change(mode){
+   if(mode===selected)return;
+   if(selected){
+     const prev=views[selected];
+     prev.pause?.();prev.node.remove();
+   }
+   selected=mode;
+   const real=mode==='real';
+   root.querySelectorAll('[data-perf-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.perfView===mode)));
+   root.querySelector('.pf-mode span').textContent=real?'6 个方向 · 11 档数据量 · 每档预热 8 次，计时 101 次':'教学模型 · 用假设的速率和延迟模拟任务重叠';
+   $('#lab-lead').textContent=real?'对比 URMA 和 UBMem 搬运同一份数据的耗时。':'调整分块、核数和队列深度，观察计算、搬运和通信能否重叠。';
+   if(!views[mode]){
+     const view=views[mode]={node:document.createElement('div')};
+     root.append(view.node);
+     const ctx={...ui,get advanced(){return ui.advanced},refresh:fn=>{view.refresh=fn},pause:fn=>{view.pause=fn}};
+     if(real)measuredLab(view.node,ctx,dataset);
+     else simulationLab(view.node,ctx);
+   }else{
+     root.append(views[mode].node);
+     views[mode].refresh?.()
+   }
+ }
+ root.querySelector('.pf-mode').onclick=e=>{
+   const mode=e.target.closest('button')?.dataset.perfView;
+   if(!modes.includes(mode))return;
+   change(mode);
+   if(location.protocol!=='file:'){
+     const link=new URL(location.href);
+     if(mode==='sim')link.searchParams.set('view','sim');else link.searchParams.delete('view');
+     history.replaceState(history.state,'',link)
+   }
+ };
+ ui.refresh(()=>views[selected].refresh?.());
+ change(url.searchParams.get('view')==='sim'?'sim':'real')
+});
 
 
 window.addEventListener('hashchange',routeLab);routeLab();
