@@ -10,14 +10,18 @@
 
 | 从这里开始 | 要回答的问题 |
 | --- | --- |
-| [01–04　认识整机](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-01) | CPU 和 NPU 怎样分工？数据在哪块内存里？ |
-| [05–08　理解计算](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-05) | 向量加法、矩阵乘法和核内搬运分别由谁执行？ |
+| [01–04　认识整机](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-01) | CPU 和 NPU 怎样分工？任务和数据分别走哪条路？两条流如何配合？ |
+| [05–08　理解计算](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-05) | 一行加法怎样交给计算核？分块、步长和布局怎样影响搬运？ |
 | [09–14　理解通信](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-09) | URMA 怎样通过 Jetty 提交请求？UBMem 怎样按地址访存？MTE、UDMA 和 SDMA 各管哪一步？ |
-| [15–19　理解通信软件栈](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-15) | HCCL、HCOMM、SHMEM 和 HIXL 提供了哪些能力？ |
+| [15–19　理解通信软件栈](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-15) | HCCL 算子怎样用到 HCOMM 的通道？什么时候用 SHMEM 或 HIXL？ |
 | [20–24　从接口追到硬件](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-20) | 怎样从一行拷贝或集合通信调用追到执行分支？ |
-| [25–30　实机与性能](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25) | 怎样看懂拓扑、设备能力和两张卡的实测结果？ |
+| [25–30　实机与性能](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25) | 进程选中了哪张卡？怎样核对拓扑、设备能力、实测曲线和时间线？ |
 
-**知识地图**在 UB 功能层下区分 [URMA 异步访问](https://mrmc-sqz.github.io/ascend-a5-guide/#map-urma)和 [UBMem 同步访存](https://mrmc-sqz.github.io/ascend-a5-guide/#map-ubmem)。[Jetty](https://mrmc-sqz.github.io/ascend-a5-guide/#map-jetty) 是 URMA 的基本通信单元。点选概念可查看归属、相关操作和示例接口，也可以按步骤比较[队列写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-put-shmem)和[映射写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-mapped-shmem)。每个概念都能跳转到章节和实验。图上数字表示讲解顺序，实际执行路径取决于版本、设备和运行配置。
+**知识地图**从一张 NPU 卡出发，串起 41 个概念和 6 个示例。点开 [AI Core](https://mrmc-sqz.github.io/ascend-a5-guide/#map-core) 看矩阵核与向量核的分工，或跟着[向量加法](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-add-pytorch)从 PyTorch 走到设备端。图上数字表示讲解顺序，实际执行路径取决于版本、设备和运行配置。
+
+**动手验证理解**　试着在[第 2 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-02)去掉流间等待，看看加法何时可能抢先读取输入。在[第 25 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25)切换容器和裸机，对照同一个选卡号在两种环境里指向哪张卡。[第 27 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-27)从一笔实测记录讲起，介绍怎样用 msprof 时间线核对执行情况。
+
+**通信模型**　UB 功能层提供 [URMA 异步访问](https://mrmc-sqz.github.io/ascend-a5-guide/#map-urma)和 [UBMem 同步访存](https://mrmc-sqz.github.io/ascend-a5-guide/#map-ubmem)。[Jetty](https://mrmc-sqz.github.io/ascend-a5-guide/#map-jetty) 是 URMA 的基本通信单元。可以按步骤比较[队列写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-put-shmem)和[映射写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-mapped-shmem)。
 
 **阅读与查找**　从章节进入实验后，可以返回原章或查看相关章节。首页会记住上次打开的章节和手动标记的学习进度，数据只保存在当前浏览器。按 `/` 或 `⌘/Ctrl + K` 搜索章节、实验室、术语和接口。旧链接 `#ch01` 至 `#ch20` 仍指向原内容，新目录使用 `#lesson-01` 至 `#lesson-30`。
 
@@ -82,7 +86,7 @@
 
 ## 在 A5 上复现主机与设备的双向搬运
 
-以下命令在 Linux、昇腾 950DT 和 CANN 9.2.1 环境中使用。进入仓库目录，按实际安装位置加载环境，选择一张空闲卡。下例使用逻辑设备 0。
+以下命令在 Linux、昇腾 950DT 和 CANN 9.2.1 环境中使用。进入仓库目录，按实际安装位置加载环境，选择一张空闲卡。下例使用用户设备 ID 0。若在容器中运行或设置了可见设备列表，请先按[第 25 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25)核对物理设备。
 
 ```bash
 source /usr/local/Ascend/cann/set_env.sh
@@ -95,7 +99,7 @@ bisheng -x asc --npu-arch=dav-3510 -O2 -std=c++17 \
 
 [host_transfer.asc](host_transfer.asc) 先用普通拷贝做一次往返，再注册主机内存，取得设备可以访问的地址。向量核每次读入 64 KiB 到核内缓冲区，再写到目标位置，16 次搬完 1 MiB。两个方向使用不同的测试数据。
 
-逻辑设备 0 至 7 均通过上述三项校验。以 NPU 0 为例。
+测试时程序可见的设备 0 至 7 均通过上述三项校验。以 NPU 0 为例。
 
 ```text
 NPU 0 link=2 AIV=1 UDMA=0 memcpy-roundtrip=PASS mapped=OK mapped-H2D=PASS mapped-D2H=PASS unregistered=OK

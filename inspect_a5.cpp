@@ -1,10 +1,10 @@
-// 昇腾 A5 图解，第 16–17 章。以 Linux 的 CANN 9.2.1 接口为例。
+// 昇腾 A5 图解，第 25–26 章。以 Linux 的 CANN 9.2.1 接口为例。
 // 在已安装 toolkit 的服务器上编译。下列目录以手册里的机器为例。
 // source /usr/local/Ascend/cann/set_env.sh
 // SDK=/usr/local/Ascend/cann/aarch64-linux
 // g++ -std=c++17 inspect_a5.cpp -I"$SDK/include" -L"$SDK/lib64" -lascendcl -o inspect_a5
 // ./inspect_a5                 # 查询可见设备的基本属性
-// ./inspect_a5 --host-map     # 另在逻辑设备 0 创建临时上下文，查询 Host 映射能力
+// ./inspect_a5 --host-map     # 另在用户设备 0 创建临时上下文，查询 Host 映射能力
 // 不提交算子，不发起传输。创建上下文仍会暂时使用设备资源。
 #include <acl/acl_rt.h>
 #include <cstdint>
