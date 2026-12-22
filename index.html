@@ -6924,34 +6924,19 @@ const paths=[
 ];
 const homeIcon=i=>`<svg viewBox="0 0 32 32" aria-hidden="true" width="31" height="31"><path d="${paths[i]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" fill="none"/></svg>`;
 function chipArt(){
- return `<svg class="silicon" aria-hidden="true" viewBox="-254 -147 508 294" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <g id="sil-edge" stroke="#a9bcce" stroke-width="7" stroke-linecap="round">
-      <path d="M-84 0v17m14 0V0m14 0v17m14 0V0m14 0v17M-7 0v17M7 0v17M28 0v17m14 0V0m14 0v17m14 0V0m14 0v17"/>
-    </g>
-    <g id="sil-bank">
-      <rect width="39" height="28" rx="6" fill="#1c3456"/>
-      <path d="M8 7h23M8 14h23M8 21h23" stroke="#5aa8f9" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g id="sil-die">
-      <use href="#sil-bank" y="-68"/><use href="#sil-bank" y="-32"/>
-      <use href="#sil-bank" y="4"/><use href="#sil-bank" y="40"/>
-    </g>
-    <g id="sil-trim" stroke="#4c6683" stroke-width="4" stroke-linecap="round">
-      <path d="M-101 0h24m9 0h7m9 0h3m9 0h3M-21 0h42M37 0h3m9 0h3m9 0h7m9 0h24"/>
-    </g>
-  </defs>
-  <use href="#sil-edge" y="-120"/><use href="#sil-edge" transform="rotate(180) translate(0 -120)"/>
-  <use href="#sil-edge" transform="rotate(90) translate(0 -151) scale(.85 1)"/>
-  <use href="#sil-edge" transform="rotate(-90) translate(0 -151) scale(.85 1)"/>
-  <rect x="-140" y="-109" width="280" height="218" rx="26" fill="#111d2d"/>
-  <rect x="-131" y="-100" width="262" height="200" rx="19" stroke="#304965" stroke-width="1.5" fill="none"/>
-  <use href="#sil-trim" y="-84"/><use href="#sil-trim" y="84"/>
-  <circle cx="-117" cy="-86" r="4" fill="#ccd9e7"/>
-  <use href="#sil-die" x="-117"/><use href="#sil-die" x="78"/>
-  <rect x="-68" y="-68" width="136" height="136" rx="16" fill="#066ad6"/>
-  <path transform="translate(2 0) scale(.95)" fill="white" fill-rule="evenodd" d="M-51 26-33-26H-19L-1 26H-13L-16.5 15H-35.5L-39 26ZM-32.8 6H-19.2L-25.8-15H-26.2Z M5 12H16C17 16 20 18 25 18 31 18 35 14 35 8 35 2 31-2 25-2 21-2 18 0 16 3H6L9-26H43V-17H18L17-5C20-8 24-10 29-10 39-10 46-3 46 8 46 19 38 27 25 27 14 27 6 21 5 12Z"/>
-</svg>`
+ const play=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const square=(r,fill,stroke,rx=12)=>`<rect x="-${r}" y="-${r}" width="${2*r}" height="${2*r}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
+ const lid=(r,y,base,top,border)=>`<g transform="translate(0 ${y}) scale(1 .58) rotate(45)">${play(11,i=>`<g transform="translate(${13-i*1.3} ${13-i*1.3})">${square(r,i===10?top:base,i===10?border:base)}</g>`)}</g>`;
+ const rails=play(4,i=>`<g transform="rotate(${90*i})">${play(11,j=>`<path d="M${j*16-80} -103 v-16 l${(j-5)*7} -25 v-${9+Math.abs(5-j)*2}" stroke="${j%3?'#bed2e5':'#84b4df'}" stroke-width="1.6" fill="none"/><circle cx="${(j-5)*23}" cy="-${153+Math.abs(5-j)*2}" r="3.1" fill="${j%3?'#bdd1e7':'#468bd3'}"/>`)}</g>`);
+ const pins=play(4,i=>`<g transform="rotate(${90*i})">${play(13,j=>`<rect x="${j*14-86}" y="-106" width="5" height="11" rx="1" fill="#709ec5"/>`)}</g>`);
+ return `<svg class="silicon" aria-hidden="true" viewBox="0 0 472 274"><g transform="translate(236 145)">
+ <g transform="scale(1 .58) rotate(45)">${rails}</g>
+ ${lid(106,5,'#7d9ab5','#e5eef8','#92b1ce')}
+ <g transform="translate(0 4) scale(1 .58) rotate(45)">${pins}${square(93,'#f9fcff','#a3bfd7')}
+ ${play(2,i=>`<g transform="rotate(${180*i})">${play(4,j=>`<g transform="translate(72 ${j*40-60})"><rect x="-11" y="-14" width="22" height="29" rx="4" fill="#f8cd89" stroke="#d9943c"/>${play(3,k=>`<path d="M${k*5-5} -9v19" stroke="#c98736" stroke-width="2"/>`)}</g>`)}</g>`)}
+ </g>
+ ${lid(56,-8,'#528bc8','#bedbfc','#6198cc')}${lid(48,-16,'#2079d2','#0066cc','#096bd8')}
+ </g></svg>`
 }
 function home(){
  document.title='学习路径 · NPU 学习手册';
