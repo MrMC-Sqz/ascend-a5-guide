@@ -2,7 +2,7 @@
 
 [打开性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) · [汇总表](summary.csv) · [每次耗时](samples.csv) · [主机诊断](trace.csv) · [卡间诊断](pair.csv)
 
-这组实验回答一个具体问题。程序在一台昇腾 950DT 服务器上发起一笔搬运，等到可以发下一笔，一共过去了多久？所有数值来自 2026-12-21 的测试，程序选用的用户设备 ID 为 0、1。每次只测一条通路。网页离线读取这批结果。
+这组实验回答一个具体问题。程序在一台昇腾 950DT 服务器上发起一笔搬运，等到可以发下一笔，一共过去了多久？所有数值来自 2026-12-25 的复测，程序选用的用户设备 ID 为 0、1。每次只测一条通路。网页离线读取这批结果。
 
 ## 先分清数据方向和发起方
 
@@ -19,7 +19,7 @@
 ## 怎样知道走了哪条通路
 
 - **主机 URMA**　`aclrtMemcpy` 接口没有强制指定后端。主机缓冲区用 `aclrtMallocHost` 分配。独立进程用同一接口、方向和大小开驱动调试日志。只统计 `PROBE_BEGIN` 和 `PROBE_END` 之间的单次调用，排除准备和校验时的拷贝。[trace.py](trace.py) 检查 44 段均有 `svm_urma_chan_submit` 与 `Svm_fill_jfs_info`。CSV 中的两个计数是日志匹配行数，不可解释为硬件操作次数。方向取自主机视角，见 [UB 同步拷贝源码](https://gitcode.com/cann/driver/blob/44955dd9fd6c151f9ddf03613756b9387b7bc1fa/src/ascend_hal/svm/v3/op/ub_adapt/svm_ub_memcpy.c#L43) 和 [Jetty 请求构造](https://gitcode.com/cann/driver/blob/44955dd9fd6c151f9ddf03613756b9387b7bc1fa/src/ascend_hal/svm/v3/urma_adapt/urma_jetty/svm_urma_jetty.c#L288)。计时程序保守输出 `baseline,aclrt,COPY`，汇总脚本核对诊断后才将其归为 `urma,svm`。
-- **卡间 URMA**　[urma_hixl.cpp](urma_hixl.cpp) 在单进程中创建两个引擎，各自注册 HBM，仅启用 `ub_ctp:device`。回环端口用于控制面。独立诊断检查 [HIXL 端点匹配](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/src/hixl/engine/endpoint_matcher.cc#L73) 的 `ub_ctp / device / UB_D2D` 和 [BatchTransferDeviceSync](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/src/hixl/cs/hixl_cs_client.cc#L933) 完成记录。`is_get=0` 为 WRITE，`is_get=1` 为 READ。每点两次探测，各一次校验。[check_pair.py](check_pair.py) 逐点检查共 44 项。发布版探测循环已从最初的 1 MiB 单点扩展到全部 11 档，正式计时逻辑相同。
+- **卡间 URMA**　[urma_hixl.cpp](urma_hixl.cpp) 在单进程中创建两个引擎，各自注册 HBM，仅启用 `ub_ctp:device`。设备 HBM 使用 `ACL_MEM_MALLOC_HUGE_ONLY`，这是 CANN HIXL 设备示例采用的分配方式。回环端口用于控制面。独立诊断检查 [HIXL 端点匹配](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/src/hixl/engine/endpoint_matcher.cc#L73) 的 `ub_ctp / device / UB_D2D` 和 [BatchTransferDeviceSync](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/src/hixl/cs/hixl_cs_client.cc#L933) 完成记录。`is_get=0` 为 WRITE，`is_get=1` 为 READ。每点两次探测，各一次校验。[check_pair.py](check_pair.py) 逐点检查共 44 项。发布版探测循环已从最初的 1 MiB 单点扩展到全部 11 档，正式计时逻辑相同。
 - **UBMem**　[mapped_bench.asc](mapped_bench.asc) 对 DDR 查询 AIV 映射支持，调用 `aclrtHostRegisterV2`、`aclrtHostGetDevicePointer`。跨卡时先确认 PeerAccess 能力并双向开启，用 `ACL_MEM_MALLOC_HUGE_FIRST_P2P` 分配 HBM。核函数对设备可访问的地址执行 `AscendC::DataCopy`。只有初始化和读回校验在计时外使用常规拷贝。
 
 **未收录的测试**　主机与设备混合端点的 HIXL 探测建链超时，四条主机方向均采用单独验证的同步拷贝分支。卡间额外测试了目标卡 AIV 主动读对端 HBM，两张卡作发起方时均在 64 KiB 出现内容不一致。两轮全部排除，包括较小的点。跨卡 UBMem 曲线全部来自通过双向校验的源端写。以上现象局限于本次程序和环境，原因未确定，不能据此断言硬件不支持这些操作。
@@ -32,7 +32,7 @@
 - 101 个用时升序排列，P50 取第 51 个，P95 取第 96 个。纳秒除以 1,000 得微秒。有效带宽按单份载荷字节数除以 P50 纳秒数，结果为十进制 GB/s。无异常值剔除、插值或读写流量加倍。
 - 4 个主机方向各 3 组，2 个卡间方向各 4 组，共 20 组 × 11 档 × 101 次 = 22,220 个计时值。`samples.csv` 中 `ns_001` 至 `ns_101` 保留原采样顺序。网页数据由这些计时值生成。
 
-例如，0 卡向 1 卡写入 1 MiB 时，HIXL 中位耗时 66,290 ns，有效带宽为 1,048,576 ÷ 66,290 ≈ 15.82 GB/s。改用 16 AIV 写入，中位耗时 31,030 ns，对应 33.79 GB/s。换成 4 MiB 再看，二者分别为 32.10 和 43.84 GB/s。16 MiB 时两条曲线都有回落，现有计时不足以判定原因。这里比较的是具体软件栈和单请求的完成速度，不能直接推算物理链路峰值或多请求并发吞吐。
+复测后，0 卡向 1 卡写入 1 MiB 时，HIXL 中位耗时 71.18 µs，有效带宽为 14.73 GB/s。16 AIV 映射写入为 44.59 µs，对应 23.52 GB/s。换成 4 MiB，HIXL 为 31.06 GB/s，16 AIV 为 43.60 GB/s。HIXL 16 MiB 为 45.06 GB/s，64 MiB 为 50.58 GB/s。此前 64 MiB 约 10 GB/s 的曲线来自设备缓冲区使用 `ACL_MEM_MALLOC_NORMAL_ONLY` 的旧测试，复测改用 HIXL 官方示例采用的 `ACL_MEM_MALLOC_HUGE_ONLY` 后消失。它说明页分配策略会改变端到端结果，不能把旧曲线解释成链路在大包时只有 10 GB/s。这里比较的是具体软件栈、分配策略和单请求的完成速度，不能直接推算物理链路峰值或多请求并发吞吐。
 
 ## 本地复算与设备复现
 

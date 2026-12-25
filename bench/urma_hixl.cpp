@@ -54,7 +54,7 @@ public:
             CHECK(aclrtMallocHost(&ptr, capacity));
             std::memset(ptr, 0, capacity);
         } else {
-            CHECK(aclrtMalloc(&ptr, capacity, ACL_MEM_MALLOC_NORMAL_ONLY));
+            CHECK(aclrtMalloc(&ptr, capacity, ACL_MEM_MALLOC_HUGE_ONLY));
         }
         hixl::MemDesc desc{};
         desc.addr = reinterpret_cast<uintptr_t>(ptr);

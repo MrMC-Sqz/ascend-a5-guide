@@ -53,18 +53,18 @@
 
 [打开双图](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) · [测试程序与复现步骤](bench/) · [汇总 CSV](bench/summary.csv) · [逐次耗时 CSV](bench/samples.csv)
 
-在昇腾 950DT 上测试 6 个数据方向、11 档大小（64 B 到 64 MiB）。220 个测量点各预热 8 次、计时 101 次。下表取 1 MiB，分别列出主机端到端中位耗时与按该耗时换算的有效带宽。卡间对照使用源端写入。网页还可勾选 URMA 读、单 AIV 搬运，并导出全部测量点。
+在昇腾 950DT 上于 2026-12-25 复测 6 个数据方向、11 档大小（64 B 到 64 MiB）。220 个测量点各预热 8 次、计时 101 次。HIXL 设备缓冲区使用 `ACL_MEM_MALLOC_HUGE_ONLY`，跨卡 AIV 使用 `ACL_MEM_MALLOC_HUGE_FIRST_P2P`。下表取 1 MiB，分别列出主机端到端中位耗时与按该耗时换算的有效带宽。卡间对照使用源端写入。网页还可勾选 URMA 读、单 AIV 搬运，并导出全部测量点。
 
 | 数据方向 | URMA 耗时 / 带宽 | UBMem 16 AIV 耗时 / 带宽 |
 | --- | --- | --- |
-| DDR → NPU 0 | 30.11 μs / 34.82 GB/s | 31.81 μs / 32.96 GB/s |
-| NPU 0 → DDR | 30.15 μs / 34.78 GB/s | 29.37 μs / 35.70 GB/s |
-| DDR → NPU 1 | 28.63 μs / 36.63 GB/s | 31.92 μs / 32.85 GB/s |
-| NPU 1 → DDR | 28.72 μs / 36.51 GB/s | 29.39 μs / 35.68 GB/s |
-| NPU 0 → NPU 1 | 66.29 μs / 15.82 GB/s | 31.03 μs / 33.79 GB/s |
-| NPU 1 → NPU 0 | 69.02 μs / 15.19 GB/s | 32.36 μs / 32.40 GB/s |
+| DDR → NPU 0 | 38.88 μs / 26.97 GB/s | 34.49 μs / 30.40 GB/s |
+| NPU 0 → DDR | 38.89 μs / 26.96 GB/s | 32.02 μs / 32.75 GB/s |
+| DDR → NPU 1 | 38.81 μs / 27.02 GB/s | 34.35 μs / 30.53 GB/s |
+| NPU 1 → DDR | 29.52 μs / 35.52 GB/s | 31.85 μs / 32.92 GB/s |
+| NPU 0 → NPU 1 | 71.18 μs / 14.73 GB/s | 44.59 μs / 23.52 GB/s |
+| NPU 1 → NPU 0 | 78.57 μs / 13.35 GB/s | 35.03 μs / 29.93 GB/s |
 
-主机 URMA 测的是同步 `aclrtMemcpy`，卡间 URMA 测的是 HIXL 的设备端 UB CTP。UBMem 的计时包括核函数启动和等待流完成。额外测试的 UBMem 跨卡读在 64 KiB 遇到校验失败，已整组排除。结果只适用于这里的实现和单笔同步调用，不能用来推断硬件峰值。
+主机 URMA 测的是同步 `aclrtMemcpy`，卡间 URMA 测的是 HIXL 的设备端 UB CTP，设备 HBM 使用大页分配。UBMem 的计时包括核函数启动和等待流完成，跨卡 HBM 使用 P2P 大页策略。复核发现，HIXL 旧版 `ACL_MEM_MALLOC_NORMAL_ONLY` 在 16 MiB 以上出现约 10 GB/s 的慢路径。改用 HIXL 示例使用的 `ACL_MEM_MALLOC_HUGE_ONLY` 后，16 MiB 和 64 MiB 分别恢复到约 45.06 和 50.58 GB/s。结果只适用于这里的实现、内存分配策略和单笔同步调用，不能用来推断硬件峰值。
 
 ## 先跟着 1 MiB 数据走一遍
 
