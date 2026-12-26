@@ -1757,32 +1757,9 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 .atlas .flow-set{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media(max-width:730px){.atlas .topic-name{font-size:15px}.atlas .hw-group .hw-child{gap:5px}.atlas .hw-group .relation-word{font-size:12px}}
 
-
-/* 阅读入口、证据提示和无脚本降级 */
-.skip-link{position:fixed;left:16px;top:10px;z-index:30;transform:translateY(-160%);padding:9px 13px;border-radius:9px;background:#0066cc;color:#fff;font-weight:600;box-shadow:0 6px 20px #001b3d33;transition:transform .2s ease}
-.skip-link:focus{transform:none;color:#fff;outline:3px solid #99c7ff;outline-offset:3px}
-.noscript-note{max-width:var(--max,1320px);margin:0 auto;padding:12px 32px;background:#fff6dd;color:#5d4300;border-bottom:1px solid #efd48b;font-size:14px;line-height:1.6}
-.home-guide{max-width:1320px;margin:0 auto;padding:34px 32px 6px;background:#fafafc}
-.guide-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
-.guide-heading h2{margin:0 0 5px;font-size:28px;letter-spacing:-.02em}
-.guide-heading p{margin:0;color:var(--muted);font-size:15px}
-.guide-badge,.guide-tag{display:inline-flex;align-items:center;border-radius:999px;background:#e8f3ff;color:#005ab6;padding:5px 10px;font-size:12px;font-weight:650;white-space:nowrap}
-.guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.guide-card{display:flex;min-height:145px;flex-direction:column;gap:9px;padding:18px 17px;border:1px solid var(--rule);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 3px 14px #18233b08;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.guide-card:hover,.guide-card:focus-visible{color:var(--ink);text-decoration:none;transform:translateY(-2px);border-color:#9dc3ed;box-shadow:0 8px 24px #18233b12}
-.guide-card b{font-size:16px;letter-spacing:-.01em}
-.guide-card small{color:var(--muted);line-height:1.55;font-size:13px}
-.guide-card.quick .guide-tag{background:#e8f6f0;color:#08735e}.guide-card.lab .guide-tag{background:#fff2dc;color:#9a5600}.guide-card.real .guide-tag{background:#f0eaff;color:#6840a8}
-.evidence-strip{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
-.evidence-strip b{color:var(--ink);margin-right:4px}.evidence-pill{padding:4px 8px;border-radius:6px;background:#f1f1f4}.evidence-pill.real{background:#e8f6f0;color:#08735e}.evidence-pill.source{background:#e8f3ff;color:#005ab6}.evidence-pill.model{background:#fff2dc;color:#865000}.evidence-pill.sim{background:#f0eaff;color:#6840a8}
-.practice-title{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:13px;color:var(--muted)}.practice-title b{color:#005ab6;font-size:13px}.appendix-note{display:block;margin:14px 0 0;padding:8px 11px;border:1px dashed var(--rule);border-radius:8px;color:var(--muted);font-size:13px;background:var(--soft);cursor:default}
-@media(max-width:900px){.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-guide{padding-inline:20px}}
-@media(max-width:600px){.noscript-note{padding-inline:16px}.home-guide{padding:26px 16px 4px}.guide-heading{display:block}.guide-badge{margin-top:10px}.guide-grid{grid-template-columns:1fr}.guide-card{min-height:0}.evidence-strip{align-items:flex-start}}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">跳到正文</a>
-<noscript><div class="noscript-note">本手册的章节正文仍可阅读。搜索、进度、知识地图和实验室需要启用 JavaScript。</div></noscript>
 <div class="global">
   <div class="frame">
     <a href="#home" class="brand-link" aria-label="NPU 学习手册首页"><i class="ico microchip"></i> NPU 学习手册</a>
@@ -1813,11 +1790,11 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 <details class="part"><summary><span>第三篇</span>理解通信</summary><a href="#lesson-09"><span>09</span>多卡通信的目的</a><a href="#lesson-10"><span>10</span>UB、PCIe 与 HCCS</a><a href="#lesson-11"><span>11</span>URMA 与 UBMem</a><a href="#lesson-12"><span>12</span>URMA 的 Jetty 与队列</a><a href="#lesson-13"><span>13</span>UBMem 的映射与权限</a><a href="#lesson-14"><span>14</span>MTE、UDMA 与 SDMA</a></details>
 <details class="part"><summary><span>第四篇</span>理解通信软件栈</summary><a href="#lesson-15"><span>15</span>CANN 通信软件全景</a><a href="#lesson-16"><span>16</span>HCCL 与 HCOMM</a><a href="#lesson-17"><span>17</span>SHMEM 与 HIXL</a><a href="#lesson-18"><span>18</span>主机与设备的通信分工</a><a href="#lesson-19"><span>19</span>通信算法与硬件选路</a></details>
 <details class="part"><summary><span>第五篇</span>从接口追到硬件</summary><a href="#lesson-20"><span>20</span>aclrtMemcpy 调用链</a><a href="#lesson-21"><span>21</span>liburma 工作请求</a><a href="#lesson-22"><span>22</span>UBMem 映射与访问</a><a href="#lesson-23"><span>23</span>跨卡搬运对比</a><a href="#lesson-24"><span>24</span>AllReduce 调用链</a></details>
-<details class="part"><summary><span>第六篇</span>实机与性能</summary><a href="#lesson-25"><span>25</span>查看服务器拓扑</a><a href="#lesson-26"><span>26</span>查询设备与通信能力</a><a href="#lesson-27"><span>27</span>带宽与延迟</a><a href="#lesson-28"><span>28</span>A5 实测数据分析</a><a href="#lesson-29"><span>29</span>超节点与集群组网</a><a href="#lesson-30"><span>附录</span>术语速查与资料来源</a></details>
+<details class="part"><summary><span>第六篇</span>实机与性能</summary><a href="#lesson-25"><span>25</span>查看服务器拓扑</a><a href="#lesson-26"><span>26</span>查询设备与通信能力</a><a href="#lesson-27"><span>27</span>带宽与延迟</a><a href="#lesson-28"><span>28</span>A5 实测数据分析</a><a href="#lesson-29"><span>29</span>超节点与集群组网</a><a href="#lesson-30"><span>30</span>术语速查与资料来源</a></details>
 </nav>
 <div class="chapter-count"><span id="counter"></span><div class="track"><div class="progress"></div></div></div>
 </aside>
-<main id="main-content">
+<main>
 <section class="toc"><div class="kicker"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c7667"/><g stroke="#fff" stroke-width="1.8" fill="none"><path d="M6 13L18 6L30 13L18 20Z M6 18L18 25L30 18 M6 23L18 30L30 23"/></g></svg> ASCEND　950DT　 /　系统图解</div><h1>读懂一台 A5 服务器</h1><p class="lead">从 CPU 和 NPU 如何分工，到 URMA 的队列与 UBMem 的地址访问。</p><div class="tocgrid"><details open><summary><span>第一篇</span>认识整机</summary><a href="#lesson-01"><span>01</span>一台 NPU 服务器</a><a href="#lesson-02"><span>02</span>CPU 与 NPU 协作</a><a href="#lesson-03"><span>03</span>NPU 内部架构</a><a href="#lesson-04"><span>04</span>三种存储的分工</a></details>
 <details open><summary><span>第二篇</span>理解计算</summary><a href="#lesson-05"><span>05</span>AI Core、AIC 与 AIV</a><a href="#lesson-06"><span>06</span>MTE 与核内数据搬运</a><a href="#lesson-07"><span>07</span>向量加法</a><a href="#lesson-08"><span>08</span>矩阵乘法</a></details>
 <details open><summary><span>第三篇</span>理解通信</summary><a href="#lesson-09"><span>09</span>多卡通信的目的</a><a href="#lesson-10"><span>10</span>UB、PCIe 与 HCCS</a><a href="#lesson-11"><span>11</span>URMA 与 UBMem</a><a href="#lesson-12"><span>12</span>URMA 的 Jetty 与队列</a><a href="#lesson-13"><span>13</span>UBMem 的映射与权限</a><a href="#lesson-14"><span>14</span>MTE、UDMA 与 SDMA</a></details>
@@ -2537,9 +2514,6 @@ const readState=()=>{
  return {last:null,done:[]}
 };
 const progress=readState();
-const isAppendixIndex=i=>book[i]?.num==='30';
-const requiredCount=book.filter(d=>d.num!=='30').length;
-const requiredDoneCount=()=>progress.done.filter(i=>!isAppendixIndex(i)).length;
 function remember(){try{localStorage.setItem('a5.reader.v1',JSON.stringify(progress))}catch{}}
 let stopSequence=()=>{},heads=[],scrollPending=false;
 const rail=$('#chapter-rail'),outlineButton=$('#outline-btn');
@@ -2557,8 +2531,8 @@ function reading(){
   const done=progress.done.includes(current);
   b.setAttribute('aria-pressed',String(done));b.textContent=done?'✓　已学完本章':'标记本章已学完'
  }
- $('#counter').textContent='已学完 '+requiredDoneCount()+' / '+requiredCount+' 章正文';
- $('.progress').style.width=requiredDoneCount()*100/requiredCount+'%'
+ $('#counter').textContent='已学完 '+progress.done.length+' / '+chapters.length+' 章';
+ $('.progress').style.width=progress.done.length*100/chapters.length+'%'
 }
 function trackHead(){
  scrollPending=false;
@@ -3693,12 +3667,11 @@ const practiceTips=[
 book.forEach((d,i)=>{
  const body=chapters[i].querySelector('.paper'),key=d.labs[0];
  const tray=document.createElement('div');tray.className='practice';
- tray.innerHTML=`<div class="practice-title"><b>动手挑战</b><span>先猜后点，看看结果是否符合你的判断。</span></div><a href="#${key}" class="lab-relation"><span>${pages[key][0]}</span><span>${practiceTips[i]}</span><span>进入 →</span></a>${d.labs.length>1?`<div>也可以试试　${d.labs.slice(1).map(k=>`<a href="#${k}">${pages[k][0]} ›</a>`).join('')}</div>`:''}`;
+ tray.innerHTML=`<a href="#${key}" class="lab-relation"><span>${pages[key][0]}</span><span>${practiceTips[i]}</span><span>进入 →</span></a>${d.labs.length>1?`<div>也可以试试　${d.labs.slice(1).map(k=>`<a href="#${k}">${pages[k][0]} ›</a>`).join('')}</div>`:''}`;
  (body.querySelector('figure,.sequence')||body.querySelector('.lead')).after(tray);
  const btn=document.createElement('button');
  btn.className='done-btn';
- if(isAppendixIndex(i)){btn.className+=' appendix-note';btn.textContent='附录参考，不计入必修进度';btn.disabled=true}
- btn.onclick=()=>{if(isAppendixIndex(i))return;progress.done=progress.done.includes(i)?progress.done.filter(n=>n!==i):[...progress.done,i];remember();reading()};
+ btn.onclick=()=>{progress.done=progress.done.includes(i)?progress.done.filter(n=>n!==i):[...progress.done,i];remember();reading()};
  body.querySelector('footer').before(btn);
  const jump=tray.querySelector('a[href="#transfer"]');
  if(jump)jump.addEventListener('click',()=>{
@@ -6937,23 +6910,14 @@ function home(){
   <div class="hero-actions"><a class="action" href="${lesson(last??0)}">${resume?'继续学习 · 第 '+book[last].num+' 章':'从第一章开始'}　›</a><a href="#map">探索知识地图　›</a></div>
   ${resume?`<div class="resume-text">上次读到　${book[last].title}</div>`:''}
   </div><a class="hero-art" href="#explore" aria-label="进入整机探索">${chipArt()}</a></div></div>
-  <section class="home-guide" aria-labelledby="guide-title"><div class="guide-heading"><div><h2 id="guide-title">先选一种读法</h2><p>网页模拟不需要 NPU。真机复现从第 25 章开始，适用环境见卡片。</p></div><span class="guide-badge">离线可读 · 互动可玩</span></div>
-   <div class="guide-grid">
-    <a class="guide-card quick" href="#lesson-01"><span class="guide-tag">快速路径 · 20–30 分钟</span><b>01 → 02 → 07 → 11 → 13 → 25</b><small>先认整机、数据流和两种通信模型，再看设备编号。适合第一次阅读。</small></a>
-    <a class="guide-card" href="#lesson-01"><span class="guide-tag">完整路径 · 30 章</span><b>01 → 30</b><small>按六篇顺序阅读。第 29 章是高级选读，第 30 章是术语与资料附录。</small></a>
-    <a class="guide-card lab" href="#labs"><span class="guide-tag">交互实验 · 无需设备</span><b>点图、改数、看结果</b><small>从整机探索、队列写入、地址映射到性能曲线，先预测再操作。</small></a>
-    <a class="guide-card real" href="#lesson-25"><span class="guide-tag">真机复现 · 950DT / CANN 9.2.1</span><b>25 → 26 → 27 → 28</b><small>需要 Linux、昇腾 950DT、CANN 9.2.1、空闲设备和本地编译环境。</small></a>
-   </div>
-   <div class="evidence-strip" aria-label="内容类型说明"><b>内容类型</b><span class="evidence-pill real">实机验证</span><span class="evidence-pill source">固定版本源码</span><span class="evidence-pill model">架构推演</span><span class="evidence-pill sim">模拟数据</span><span>每个性能数字都应结合版本、数据集和计时边界阅读。</span></div>
-  </section>
-  <div class="path-area"><div class="path-heading"><div><h2>学习路径</h2><span>6 篇　·　29 章正文　·　<a href="#labs">9 个交互实验 ›</a></span></div>
-  <div class="path-meter"><span>已学完 ${requiredDoneCount()} / ${requiredCount} 章</span><div><i style="width:${requiredDoneCount()/requiredCount*100}%"></i></div></div></div>
+  <div class="path-area"><div class="path-heading"><div><h2>学习路径</h2><span>6 篇　·　30 章　·　<a href="#labs">9 个交互实验 ›</a></span></div>
+  <div class="path-meter"><span>已学完 ${progress.done.length} / 30 章</span><div><i style="width:${progress.done.length/30*100}%"></i></div></div></div>
   <div class="path-grid">${parts.map((title,i)=>{
    const group=book.filter(d=>d.part===i),url='#lesson-'+group[0].num;
    return `<div class="path-card"><a class="path-top" href="${url}">${homeIcon(i)}<span>第${'一二三四五六'[i]}篇</span></a><h3><a href="${url}">${title} <span>›</span></a></h3><p>${goals[i]}</p>
    <div>${group.map(d=>`<a href="#lesson-${d.num}" class="${progress.done.includes(+d.num-1)?'finished':''}"><span>${d.num}</span>${d.title}</a>`).join('')}</div></div>`
   }).join('')}</div>
-  <div class="path-end"><span>阅读进度保存在当前浏览器中，章末可标记学完。</span><a href="#lesson-30">附录：术语与资料来源 ›</a></div></div>`
+  <div class="path-end"><span>阅读进度保存在当前浏览器中，章末可标记学完。</span><a href="#lesson-30">术语与资料来源 ›</a></div></div>`
 }
 // 地图按主题排版。归属、组成和示例用法由每个概念的具名关系给出，不用行号推断。
 const ubSpec='https://www.unifiedbus.com/zh/docs/UB-Base-Specification-2.1.0/function-layer/';
