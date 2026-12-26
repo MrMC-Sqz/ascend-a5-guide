@@ -1447,6 +1447,19 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 .practice>div{display:flex;flex-wrap:wrap;padding:8px 18px;color:var(--muted);gap:4px 14px}
 .done-btn{display:block;margin:40px auto 20px;padding:10px 22px;border-radius:24px;background:var(--blue);color:white;font-size:16px}
 .done-btn[aria-pressed=true]{color:#006c47;background:#e5f6ed}
+:is(#library .action,header .walk-open,.dialogbar .walk-open,#saveSample,.lab-shell .lab-primary,.lab-popup .lab-primary,.lab-link.lab-primary,#transfer #walk-next,.seq-panel .seq-play,.done-btn:not([aria-pressed=true])){
+ box-shadow:0 2px 6px rgba(0,102,204,.18);
+ transition:background-color var(--motion),border-color var(--motion),box-shadow var(--motion),transform .16s ease
+}
+:is(#library .action,header .walk-open,.dialogbar .walk-open,#saveSample,.lab-shell .lab-primary,.lab-popup .lab-primary,.lab-link.lab-primary,#transfer #walk-next,.seq-panel .seq-play,.done-btn:not([aria-pressed=true])):hover:not(:disabled){
+ box-shadow:0 5px 12px rgba(0,102,204,.24);
+ transform:translateY(-1px);
+ text-decoration:none
+}
+:is(#library .action,header .walk-open,.dialogbar .walk-open,#saveSample,.lab-shell .lab-primary,.lab-popup .lab-primary,.lab-link.lab-primary,#transfer #walk-next,.seq-panel .seq-play,.done-btn:not([aria-pressed=true])):active:not(:disabled){
+ box-shadow:0 1px 3px rgba(0,102,204,.2);
+ transform:translateY(1px)
+}
 .backlinks{display:flex;align-items:baseline;gap:18px;margin:32px auto 0;padding:20px 0;border-top:1px solid #0001}
 .backlinks b{white-space:nowrap;font-size:15px}
 .backlinks div{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px}
