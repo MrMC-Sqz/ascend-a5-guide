@@ -834,6 +834,10 @@ mark{background:#dcecff;color:#003e7a;padding:1px 0}
 .walk-heading{font:600 21px/1.2 var(--display);letter-spacing:-.35px}
 .walk-heading span{color:#86868b;font-size:17px;margin-inline:6px}
 .walk-heading b{font:400 15px/1.4 var(--sans);color:#515154}
+.walk-boundary{display:flex;align-items:center;gap:8px;margin-left:auto;padding:7px 12px;border:1px solid var(--rule);border-radius:11px;background:#fff;color:var(--muted);font-size:12px;line-height:1.3;white-space:nowrap}
+.walk-boundary b{color:var(--ink);font-weight:600}
+.walk-boundary i{font-style:normal;color:#86868b}
+.walk-boundary a{color:var(--blue);font-weight:600}
 .walk-badge{font-size:13px;color:var(--muted)}
 #walk-svg .walk-part:is(:hover,:focus-visible){filter:none;outline:2px solid var(--focus);outline-offset:3px;border-radius:8px}
 #walk-svg .mem-hit:is(:hover,:focus-visible) .hit-frame{stroke:var(--blue)}
@@ -842,6 +846,7 @@ mark{background:#dcecff;color:#003e7a;padding:1px 0}
  #transfer .walk-top .walk-wrap{gap:12px}
  .walk-heading{font-size:18px}
  .walk-badge{font-size:12px}
+ .walk-boundary{order:3;width:100%;margin:0;justify-content:flex-start;white-space:normal;font-size:12px}
  #transfer #walk-back{padding-right:12px;font-size:13px}
 }
 @media(max-width:670px){
@@ -1188,6 +1193,11 @@ body.lab-focus .lab-shell{padding-bottom:12px}
 .lab-hub{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:880px){.lab-hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .en{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);--en-line:#d9dce1}
+.en-boundary{display:flex;align-items:center;gap:9px;padding:12px 15px;border:1px solid var(--rule);border-radius:13px;background:#fff;color:var(--muted);font-size:14px;line-height:1.45}
+.en-boundary b{color:var(--ink);font-weight:600}
+.en-boundary i{font-style:normal;color:#86868b}
+.en-boundary a{color:var(--blue);font-weight:600;white-space:nowrap}
+@media(max-width:640px){.en-boundary{align-items:flex-start;flex-wrap:wrap;font-size:13px}.en-boundary a{flex-basis:100%}}
 .en .en-tools,.en .en-pair,.en .en-pair label,.en .en-shortcuts,.en .en-bar,.en .en-steps,.en .en-legend,.en .en-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .en-tools{scroll-margin-top:62px}
 .en .en-tools{gap:10px 22px;justify-content:space-between}
@@ -2353,6 +2363,7 @@ int main(int argc, char** argv)
   <div class="walk-top"><div class="walk-wrap">
     <a id="walk-back" href="#lesson-01">←　返回手册</a>
     <div class="walk-heading">搬运路径演示 <span> / </span> <b id="walk-pair">HBM 到 HBM</b></div>
+    <div class="walk-boundary" role="note"><b>本页重点</b><span>端到端数据路径与入口接口</span><i>硬件执行细节见</i><a data-engine-link href="#engines">搬运引擎实验室&nbsp;→</a></div>
     <div class="walk-paths" role="group" aria-label="选择搬运方向">
       <button data-pathway="d2d" aria-label="HBM 到另一张卡的 HBM">HBM → HBM</button>
       <button data-pathway="h2d" aria-label="CPU 的 DDR 到 NPU 的 HBM">DDR → HBM</button>
@@ -2369,9 +2380,9 @@ int main(int argc, char** argv)
         <b class="walk-volume">1 MiB</b>
       </div>
       <div class="walk-quick"><button id="walk-pick" class="lab-plain" aria-haspopup="dialog">在图上选点</button><a href="#compare">双屏对比</a><button class="lab-plain" data-focus-lab></button></div>
-      <div class="walk-modes" role="group" aria-label="搬运方式">
-        <button data-mode="urma" aria-pressed="true">URMA <small>队列写入</small></button>
-        <button data-mode="ubmem" aria-pressed="false">UBMem <small>映射写入</small></button>
+      <div class="walk-modes" role="group" aria-label="搬运入口接口">
+        <button data-mode="urma" aria-pressed="true">URMA <small>请求入口</small></button>
+        <button data-mode="ubmem" aria-pressed="false">UBMem <small>映射入口</small></button>
       </div>
     </div>
     <div id="walk-rail" role="group" aria-label="跳至指定阶段"></div>
@@ -2383,7 +2394,7 @@ int main(int argc, char** argv)
           <div class="walk-legend"><span>请求</span><span>实际数据</span><span>地址</span><span>完成</span><small>点部件看作用，点 HBM 换向</small><button id="walk-grow">放大图 ↗</button></div>
         </div>
         <div class="walk-cargo" aria-live="polite">
-          <div><span>源卡核内 UB</span><b id="walk-ub"></b></div><i></i>
+          <div><span>源端状态</span><b id="walk-ub"></b></div><i></i>
           <div><span>目标 HBM</span><b id="walk-result"></b></div>
         </div>
       </div>
@@ -2416,13 +2427,13 @@ int main(int argc, char** argv)
         <p>UBMem 视图展示设备通过映射地址访问同机 DDR 的方式。示例用 Runtime 注册、取设备别名，再由 AIV 分块读写，无需单独调用 liburma 或 SHMEM。读写通过事件串行化，便于理解。核内 UB 是 Unified Buffer，互联 UB 是 UnifiedBus。</p>
         <p>图中省略部分调度与地址翻译，连线表示逻辑关系。为便于阅读，代码节选省略了部分参数、条件、命名空间和错误处理。网页离线演示，不连接设备。<a href="https://github.com/MrMC-Sqz/ascend-a5-guide#在-a5-上复现主机与设备的双向搬运" target="_blank" rel="noopener">编译与运行 ↗</a></p>
       </details>
-      <div class="walk-more host-only"><a href="#lesson-10">通路表 ↗</a><a href="#lesson-26">实机验证 ↗</a><a href="https://github.com/MrMC-Sqz/ascend-a5-guide/blob/main/host_transfer.asc" target="_blank" rel="noopener">完整样例 ↗</a></div>
-      <details class="cards-only"><summary>这张图的假设和代码依据</summary>
+      <div class="walk-more host-only"><a href="#lesson-10">通路表 ↗</a><a href="#lesson-26">实机验证 ↗</a><a data-engine-link href="#engines">查看搬运引擎 ↗</a><a href="https://github.com/MrMC-Sqz/ascend-a5-guide/blob/main/host_transfer.asc" target="_blank" rel="noopener">完整样例 ↗</a></div>
+      <details class="cards-only"><summary>这张图的路径边界和代码依据</summary>
       <p>按这台八卡机器举例。每张卡对应一个进程，参与者编号 PE 等于卡号。全部进程同序初始化、对称分配并参加最终屏障。仅选定的源卡发起单向写入（put），使用一个 AIV 向量核。示例按 uint8_t 计数，n = 1,048,576，src 已有数据，dst 为对称分配的目标对象。源卡用本地对应的 dst 和 peer 定位远端内存。两端都已就绪，目标区不会被其他任务同时读写。主机 DDR 不充当这 1 MiB 的中转站。</p>
-      <p>本例的 URMA 采用 CANN SHMEM 的设备侧 UDMA 默认 MTE3 提交分支，假设直连且关闭 Jetty 共享。UBMem 采用 MTE 访问已通过 UBMem 建立的对端映射，以 64 KiB 暂存分 16 轮。图中的核内 UB 指 Unified Buffer，蓝色卡间连接指 UnifiedBus。</p>
+      <p>本页只说明两种访问方式和入口接口。UDMA、MTE、Jetty、descriptor 与完成队列的执行细节，统一放在搬运引擎实验室。图中的核内 UB 指 Unified Buffer，蓝色卡间连接指 UnifiedBus。</p>
       <p>访问方式、引擎和接口是三个不同的问题。两条路线共用同一套卡间互联。硬件流程参照<a href="https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=31" target="_blank" rel="noopener">《昇腾 950 NPU 架构白皮书》图 4-12 和 4-13 ↗</a>，省略了缓存、部分地址翻译、链路交换和调度细节。核内 UB 属于 AI Core，队列和映射是通信资源。</p>
       <p>本例用 CANN SHMEM 在设备上发起 put。想了解主机程序怎样直接使用 liburma，可以读<a href="#lesson-21">第 21 章 ↗</a>。代码参考 SHMEM 提交 21f67933，省略建链细节、初始化参数、对齐、类型、事件分配和错误处理。第 3 至 5 步展开第 2 步调用的内部过程，代码片段不能依次粘贴运行。硬件动作按架构示意，先后分解便于阅读，真实工作可能重叠。源码链接指向相关实现或参考样例。初始化和最终同步借用了不同样例中的写法。</p></details>
-      <div class="walk-more cards-only"><a href="#lesson-12">URMA 的 Jetty ↗</a><a href="#lesson-13">地址映射 ↗</a><a href="#lesson-23">两条路径的源代码 ↗</a></div>
+      <div class="walk-more cards-only"><a data-engine-link href="#engines">查看 UDMA、MTE 与 Jetty ↗</a><a href="#lesson-12">URMA 的 Jetty ↗</a><a href="#lesson-13">地址映射 ↗</a><a href="#lesson-23">两条路径的入口接口 ↗</a></div>
     </div>
   </div>
   <dialog class="lab-popup" id="walk-picker" aria-labelledby="walk-pick-title"><div class="lab-boxhead"><h2 id="walk-pick-title"></h2><button class="lab-x" aria-label="关闭选点">×</button></div><p id="walk-pick-tip"></p><div id="walk-pick-map"></div><small>选择后可切换 URMA 和 UBMem。点「通路对照」查看依据和限制。</small></dialog>
@@ -2839,7 +2850,7 @@ function describeHost(){
  const zero={actor:cpu,title:'准备 DDR 和 HBM',
   text:'程序选中 '+npu+'，在 CPU 的主机内存和这张卡的设备内存各申请 1 MiB。'+(h?'CPU 已在 DDR 填好输入，等着搬进 HBM。':'先把测试数据放进 HBM，接下来把它搬回 DDR。'),
   layer:'应用 · CANN Runtime',ref:[sample,68],code:['aclrtCreateContext(&r.ctx, '+id+');','aclrtMallocHost(&r.h, bytes);','aclrtMalloc(&r.d, bytes,','    ACL_MEM_MALLOC_HUGE_FIRST);'],mark:[1,2,3],
-  detail:u?'本机 8 张卡的普通双向拷贝都已校验。下面展开驱动里的 URMA 同步分支。仅凭拷贝成功，无法判断这次是否走了该分支。':'本机 8 张卡都能让 AIV 访问映射的 DDR。示例用一颗向量核搬运，不做矩阵运算。先看它怎样拿到 DDR 地址。'};
+  detail:u?'本机 8 张卡的普通双向拷贝都已校验。这里先确认主机调用的方向和完成边界，内部执行单元转到搬运引擎实验室。':'本机 8 张卡都能完成映射搬运。这里先确认 DDR 别名和端到端方向，核内执行细节转到搬运引擎实验室。'};
  const check={actor:cpu,title:h?'读回一份，逐字节比对':'CPU 检查写回的 DDR',
   text:h?'目标是 '+npu+' 的 HBM。CPU 再用一次普通 D2H 拷贝，把结果取回另一块 DDR，和原始输入比较。':'目标是主机的 DDR。同步完成后，CPU 可以直接读这份结果，和预先保留的输入逐字节比较。',
   layer:'样例 · 数据校验',ref:[sample,u?(h?82:83):h?99:107],
@@ -2907,19 +2918,19 @@ function describe(){
  const src='NPU '+s,dst='NPU '+d,who=src+' · ',peer='int peer = '+d+';',idle='还没写入',pending='1 MiB · 等待同步';
  const pre={
    actor:'主机 CPU · 所有参与进程',title:'给两张卡准备好内存',
-   text:'每个进程绑定一张卡，选定搬运引擎，并按相同顺序申请两块设备内存。我们把 1 MiB 输入放在 '+src+' 的 src，准备写进 '+dst+' 的 dst。',
+   text:'每个进程绑定一张卡，选择 URMA 请求入口或 UBMem 映射入口，并按相同顺序申请两块设备内存。我们把 1 MiB 输入放在 '+src+' 的 src，准备写进 '+dst+' 的 dst。',
    layer:'Host · 初始化节选',ref:u?[udemo+'main.cpp',65]:['include/host/shmem_host_def.h',246],
-   code:['aclrtSetDevice(device_id);','attr.option_attr.data_op_engine_type =','    ACLSHMEM_DATA_OP_'+(u?'UDMA':'MTE')+';','aclshmemx_init_attr(','    ACLSHMEMX_INIT_WITH_DEFAULT, &attr);','auto src = aclshmem_malloc(n);','auto dst = aclshmem_malloc(n);'],mark:[1,2],
-   detail:u?'这里用 UDMA 执行 URMA 写入。初始化还会准备队列和访存权限。两张卡的 HBM 各自独立。':'这里用 MTE 搬运，并假设已建立可写的 UBMem 映射。MTE 是硬件搬运单元，映射决定它能访问哪里。',
+   code:['aclrtSetDevice(device_id);','// 选择 '+(u?'URMA 请求入口':'UBMem 映射入口'),'aclshmemx_init_attr(','    ACLSHMEMX_INIT_WITH_DEFAULT, &attr);','auto src = aclshmem_malloc(n);','auto dst = aclshmem_malloc(n);'],mark:[1,2],
+   detail:'这一步只准备设备上下文、入口接口和两端 HBM。descriptor、队列以及具体执行引擎不在本页展开。',
    scratch:'暂未使用',result:idle
  };
  const launch={
-   actor:who+'AIV 向量核',title:'源卡发起一次远端写入',
-   text:'CPU 启动核函数。'+src+' 上的向量核 AIV 调用 put，指定把本地 src 写到 '+dst+' 的 dst。peer 是目标参与者的编号，这里约定它等于卡号。',
+   actor:who+' · 设备端接口',title:'源卡提交一次跨卡搬运',
+   text:'CPU 启动设备侧通信代码。'+src+' 调用选定的 put 入口，把本地 src 指向的 1 MiB 数据提交到 '+dst+' 的 dst。peer 是目标参与者的编号，这里约定它等于卡号。',
    layer:'设备端 · SHMEM 接口',ref:u?[udemo+'udma_demo_kernel.cpp',54]:[mdemo+'mte_perftest_kernel.cpp',72],
    code:[peer,'// uint8_t，每个元素占 1 字节','int n = 1 << 20;',u?'aclshmemx_udma_put_nbi(':'aclshmemx_mte_put_nbi(',u?'    dst, src, scratch, n, peer, id);':'    dst, src, buf, 65536, n, peer, id);'],mark:[3,4],
-   detail:(u?'scratch 是清零的 128 B 暂存区，用来写工作描述。':'buf 是核内预留的 64 KiB 暂存区，用来装真实数据。')+'nbi 表示调用返回时仍可能有工作在执行。',
-   scratch:u?'预留 128 B':'预留 64 KiB',result:idle
+   detail:'这里展示入口函数的参数和数据方向。调用返回时，跨卡搬运可能仍未结束，等待与完成边界见后续步骤。',
+   scratch:u?'接口参数已准备':'映射地址已准备',result:idle
  };
  const end={
    actor:'主机 CPU · 所有参与进程',title:dst+' 可以使用结果了',
@@ -3013,7 +3024,7 @@ function drawMachine(){
  }
  function part(x,y,w,h,title,sub,kind,c){
    startLabel(hostRoute()&&title==='核内 UB'?'本卡 UB':title==='AIV'&&x>500?(hostRoute()?'本卡 AIV':'peer'):title);
-   const [bg,rim,fg]=({cpu:['white','#adc1d4',ink],core:['#dcf5ef','#75cabb',green],comm:['#e9f0ff','#9bb7fb',blue],addr:['#f2edff','#b9a7e9',violet],idle:['#f9fbfc','#cedbe6','#5a7287']})[kind];
+   const [bg,rim,fg]=({cpu:['white','#adc1d4',ink],core:['#dcf5ef','#75cabb',green],comm:['#e9f0ff','#9bb7fb',blue],addr:['#f2edff','#b9a7e9',violet],mem:['#fff2de','#efa959','#a74e0a'],idle:['#f9fbfc','#cedbe6','#5a7287']})[kind];
    if(kind==='core'&&title!=='核内 UB'||kind==='cpu'||kind==='idle')for(let i=9;i<h-4;i+=8){rect(x-6,y+i,6,3.5,rim,'none',1);rect(x+w,y+i,6,3.5,rim,'none',1)}
    glow(x,y,w,h,c);if(title==='核内 UB')rect(x,y+4,w,h-1,'#fff',rim,8);rect(x,y,w,h,bg,rim,8);
    t(x+w/2,y+h/2-(sub?12:0),title,fg,19.5,670);
@@ -3048,137 +3059,45 @@ function drawMachine(){
  // The two NPU frames have fixed physical order. Only the data direction changes.
  const defs=Object.entries(pal).map(([id,c])=>'<marker id="flow-'+id+'" markerWidth="4.4" markerHeight="4.4" refX="3.95" refY="2.2" orient="auto"><path fill="'+c+'" d="M0 0L4.4 2.2L0 4.4L.9 2.2Z"/></marker>').join('');
  add('<svg viewBox="0 0 940 540" role="group" aria-label="'+(u?'URMA':'UBMem')+'，从 '+(hostRoute()?endpoint(src)+' 搬到 '+endpoint(dst):'NPU '+src+' 写入 NPU '+dst)+'" xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><defs>'+defs+'</defs>');
- if(hostRoute()){
-   const h=src===-1,device=h?dst:src,op=h?'WRITE':'READ',j=step;
-   const cross=u?j===4:h?j===3:j===4,local=!u&&(h?j===4:j===3),transfer=local||cross;
-   const mapped=!u&&j===1,ready=j===0,final=j===6;
-   const activity=u?['准备内存','同步拷贝','准备内存段','提交 '+op,'等待传输','检查完成','比对字节']:
-                    ['准备内存','注册 DDR','下发核函数','等待向量核','等待向量核','流同步','比对字节'];
-   const status=u?['Host 侧准备两端资源','主机发起 '+(h?'H2D':'D2H'),'通信段与地址权限','发送队列收到工作请求',h?'主机写入设备':'主机读取设备','主机收到完成记录','逐字节校验通过']:
-                  ['准备内存与核函数','建立设备可见的地址','启动一个 AIV',h?'向量核读取主机内存':'向量核读取本地内存',h?'向量核写入本地内存':'向量核写回主机内存','16 块数据全部写完','逐字节校验通过'];
-   const caption=u?['此时尚未提交请求','按源和目标地址复制','登记地址，不搬数据','队列中保存任务描述',h?'DDR → UB 互联 → HBM':'HBM → UB 互联 → DDR','通过 JFC 查完成','普通拷贝往返 · 1 MiB']:
-                   ['每次搬运 64 KiB','两种指针，同一块 DDR','参数按源、目标排列',h?'DDR → 核内 UB':'HBM → 核内 UB',h?'核内 UB → HBM':'核内 UB → DDR','核函数结束后，流同步返回','映射搬运 · 1 MiB'];
-   frame(13,10,914,184,'Host 主机',h?'源 · 主机内存':'目标 · 主机内存');
-   frame(13,319,914,208,'NPU '+device,h?'目标 · 设备内存':'源 · 设备内存');
-   // 固定 Host 在上，NPU 在下。箭头分别描述请求、数据、地址和完成。
-   startLabel('Host UB');
-   for(const x of [409,422,435])line(x,191,x,322,blue,2.2);
-   for(const y of [188,313])rect(393,y,58,12,'white',blue,3,2);
-   t(186,241,'UB 互联',blue,23,670);
-   t(186,274,(h?'H2D':'D2H')+'  ·  '+(u?'主机发 '+op:h?'AIV 读 DDR':'AIV 写 DDR'),muted,18,540);
-   add('</g>');
-   t(650,241,status[j],j>=5?green:cross||local?'#a54b09':mapped||u&&j===2?violet:ink,22,650);
-   t(650,275,caption[j],muted,18,500);
-   for(const [a,b] of [[264,335],[510,564],[715,757]])line(a,115,b,115,edge,2.6);
-   line(422,152,422,187,edge,3);line(422,326,422,390,edge,3);
-   if(u)line(264,427,335,427,edge,2.6);
-   else{
-     line(510,427,564,427,edge,2.6);line(715,427,757,427,edge,2.6);
-     line(292,427,292,498);line(264,427,292,427);line(292,498,639,498);line(639,462,639,498);
-   }
-   const target=j===6?'校验通过':j>=5?'写入完成':j===4?(u?'正在写入':'第 '+state.block+' / 16 块'):'等待写入';
-   mem(38,79,226,73,'DDR',h?'输入 · 1 MiB':target,cross?'data':final?'done':ready?'ctrl':mapped||u&&j===2?'map':'',h);
-   mem(38,390,226,73,'HBM',h?target:'输入 · 1 MiB',u&&cross||local?'data':final&&h?'done':ready?'ctrl':u&&j===2?'map':'',!h);
-   part(335,79,175,73,'主机 UB 端口',u?(j>=3&&j<=4?'发出 '+op:'通信请求'):h?'响应读取':'接收写入','comm',cross?'data':u&&j===3?'ctrl':u&&j===5?'done':'');
-   if(u)queue(564,84,151,j>=5,j===2?'map':j===3?'ctrl':j===5?'done':'');
-   else part(564,79,151,73,'地址映射',j===0?'还未注册':'DDR 的别名','addr',mapped?'map':j===2?'ctrl':'');
-   part(763,79,139,73,'CPU × 2',activity[j],'cpu',j>=5?'done':j<=2||u&&j===3?'ctrl':'');
-   part(335,390,175,73,'设备 UB 端口',u?(h?'接收写入':'响应读取'):(h?'访问主机 DDR':'发起写入'),'comm',cross?'data':mapped?'map':'');
-   part(564,390,151,73,'核内 UB',u?'不经此处':['未分配','未分配','预留 64 KiB','第 1 块','第 '+state.block+' 块','共 16 块','搬运结束'][j],u?'idle':'core',!u&&transfer?'data':'');
-   part(763,390,139,73,'AIV',u?'无需启动':['向量核','向量核','启动核函数','MTE2 读入','MTE3 写出','等待完成','任务已结束'][j],u?'idle':'core',u?'':j===2?'ctrl':transfer?'data':j===5?'done':'');
-   if(ready)signal('ctrl',[[752,81],[739,62],[151,62],[151,71]]);
-   if(u&&j===1)signal('ctrl',[[751,115],[723,115]]);
-   if(u&&j===2||mapped){
-     signal('map',[[554,89],[538,61],[152,61],[152,71]]);
-     signal('map',[[637,161],[637,175],[401,175],[401,381]]);
-   }
-   if(u&&j===3||u&&j===5){
-     let a=[[751,115],[723,115]],b=[[556,115],[518,115]];
-     if(j===3){signal('ctrl',a);signal('ctrl',b)}
-     else{signal('done',b.reverse());signal('done',a.reverse())}
-   }
-   if(!u&&(j===2||j===5)){
-     const launch=[[833,161],[833,381]];
-     if(j===2){signal('ctrl',[[723,115],[750,115]]);signal('ctrl',launch)}
-     else signal('done',launch.reverse())
-   }
-   if(cross){
-     const host=[[273,115],[326,115]],bus=[[414,161],[414,381]];
-     const remote=u?[[326,427],[273,427]]:[[519,427],[555,427]];
-     if(u&&!h)signal('ctrl',[[449,161],[449,381]]);
-     if(!u&&h)signal('ctrl',[[449,381],[449,161]]);
-     for(const path of [host,bus,remote])signal('data',h?path:path.reverse())
-   }
-   if(local){
-     const onchip=[[273,427],[292,427],[292,498],[639,498],[639,472]];
-     signal('data',h?onchip.reverse():onchip)
-   }
-   if(!u&&transfer)signal('ctrl',[[751,427],[723,427]]);
-   if(final)signal('done',[[150,71],[150,61],[740,61],[754,84]]);
-   add(routes.join(''));add('</svg>');return art.join('')
+ // 搬运页只保留端到端视图。内部执行单元在搬运引擎实验室展开。
+ const hostView=hostRoute(),h=src===-1,device=h?dst:src;
+ frame(13,10,914,123,'Host 主机','应用与入口接口');
+ part(38,49,278,61,'CPU × 2',step===0?'准备参数':step>=5?'等待完成':'调用搬运接口','cpu',step===0?'ctrl':step>=5?'done':'');
+ if(hostView) mem(616,49,278,68,'DDR',h?'源数据 · 1 MiB':'目标数据 · 1 MiB','',false,false);
+ else part(616,49,278,61,'主机接口','负责启动与同步','idle',step===0?'ctrl':step>=5?'done':'');
+ frame(13,193,371,332,'NPU '+(hostView?device:src),hostView?(h?'目标端':'源端'):'源端 · 发起');
+ if(hostView){
+   part(38,251,144,67,'入口 API',u?'URMA 请求':'UBMem 映射','comm',step===1?'ctrl':step>=4?'data':'');
+   part(212,251,151,67,'端到端通路',h?'写入 HBM':'读回 DDR','comm',step>=4?'data':'');
+   mem(38,450,325,55,'HBM',h?(step>=5?'目标已写入':'目标区 · 等待'): '源数据 · 1 MiB',step>=4?'data':step===6?'done':'',true);
+ }else{
+   part(38,251,144,67,'入口 API',u?'URMA 请求':'UBMem 映射','comm',step===1?'ctrl':step>=4?'data':'');
+   part(212,251,151,67,'源侧访问',u?'提交请求':'使用映射地址','addr',step>=2?'ctrl':'');
+   mem(38,450,325,55,'HBM · 源',step>=5?'1 MiB · 已发送':'1 MiB · 已就绪',step>=4?'data':step===6?'done':'',true);
  }
- // Host layout does not turn around when the transfer direction changes.
- frame(13,10,914,123,'Host 主机','准备资源与下发任务');
- const cpuX=mirror?616:46,dramX=mirror?46:616;
- part(cpuX,52,278,61,'CPU × 2',step===0?'建立通信资源':step===6?'等待与跨端同步':'运行应用程序','cpu',step===0?'ctrl':step===6?'done':'');
- line(330,82,610,82,'#8ca1b5',2.5);t(470,67,'内存控制器',muted,16,500);
- mem(dramX,49,278,68,'DDR','主机内存 · 不经此中转','',false,false);
- for(const x of [180,760]){
-   line(x,133,x,192,'#a2b5c6',2.6);rect(x-7,130,14,6,'#899fb2','none',2);
-   if(step===0||step===1&&x===180)signal('ctrl',[[x,137],[x,189]]);
-   if(step===6)signal('done',[[x,189],[x,139]])
+ frame(556,193,371,332,'NPU '+(hostView?device:dst),hostView?(h?'设备端':'主机端'):'目标端 · 接收');
+ if(hostView){
+   part(578,251,151,67,'目标接口',h?'接收 HBM':'接收 DDR','comm',step>=4?'data':'');
+   part(759,251,144,67,'目标内存',h?'写入 HBM':'写入 DDR','mem',step>=5?'done':step>=4?'data':'');
+   mem(578,450,325,55,h?'HBM · 目标':'DDR · 目标',step===6?'1 MiB · 可用':step>=4?'写入中':'等待写入',step===6?'done':step>=4?'data':'',false);
+ }else{
+   part(578,251,151,67,'目标接口','接收数据','comm',step>=4?'data':'');
+   part(759,251,144,67,'目标内存','写入 HBM','mem',step===6?'done':step>=4?'data':'');
+   mem(578,450,325,55,'HBM · 目标',step===6?'1 MiB · 可用':step>=4?'写入中':'等待写入',step===6?'done':step>=4?'data':'',false);
  }
- t(470,160,step===0?'Host ↔ Device  ·  资源准备':step===1?'源卡启动 AIV 核函数':step===6?'所有参与进程完成同步':'Host ↔ Device  ·  UB',step===6?green:muted,18,580);
- frame(13,193,371,332,'NPU '+src,'源卡 · 发起写入');frame(556,193,371,332,'NPU '+dst,'目标卡 · 接收数据');
- const done=step>=5,issued=step>=4;
- part(38,251,144,67,'AIV',u?['向量核','调用 put','填写描述符','写门铃','等待完成','轮询完成队列','任务已结束'][step]:['向量核','调用 put','计算远端地址','MTE2 读入','MTE3 写出','循环与等待','任务已结束'][step],'core',step===1?'ctrl':step===2?(u?'ctrl':'map'):step===3?(u?'ctrl':'data'):step===4&&!u?'data':step===5?'done':'');
- part(759,251,144,67,'AIV',step===6?'可读取结果':'无需逐块收取','idle',step===6?'done':'');
- part(212,251,151,67,u?'UDMA':'地址译码器',u?'执行队列请求':'选择目标端口',u?'comm':'addr',u&&step===3?'ctrl':step===4?'data':step===5?(u?'done':'data'):'');
- part(578,251,151,67,'UMMU','翻译与鉴权','addr',step===4||step===5&&!u?'data':'');
- const scratch=u?['未使用','预留暂存','工作描述','MTE3 写队列','描述已提交','可复用','本轮结束'][step]:['未使用','预留 64 KiB','准备取数','第 1 块','第 '+state.block+' 块','共 16 块','本轮结束'][step];
- part(38,354,144,62,'核内 UB',scratch,'core',step===2&&u?'ctrl':step===3?(u?'ctrl':'data'):!u&&(step===4||step===5)?'data':'');
- if(u)queue(212,354,151,done,step===3?'ctrl':step===5?'done':'');
- else{
-   startLabel('对端映射');const tag=step===2?'map':'';
-   glow(212,354,151,62,tag);
-   rect(212,354,151,62,'#f3eefe','#bca8e7',8);
-   t(287.5,371,'对端映射',violet,17.5);t(287.5,396,step<2?'已建映射':'基址 + 偏移',muted,16,480);add('</g>')
- }
- t(824,373,step===6?'可以使用':step>=4?'写入目标区':'等待数据',step===6?green:muted,17.5,620);
- t(824,398,step===6?'同步已完成':step>=4?'尚未同步':'未参与计算',muted,16,450);
- mem(38,450,325,55,'HBM · 源','1 MiB 已就绪',step===0?'ctrl':(u?step===4:step===3||step===5)?'data':'',true);
- mem(578,450,325,55,'HBM · 目标',step===6?'1 MiB 可用':done?'1 MiB 待同步':issued?(u?'写入 1 MiB':'写入 '+(state.block*64)+' KiB'):'尚未写入',step===0?'ctrl':step===6?'done':step===4||step===5&&!u?'data':'',false);
  startLabel('UB 互联');rect(397,228,146,81,'transparent');
  for(const y of [274,285,296])line(391,y,549,y,'#8daaf0',2);
  for(const x of [391,549])rect(x-7,264,14,42,'#fff',blue,3);
- t(470,245,'UB 互联',blue,18.5);add('</g>');
- t(470,328,step===4||step===5&&!u?'NPU '+src+' → '+dst:step===5?'查询完成':step===6?'已同步':'数据尚未跨卡',step===4||step===5&&!u?'#b4520b':done?green:muted,16,570);
- if(step===1)signal('ctrl',[[110,320],[110,348]]);
- if(step===2){
-   if(u)signal('ctrl',[[110,320],[110,347]]);
-   else signal('map',[[184,285],[196,285],[196,385],[205,385]]);
+ t(470,245,'UB 互联',blue,18.5);t(470,328,step>=4?(hostView?(h?'DDR → HBM':'HBM → DDR'):'NPU '+src+' → NPU '+dst):step>=5?'完成边界':'数据尚未跨端',step>=4?'#b4520b':step>=5?green:muted,16,570);add('</g>');
+ if(hostView){
+   signal('ctrl',[[178,110],[612,110]]);
+   signal('data',h?[[730,117],[730,190],[730,450]]:[[730,450],[730,190],[730,117]]);
+ }else{
+   signal('ctrl',[[178,110],[612,110]]);
+   signal('data',[[363,477],[391,477],[391,285],[549,285],[578,285],[578,477]]);
  }
- if(step===3&&u){
-    signal('ctrl',[[184,385],[205,385]]);signal('ctrl',[[287,352],[287,325]]);
-    signal('ctrl',[[189,284],[208,284]]);t(257,336,'SQ',blue,14.5);
- }
- if(step===3&&!u)signal('data',[[110,449],[110,422]]);
- if(step===4||step===5&&!u){
-   if(u){
-     signal('data',[[350,448],[376,432],[376,303],[366,303]]);
-   }else{
-     if(step===5)signal('data',[[110,449],[110,422]]);
-     signal('data',[[187,385],[197,385],[197,304],[208,304]]);
-   }
-   signal('data',[[365,285],[574,285]]);signal('data',[[653,320],[653,445]]);
- }
- if(step===5&&u){
-    signal('done',[[287,320],[287,347]]);
-    signal('done',[[209,385],[197,385],[197,300],[189,300]]);
- }
- if(step===6)signal('done',[[880,447],[917,428],[917,300],[909,300]]);
- add(routes.join(''));add('</svg>');
- return art.join('')
+ if(step>=5)signal('done',hostView?[[730,450],[730,190],[178,110]]:[[730,477],[730,190],[178,110]]);
+ add(routes.join(''));add('</svg>');return art.join('')
 }
 
 const lab=document.getElementById('transfer'),el=id=>document.getElementById('walk-'+id),big=el('zoom');
@@ -3196,7 +3115,13 @@ const hardware={
  'CQ':['CQ · 完成队列','硬件把完成记录写到这里。源卡知道请求的完成状态，并不意味着目标程序已读过数据。'],
  '对端映射':['对端映射 · 本卡看到的地址窗口','本卡能用一个地址访问对端内存。本例把 dst 在本地对称内存中的偏移，加到目标卡映射的起始地址上。'],
  '地址译码器':['Memory Decoder · 地址译码器','写入映射地址时，这个单元根据地址找出目的节点和地址信息，再由 UB 端口把访问送过去。'],
- 'UB 互联':['UnifiedBus · 灵衢互联','两条路线都可以通过灵衢端口跨卡传输。蓝色平行线只表示逻辑连接，实际经过的端口、交换设备和跳数由系统决定。']
+ 'UB 互联':['UnifiedBus · 灵衢互联','端到端数据从源内存经过这条逻辑通路到达目标内存。实际端口、交换设备和跳数由系统决定。'],
+ '入口 API':['搬运入口接口','这里展示应用如何选择 URMA 请求入口或 UBMem 映射入口。descriptor、队列和具体执行引擎请转到搬运引擎实验室。'],
+ '端到端通路':['端到端数据通路','这里只追踪源内存、入口接口、互联和目标内存，不展开内部 descriptor 或 MTE/UDMA 过程。'],
+ '目标接口':['目标端接口','目标侧只保留数据到达和可用的边界。完成通知与执行单元的细节在搬运引擎实验室查看。'],
+ '源侧访问':['源端访问边界','源端只展示数据从哪块内存出发，以及接口如何把这次搬运交给通路。'],
+ '目标内存':['目标内存边界','目标端只展示数据何时到达目标内存。具体由哪个执行单元完成，请转到搬运引擎实验室。'],
+ '主机接口':['主机侧接口','CPU 负责调用 Runtime 接口和等待完成。DDR 是数据起点或终点时才进入这条端到端路径。']
 };
 
 // 按方向切换时保留当前设备，返回卡间视图时恢复原来那一对卡。
@@ -3232,9 +3157,9 @@ function updateControls(){
  el('pair').textContent=endpoint(state.from)+' → '+endpoint(state.to);
  lab.querySelectorAll('[data-pathway]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.pathway===dir)));
  matrix.querySelectorAll('[data-run]').forEach(btn=>btn.setAttribute('aria-current',String(btn.dataset.run===dir+' '+state.mode)));
- lab.querySelector('[data-mode="urma"] small').textContent=host?(h?'WRITE · 驱动分支':'READ · 驱动分支'):'队列写入';
- lab.querySelector('[data-mode="ubmem"] small').textContent=host?'AIV · 8 卡实测':'映射写入';
- el('ub').previousElementSibling.textContent=host?'NPU '+npu+' 核内 UB':'源卡核内 UB';
+ lab.querySelector('[data-mode="urma"] small').textContent=host?(h?'WRITE · 请求入口':'READ · 请求入口'):'请求入口';
+ lab.querySelector('[data-mode="ubmem"] small').textContent=host?'AIV · 映射入口':'映射入口';
+ el('ub').previousElementSibling.textContent=host?'NPU '+npu+' 源端状态':'源端状态';
  el('result').previousElementSibling.textContent=state.to===-1?'目标 DDR':'目标 HBM';
  lab.querySelector('.walk-legend small').textContent=host?'点 DDR 或 HBM 换向':'点部件看作用，点 HBM 换向';
 }
@@ -3281,10 +3206,30 @@ addPosterTarget(620,117,272,79,'从主机 DDR 搬到 NPU 0 的 HBM',-1);
 function pause(){
  clearInterval(auto);clearInterval(blocks);auto=null;blocks=null;el('run').textContent='▷　自动演示';el('run').setAttribute('aria-label','自动演示');
 }
+// 搬运页只保留端到端语义。队列、描述符和 MTE 的内部过程移到搬运引擎实验室。
+function pathSummary(desc,j,u){
+ if(j<2||j>5)return desc;
+ const api=u?'aclshmemx_udma_put_nbi':'aclshmemx_mte_put_nbi';
+ const entry=u?'URMA 请求入口':'UBMem 映射入口';
+ const host=hostRoute();
+ const summaries=host?{
+  2:{actor:'应用 · '+(u?'Runtime':'AIV'),title:'提交这次搬运',text:u?'应用通过 aclrtMemcpy 提交同步拷贝，运行时根据源地址和目标地址选择主机通信通路。':'应用把已注册的 DDR 别名地址交给 AIV 核函数，准备分块读写。',layer:'端到端接口',code:u?['aclrtMemcpy(dst, bytes, src, bytes,','    ACL_MEMCPY_'+(state.from===-1?'HOST_TO_DEVICE':'DEVICE_TO_HOST'),');']:['mapped_copy<<<1, nullptr, stream>>>(','    src_alias, dst, bytes);'],mark:[0,1]},
+  3:{actor:'主机与设备',title:'数据进入选定通路',text:u?'请求进入主机与设备之间的通信通路，CPU 不再逐字节参与搬运。':'AIV 开始执行映射地址的分块读写，正文会经过核内 UB。',layer:'端到端路径',code:['// 数据沿选定通路传输','// 具体执行单元见搬运引擎'],mark:[0]},
+  4:{actor:'主机与设备',title:'数据到达目标内存',text:u?'目标 HBM 或 DDR 收到这份数据，接口仍保持同步调用的边界。':'最后一块数据写入目标 HBM 或 DDR，随后进入流同步。',layer:'端到端路径',code:['// 源内存 → UB 互联 → 目标内存','// 不在本页展开 MTE / UDMA 细节'],mark:[0]},
+  5:{actor:'应用 · 同步边界',title:'确认搬运结束',text:u?'同步接口返回前，运行时检查本次请求的完成状态。':'主机等待核函数和流完成，之后才可以读取结果或解除映射。',layer:'完成接口',code:u?['// aclrtMemcpy 返回即表示同步完成']:['aclrtSynchronizeStream(stream);'],mark:[0]}
+ }:{
+  2:{actor:'应用 · '+entry,title:'确定目标地址',text:u?'应用已经选择 URMA 入口，接下来由通信路径处理这次跨卡写入。':'应用已经拿到可访问的映射地址，接下来由核函数把正文写到目标 HBM。',layer:'端到端接口',code:[u?api+'(dst, src, scratch, n, peer, id);':'auto remote = aclshmem_ptr(dst, peer);'],mark:[0]},
+  3:{actor:'源卡 · 发起接口',title:'提交一次跨卡写入',text:u?'put 接口提交的是一次远端写入请求，正文仍保留在源卡 HBM。':'put 接口让源卡按块读取本地 HBM，并写入对端映射地址。',layer:'端到端接口',code:[u?api+'(dst, src, scratch, n, peer, id);':'aclshmemx_mte_put_nbi(dst, src, buf, 65536, n, peer, id);'],mark:[0]},
+  4:{actor:'源卡 → 目标卡',title:'正文沿 UB 互联到达目标',text:'数据从源内存进入目标内存。这里仅保留端到端方向，具体由哪个执行单元处理请求，请进入搬运引擎实验室查看。',layer:'端到端路径',code:['// 源 HBM → UB 互联 → 目标 HBM','// descriptor、Jetty、MTE、UDMA 见搬运引擎'],mark:[0]},
+  5:{actor:'应用 · 完成边界',title:'等待这次写入完成',text:u?'应用等待本次远端写入完成，目标端随后才可以使用数据。':'应用等待最后一块写出完成，目标端随后才可以使用数据。',layer:'完成接口',code:u?['aclshmemx_udma_quiet(peer);']:['// 等待 MTE3 和流完成','aclrtSynchronizeStream(stream);'],mark:[0]}
+ };
+ return Object.assign({},desc,summaries[j],{detail:'硬件执行细节已集中到搬运引擎实验室。',ref:desc.ref});
+}
 function render(){
  el('help').hidden=true;
  updateControls();
- const u=state.mode==='urma',desc=describe(),j=state.index;
+ const u=state.mode==='urma',j=state.index;
+ const desc=pathSummary(describe(),j,u);
  el('src').value=String(state.from);el('dst').value=String(state.to);
  lab.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(state.mode===b.dataset.mode)));
  [...el('rail').children].forEach((b,i)=>{
@@ -3295,8 +3240,13 @@ function render(){
  el('no').textContent='0'+(j+1)+' / 07';
  ['actor','title','text','layer','detail'].forEach(name=>el(name).textContent=desc[name]);
  el('ub').textContent=desc.scratch;el('result').textContent=desc.result;
- el('file').href=(hostRoute()?'':repo)+desc.ref[0]+'#L'+desc.ref[1];el('file').title=desc.ref.join(' · L');
- el('file').textContent='源码 L'+desc.ref[1]+' ↗';
+ const engineStep=!hostRoute()&&j>=2&&j<=5;
+ el('file').href=engineStep?'#engines':(hostRoute()?'':repo)+desc.ref[0]+'#L'+desc.ref[1];el('file').title=engineStep?'查看搬运引擎中的执行细节':desc.ref.join(' · L');
+ el('file').textContent=engineStep?'去搬运引擎 ↗':'源码 L'+desc.ref[1]+' ↗';
+ const key=x=>x===-1?'ddr':'npu'+x;
+ const engineMode=state.mode==='ubmem'?'mem':'urma';
+ const handoff='?engineRoute='+encodeURIComponent(key(state.from)+'-'+key(state.to))+'&engineMode='+engineMode+'#engines';
+ lab.querySelectorAll('[data-engine-link]').forEach(a=>a.href=handoff);
  el('code').replaceChildren(...desc.code.map((line,i)=>{
    const span=document.createElement('span');span.textContent=line;span.tabIndex=0;span.role='button';span.title='查看这段代码对应的硬件';if(desc.mark.includes(i))span.className='keyline';return span
  }));
@@ -3573,8 +3523,8 @@ const pages={
  labs:['A5 交互实验室','从整机里选一块芯片，跟着一份数据，看计算与通信怎样配合。','实验室'],
  explore:['整机探索','从主机和八张 NPU 出发，逐层查看芯片、计算核和内存。','整机探索'],
  compute:['计算实验室','亲手换一组数字，跟着加法、跨卡传输和矩阵乘法看数据怎样变化。','计算'],
- transfer:['搬运路径演示','点选两块内存，追踪 1 MiB 数据经过的硬件和调用的接口。','搬运'],
- engines:['搬运引擎实验室','切换 URMA 和 UBMem，看同一个 MTE3 什么时候写队列，什么时候写数据。','搬运引擎'],
+ transfer:['搬运路径演示','选择源和目标，追踪端到端数据路径与入口接口。','搬运'],
+ engines:['搬运引擎实验室','拆开 descriptor、队列、MTE、UDMA、SDMA 和完成通知，查看谁真正执行搬运。','搬运引擎'],
  compare:['URMA 与 UBMem 对比','用相同的起点和终点，对照队列请求和映射访问。','双屏对比'],
  mapping:['UBMem 地址映射实验室','在 NPU 0 上建立通往 NPU 1 的地址映射。试试跳过授权会发生什么。','UBMem 映射'],
  jetty:['URMA 的 Jetty 实验室','通过标准 Jetty 提交 WRITE、READ 和 SEND，观察发送队列、接收缓冲和完成记录。','URMA 端点'],
@@ -6375,101 +6325,14 @@ function engineRoles(root,ui){
  render(true)
 }
 function engineInsights(root,dataset,src,dst){
- const points=dataset.points.filter(p=>p.src===src&&p.dst===dst);
- const sizes=[64,256,65536,1048576,4194304,67108864].filter(n=>points.some(p=>p.bytes===n));
- if(!sizes.length)return;
- const label=n=>n>=1048576?n/1048576+' MiB':n>=1024?n/1024+' KiB':n+' B';
- const memory={ddr:'CPU DDR',npu0:'HBM 0',npu1:'HBM 1'};
- const path=memory[src]+' → '+memory[dst],host=src==='ddr'||dst==='ddr';
- const api=host?'aclrtMemcpy':'HIXL TransferSync';
- const selected=Number(root.dataset.eiBytes);
- const start=sizes.includes(selected)?selected:sizes.includes(1048576)?1048576:sizes[0];
- root.innerHTML=`<style>
- .ei-card{container-type:inline-size;font-variant-numeric:tabular-nums}
- .ei-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
- .ei-options button{min-width:68px;padding-inline:12px;white-space:nowrap}
- .ei-row{display:grid;grid-template-columns:minmax(250px,auto) 1fr 106px 118px;align-items:center;gap:18px;min-height:37px;font-size:15px}
- .ei-head{margin:16px 0 4px;min-height:32px;padding-bottom:7px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
- .ei-head strong{font-size:15px;color:var(--ink)}
- .ei-name{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
- .ei-name b,.ei-result b{font-weight:600}
- .ei-name span,.ei-val span{font-size:13px;color:var(--muted)}
- .ei-track{background:var(--soft,#f5f5f7);height:9px;border-radius:5px}
- .ei-track i{display:block;height:100%;border-radius:inherit;background:var(--blue)}
- .ei-single i{background:#54bba8}
- .ei-multi i{background:#008573}
- .ei-val{white-space:nowrap;text-align:right}
- .ei-result{margin:12px 0;padding:12px 15px;border-radius:12px;background:var(--soft,#f5f5f7);font-size:15px;line-height:1.6}
- .ei-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:13px;line-height:1.6}
- .ei-foot a{font-size:14px;white-space:nowrap}
- @container (max-width:735px){
-  .ei-row{grid-template-columns:minmax(0,1fr) 91px 107px;gap:6px 9px;padding-block:9px}
-  .ei-name{flex-wrap:wrap;gap:0 6px}
-  .ei-track{grid-row:2;grid-column:1/-1;height:6px}
-  .ei-head{margin:6px 0 0}
-  .ei-head>span:first-of-type{display:none}
-  .ei-options{width:100%}
-  .ei-options button{min-width:0;padding-inline:5px}
- }
- @container (max-width:485px){
-  .ei-options{display:grid;grid-template-columns:repeat(3,1fr)}
-  .ei-row{grid-template-columns:minmax(0,1fr) 72px 78px;font-size:14px;column-gap:4px}
-  .ei-head,.ei-val span,.ei-name span{font-size:12px}
-  .ei-name,.ei-row:not(.ei-head) .ei-val{display:flex;flex-direction:column;line-height:1.4}
-  .ei-result{font-size:14px;padding:10px 12px}
-  .ei-head strong{font-size:13px}
- }
- @container (max-width:316px){
-  .ei-row{grid-template-columns:minmax(0,1fr) 59px 61px;font-size:13px}
-  .ei-head{font-size:12px}
-  .ei-name b{font-size:12px}
- }
- </style><section class="lab-card ei-card" aria-label="搬运耗时对比">
- <div class="lab-boxhead">
-  <div class="ei-title"><h2>同样的数据，搬一次要多久？</h2><span class="lab-evidence" data-level="实机验证">实机验证</span></div>
-  <div class="lab-seg ei-options" role="group" aria-label="单次搬运的数据量">${sizes.map(n=>`<button type="button" data-ei-size="${n}">${label(n)}</button>`).join('')}</div>
- </div>
- <div class="ei-body" aria-live="polite" aria-atomic="true"></div>
- <div class="ei-foot"><span>${esc(dataset.date)} · 每组 ${Number(points[0].n)} 次，从主机发起调用计时，到同步完成为止，取中位数（P50）。<br>URMA 测的是 ${api}，UBMem 测的是 AIV 访问映射内存。${host?'主机驱动在独立诊断中验证。':'上图对照的是 SHMEM 源码，实测调用了不同接口。跨卡 UBMem 只收录通过校验的写入。'}</span>
- <a href="#performance">查看性能实验室的完整曲线 →</a></div>
+ const label={ddr:'CPU DDR',npu0:'HBM 0',npu1:'HBM 1'};
+ const path=(label[src]||src)+' → '+(label[dst]||dst);
+ const host=src==='ddr'||dst==='ddr';
+ root.innerHTML=`<section class="lab-card ei-card" aria-label="执行细节说明">
+  <div class="lab-boxhead"><div class="ei-title"><h2>性能数据已集中到性能实验室</h2><span class="lab-evidence" data-level="实机验证">${dataset.date||'实机数据'}</span></div></div>
+  <p class="ei-scope">当前组合是 <b>${path}</b>。本页只拆解 ${host?'主机与设备之间的执行单元':'跨卡路径中的执行单元'}，带宽、延迟和不同数据量的曲线统一放在性能实验室。</p>
+  <div class="ei-foot"><a href="?perfRoute=${src}-${dst}&bytes=1048576#performance">查看该通路的实测曲线 →</a><a href="#transfer">回到端到端路径 →</a></div>
  </section>`;
- function show(bytes){
-  root.dataset.eiBytes=bytes;
-  root.querySelector('.ei-foot a').setAttribute('href',`?perfRoute=${src}-${dst}&bytes=${bytes}#performance`);
-  root.querySelectorAll('[data-ei-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.eiSize)===bytes));
-  const group=points.filter(p=>p.bytes===bytes);
-  const one=group.find(p=>p.method==='aiv1'),many=group.find(p=>p.method==='aiv16');
-  const cores=Math.min(16,bytes/32); // 与 mapped_bench.asc 的最小分段一致
-  const rows=[...group.filter(p=>p.mode==='urma'),one,many].filter(Boolean);
-  const longest=Math.max(...rows.map(p=>p.p50));
-  const row=p=>{
-   const multi=p.method==='aiv16',urma=p.mode==='urma';
-   const name=urma?'URMA · '+(host?'CPU':'HIXL'):'UBMem · '+(multi?cores:1)+' AIV';
-   const from=p.op==='READ'?dst:src;
-   const who=from==='ddr'?'CPU ':from==='npu0'?'0 卡':'1 卡';
-   const action=p.op==='READ'?'读入':'写出';
-   const rate=p.bw<1?p.bw.toPrecision(3):p.bw.toFixed(2);
-   return `<div class="ei-row">
-    <div class="ei-name"><b>${name}</b><span>${who}${action} · ${esc(p.op)}</span></div>
-    <div class="ei-track ${urma?'':multi?'ei-multi':'ei-single'}" aria-hidden="true"><i style="width:${100*p.p50/longest}%"></i></div>
-    <div class="ei-val">${p.p50.toFixed(2)} <span>µs</span></div>
-    <div class="ei-val">${rate} <span>GB/s</span></div>
-   </div>`;
-  };
-  let insight='';
-  if(one&&many){
-   const diff=many.p50-one.p50;
-   const delta=Math.abs(diff)<0.005?'与单核用时相同':`比单核${diff<0?'少':'多'}用 ${Math.abs(diff).toFixed(2)} µs`;
-   const why=bytes<=65536?'数据少时，启动核函数和等待同步的时间也算在内，多核分工未必划算。':'数据多时，多颗向量核可以各搬一段，启动开销也能分摊到更多字节上。';
-   insight=`<div class="ei-result"><b>${label(bytes)} 分给 ${cores} 颗 AIV，每颗搬 ${label(bytes/cores)}。</b>这次 UBMem 多核${delta}。${why}</div>`;
-  }
-  root.querySelector('.ei-body').innerHTML=`<div class="ei-row ei-head"><strong>${esc(path)}</strong><span>耗时条越短，完成越快</span><span class="ei-val">耗时 P50</span><span class="ei-val">有效带宽</span></div>${rows.map(row).join('')}${insight}`;
- }
- root.onclick=e=>{
-  const button=e.target.closest('button[data-ei-size]');
-  if(button)show(Number(button.dataset.eiSize));
- };
- show(start);
 }
 // —— 搬运引擎实验室 ——
 // 一条边代表一个教学示例。未列出的组合不推断为硬件禁用。
@@ -6809,6 +6672,7 @@ register('engines',(root,ui)=>{
    return kind?`<button data-en-pair="${s}:${t}" aria-pressed="${s===from&&t===to}" title="${desc}" aria-label="${desc}">${matrixText[kind]}</button>`:'<i aria-hidden="true">·</i>'
   }).join('')}`).join('')}</div>`;
  root.innerHTML=`<div class="en">
+  <div class="en-boundary" role="note"><b>本页看执行单元</b><span>把入口接口拆成 descriptor、payload、队列、门铃、MTE、UDMA、SDMA 和完成通知。</span><i>路径选择回到</i><a href="#transfer">搬运路径演示&nbsp;→</a></div>
   <div class="en-tools">
    <div class="en-pair">
     <label>起点<select id="en-from" aria-label="起点"></select></label><button id="en-swap" aria-label="交换起点和终点" title="交换方向">⇄</button>
@@ -6895,7 +6759,7 @@ register('engines',(root,ui)=>{
   q('.en-detail').innerHTML=`<div class="lab-boxhead en-who"><b>${esc(who)}</b>${badge}</div><h2>${esc(title)}</h2><p>${termsIn(explain)}</p>
     <div class="en-snippet"><div class="lab-boxhead"><small>${index?'相关代码':'入口代码'} · 节选与简写</small>${codeLink(ref)}</div><pre>${esc(snippet)}</pre></div>
     ${status()}${ui.advanced?`<p class="en-advance">${termsIn(note)}</p>`:''}
-    <div class="en-foot">${peer()?'<a href="#lesson-23">对照两段 put 源码 →</a>':host()?'<a href="#lesson-26">查看设备能力与校验 →</a>':local()&&mode==='sdma'?codeLink(task+'memory_memcpy_async_task.cc#L414','Runtime 选路'):'<a href="#compute">查看核内计算 →</a>'}</div>`;
+    <div class="en-foot"><a href="#transfer">回到端到端路径 →</a>${peer()?'<a href="#lesson-23">对照两段 put 源码 →</a>':host()?'<a href="#lesson-26">查看设备能力与校验 →</a>':local()&&mode==='sdma'?codeLink(task+'memory_memcpy_async_task.cc#L414','Runtime 选路'):'<a href="#compute">查看核内计算 →</a>'}</div>`;
  }
  const stop=()=>{clearInterval(timer);timer=null;if(q('#en-play'))q('#en-play').textContent='自动播放'};
  function step(i){
@@ -6987,8 +6851,13 @@ register('engines',(root,ui)=>{
  observer.observe(area);
  ui.cleanup(()=>{stop();observer.disconnect();document.removeEventListener('keydown',shortcut);document.removeEventListener('visibilitychange',pause)});
  ui.refresh(()=>{stop();drawScene()});
- const start=({'06':'mte2','08':'mte1','14':'urma','20':'host','23':'ubmem',sdma:'sdma',ubmem:'ubmem',mte:'mte2',mapped:'ubmem',mat:'mte1',ddr:'host',copy:'mappedHost',put:'urma'})[launch]||new URL(location.href).searchParams.get('engine');
- setup(...(Object.hasOwn(presets,start)?presets[start]:presets.urma));
+ const params=new URL(location.href).searchParams;
+ const start=({'06':'mte2','08':'mte1','14':'urma','20':'host','23':'ubmem',sdma:'sdma',ubmem:'ubmem',mte:'mte2',mapped:'ubmem',mat:'mte1',ddr:'host',copy:'mappedHost',put:'urma'})[launch]||params.get('engine');
+ const handoff=(params.get('engineRoute')||'').split('-');
+ if(handoff.length===2&&routes[handoff[0]]?.[handoff[1]]){
+   const kind=routes[handoff[0]][handoff[1]],requested=params.get('engineMode'),chosen=choices[kind][requested]?requested:Object.keys(choices[kind])[0];
+   setup(handoff[0],handoff[1],chosen)
+ }else setup(...(Object.hasOwn(presets,start)?presets[start]:presets.urma));
  engineRoles(q('.en-control'),ui);
 });
 
