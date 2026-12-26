@@ -1,0 +1,17 @@
+date,src,dst,bytes,block_size,mode,method,op,loops,transfer_size,buffer_size,descriptor_batch,avg_latency_us,bandwidth_GB_s,consistency,result_jsonl
+2026-12-25,npu0,npu1,16384,16K,urma,hixl,WRITE,5,1073741824,1073741824,65536,0.586725,27.93276,not_checked,comm_result_1657567.jsonl
+2026-12-25,npu0,npu1,131072,128K,urma,hixl,WRITE,5,1073741824,1073741824,8192,2.60857,50.25798,not_checked,comm_result_1664840.jsonl
+2026-12-25,npu0,npu1,524288,512K,urma,hixl,WRITE,5,1073741824,1073741824,2048,10.1493,51.66586,not_checked,comm_result_1673367.jsonl
+2026-12-25,npu0,npu1,1048576,1M,urma,hixl,WRITE,5,1073741824,1073741824,1024,20.10996,52.14964,not_checked,comm_result_1681335.jsonl
+2026-12-25,npu0,npu1,4194304,4M,urma,hixl,WRITE,5,1073741824,1073741824,256,80.26172,52.26682,not_checked,comm_result_1689058.jsonl
+2026-12-25,npu0,npu1,16777216,16M,urma,hixl,WRITE,5,1073741824,1073741824,64,320.6156,52.33666,not_checked,comm_result_1698035.jsonl
+2026-12-25,npu0,npu1,67108864,64M,urma,hixl,WRITE,5,1073741824,1073741824,16,1281.386,52.3798,not_checked,comm_result_2536744.jsonl
+2026-12-25,npu0,npu1,1073741824,1G,urma,hixl,WRITE,5,1073741824,1073741824,1,20492.6,52.4041,not_checked,comm_result_1750707.jsonl
+2026-12-25,npu1,npu0,16384,16K,urma,hixl,WRITE,5,1073741824,1073741824,65536,0.6131712,26.72592,not_checked,comm_result_1745770.jsonl
+2026-12-25,npu1,npu0,131072,128K,urma,hixl,WRITE,5,1073741824,1073741824,8192,2.608766,50.25518,not_checked,comm_result_3617315.jsonl
+2026-12-25,npu1,npu0,524288,512K,urma,hixl,WRITE,5,1073741824,1073741824,2048,10.16662,51.58006,not_checked,comm_result_3629945.jsonl
+2026-12-25,npu1,npu0,1048576,1M,urma,hixl,WRITE,5,1073741824,1073741824,1024,20.14474,52.06158,not_checked,comm_result_3637522.jsonl
+2026-12-25,npu1,npu0,4194304,4M,urma,hixl,WRITE,5,1073741824,1073741824,256,80.42266,52.16258,not_checked,comm_result_3645149.jsonl
+2026-12-25,npu1,npu0,16777216,16M,urma,hixl,WRITE,5,1073741824,1073741824,64,320.8846,52.29164,not_checked,comm_result_3654233.jsonl
+2026-12-25,npu1,npu0,67108864,64M,urma,hixl,WRITE,5,1073741824,1073741824,16,1282.464,52.3367,not_checked,comm_result_3662313.jsonl
+2026-12-25,npu1,npu0,1073741824,1G,urma,hixl,WRITE,5,1073741824,1073741824,1,20569.0,52.21012,not_checked,comm_result_3673529.jsonl

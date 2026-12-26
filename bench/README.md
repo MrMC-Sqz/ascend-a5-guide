@@ -34,6 +34,40 @@
 
 复测后，0 卡向 1 卡写入 1 MiB 时，HIXL 中位耗时 71.18 µs，有效带宽为 14.73 GB/s。16 AIV 映射写入为 44.59 µs，对应 23.52 GB/s。换成 4 MiB，HIXL 为 31.06 GB/s，16 AIV 为 43.60 GB/s。HIXL 16 MiB 为 45.06 GB/s，64 MiB 为 50.58 GB/s。此前 64 MiB 约 10 GB/s 的曲线来自设备缓冲区使用 `ACL_MEM_MALLOC_NORMAL_ONLY` 的旧测试，复测改用 HIXL 官方示例采用的 `ACL_MEM_MALLOC_HUGE_ONLY` 后消失。它说明页分配策略会改变端到端结果，不能把旧曲线解释成链路在大包时只有 10 GB/s。这里比较的是具体软件栈、分配策略和单请求的完成速度，不能直接推算物理链路峰值或多请求并发吞吐。
 
+## 官方 HIXL benchmark 口径复测
+
+页面里的“官方口径”数据集来自同一台 A5 实机上的官方 HIXL `comm_benchmark`。这里选择 `transport=ub`，因为它使用 HIXL 的 UB LocalCommRes，和本教程的设备侧 UB 通路对应。官方 runner 的 `TransferOneBlockStep` 会把固定总量拆成多个 `TransferOpDesc`，再在一次 `TransferSync` 中提交。
+
+固定参数如下。
+
+- `memory=device`，`remote_memory=device`，两方向均为 `op=write`，也就是 NPU0 → NPU1 和 NPU1 → NPU0 的 D2rD。
+- `transfer_size=1G`，`buffer_size=1G`，`loops=5`。
+- `block_sizes=16K,128K,512K,1M,4M,16M,64M,1G`。对应 descriptor 批量为 65536、8192、2048、1024、256、64、16、1。
+- 每个点的带宽是 5 次完整 `TransferSync` 的官方 runner 平均值。`avg_latency_us` 是官方结果里的兼容字段。源码把它写成 `time_us / trans_num`，因此这里把它解释为单个 descriptor 的平均耗时，不能当作 P95。
+
+完整 16 点见 [official_ub_summary.csv](official_ub_summary.csv)。官方结果的 `consistency` 为 `not_checked`，这组数据用于吞吐和耗时比较，没有把它宣称为逐字节校验结果。64 MiB 前向第一次尝试遇到端口占用，16 KiB 反向第一次尝试遇到设备资源初始化失败，两个失败点都被排除并用新端口重跑。官方重跑没有设置 `A5_CPUS`，所以主机线程亲和性由系统调度。
+
+官方源码对应关系。
+
+- [benchmark README](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/README.md)
+- [TransferOneBlockStep 与 TransferSync](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/comm_benchmark/common/client_runner.cc#L461)
+- [官方 950 性能表](https://gitcode.com/cann/hixl/blob/master/benchmarks/performance.md)
+
+复现实验命令。
+
+```bash
+./hixl_comm_bench --role=target --device_id=0 \
+  --local_engine=127.0.0.1:49101 --memory=device --peer_count=1 \
+  --peer_wait_s=120 --transport=ub
+./hixl_comm_bench --role=initiator --device_id=1 \
+  --local_engine=127.0.0.1:49100 --remote_engine=127.0.0.1:49101 \
+  --memory=device --remote_memory=device --op=write --transport=ub \
+  --transfer_size=1G --buffer_size=1G \
+  --block_sizes=16K --loops=5
+```
+
+实际复测按同样参数顺序跑完 8 个 block size，每个点使用一对新的回环端口。
+
 ## 本地复算与设备复现
 
 仅复算公开数据需要 Python 3.8 或更高版本，在 `bench` 目录执行。
