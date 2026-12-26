@@ -6328,14 +6328,99 @@ function engineRoles(root,ui){
  render(true)
 }
 function engineInsights(root,dataset,src,dst){
- const label={ddr:'CPU DDR',npu0:'HBM 0',npu1:'HBM 1'};
- const path=(label[src]||src)+' → '+(label[dst]||dst);
- const host=src==='ddr'||dst==='ddr';
- root.innerHTML=`<section class="lab-card ei-card" aria-label="执行细节说明">
-  <div class="lab-boxhead"><div class="ei-title"><h2>性能数据已集中到性能实验室</h2><span class="lab-evidence" data-level="实机验证">${dataset.date||'实机数据'}</span></div></div>
-  <p class="ei-scope">当前组合是 <b>${path}</b>。本页只拆解 ${host?'主机与设备之间的执行单元':'跨卡路径中的执行单元'}，带宽、延迟和不同数据量的曲线统一放在性能实验室。</p>
-  <div class="ei-foot"><a href="?perfRoute=${src}-${dst}&bytes=1048576#performance">查看该通路的实测曲线 →</a><a href="#transfer">回到端到端路径 →</a></div>
+ const points=dataset.points.filter(p=>p.src===src&&p.dst===dst);
+ const sizes=[64,256,65536,1048576,4194304,67108864].filter(n=>points.some(p=>p.bytes===n));
+ if(!sizes.length)return;
+ const label=n=>n>=1048576?n/1048576+' MiB':n>=1024?n/1024+' KiB':n+' B';
+ const memory={ddr:'CPU DDR',npu0:'HBM 0',npu1:'HBM 1'};
+ const path=memory[src]+' → '+memory[dst],host=src==='ddr'||dst==='ddr';
+ const api=host?'aclrtMemcpy':'HIXL TransferSync';
+ const selected=Number(root.dataset.eiBytes);
+ const start=sizes.includes(selected)?selected:sizes.includes(1048576)?1048576:sizes[0];
+ root.innerHTML=`<style>
+ .ei-card{container-type:inline-size;font-variant-numeric:tabular-nums}
+ .ei-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .ei-options button{min-width:68px;padding-inline:12px;white-space:nowrap}
+ .ei-row{display:grid;grid-template-columns:minmax(250px,auto) 1fr 106px 118px;align-items:center;gap:18px;min-height:37px;font-size:15px}
+ .ei-head{margin:16px 0 4px;min-height:32px;padding-bottom:7px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+ .ei-head strong{font-size:15px;color:var(--ink)}
+ .ei-name{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+ .ei-name b,.ei-result b{font-weight:600}
+ .ei-name span,.ei-val span{font-size:13px;color:var(--muted)}
+ .ei-track{background:var(--soft,#f5f5f7);height:9px;border-radius:5px}
+ .ei-track i{display:block;height:100%;border-radius:inherit;background:var(--blue)}
+ .ei-single i{background:#54bba8}
+ .ei-multi i{background:#008573}
+ .ei-val{white-space:nowrap;text-align:right}
+ .ei-result{margin:12px 0;padding:12px 15px;border-radius:12px;background:var(--soft,#f5f5f7);font-size:15px;line-height:1.6}
+ .ei-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:13px;line-height:1.6}
+ .ei-foot a{font-size:14px;white-space:nowrap}
+ @container (max-width:735px){
+  .ei-row{grid-template-columns:minmax(0,1fr) 91px 107px;gap:6px 9px;padding-block:9px}
+  .ei-name{flex-wrap:wrap;gap:0 6px}
+  .ei-track{grid-row:2;grid-column:1/-1;height:6px}
+  .ei-head{margin:6px 0 0}
+  .ei-head>span:first-of-type{display:none}
+  .ei-options{width:100%}
+  .ei-options button{min-width:0;padding-inline:5px}
+ }
+ @container (max-width:485px){
+  .ei-options{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ei-row{grid-template-columns:minmax(0,1fr) 72px 78px;font-size:14px;column-gap:4px}
+  .ei-head,.ei-val span,.ei-name span{font-size:12px}
+  .ei-name,.ei-row:not(.ei-head) .ei-val{display:flex;flex-direction:column;line-height:1.4}
+  .ei-result{font-size:14px;padding:10px 12px}
+  .ei-head strong{font-size:13px}
+ }
+ @container (max-width:316px){
+  .ei-row{grid-template-columns:minmax(0,1fr) 59px 61px;font-size:13px}
+  .ei-head{font-size:12px}
+  .ei-name b{font-size:12px}
+ }
+ </style><section class="lab-card ei-card" aria-label="搬运耗时对比">
+ <div class="lab-boxhead">
+  <div class="ei-title"><h2>性能数据已集中到性能实验室</h2><span class="lab-evidence" data-level="实机验证">实机验证</span></div>
+  <div class="lab-seg ei-options" role="group" aria-label="单次搬运的数据量">${sizes.map(n=>`<button type="button" data-ei-size="${n}">${label(n)}</button>`).join('')}</div>
+ </div>
+ <div class="ei-body" aria-live="polite" aria-atomic="true"></div>
+ <div class="ei-foot"><span>每组 ${Number(points[0].n)} 次，从主机发起调用计时，到同步完成为止，取中位数（P50）。<br>URMA 测的是 ${api}，UBMem 测的是 AIV 访问映射内存。${host?'主机驱动在独立诊断中验证。':'上图对照的是 SHMEM 源码，实测调用了不同接口。跨卡 UBMem 只收录通过校验的写入。'}</span></div>
  </section>`;
+ function show(bytes){
+  root.dataset.eiBytes=bytes;
+  root.querySelectorAll('[data-ei-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.eiSize)===bytes));
+  const group=points.filter(p=>p.bytes===bytes);
+  const one=group.find(p=>p.method==='aiv1'),many=group.find(p=>p.method==='aiv16');
+  const cores=Math.min(16,bytes/32); // 与 mapped_bench.asc 的最小分段一致
+  const rows=[...group.filter(p=>p.mode==='urma'),one,many].filter(Boolean);
+  const longest=Math.max(...rows.map(p=>p.p50));
+  const row=p=>{
+   const multi=p.method==='aiv16',urma=p.mode==='urma';
+   const name=urma?'URMA · '+(host?'CPU':'HIXL'):'UBMem · '+(multi?cores:1)+' AIV';
+   const from=p.op==='READ'?dst:src;
+   const who=from==='ddr'?'CPU ':from==='npu0'?'0 卡':'1 卡';
+   const action=p.op==='READ'?'读入':'写出';
+   const rate=p.bw<1?p.bw.toPrecision(3):p.bw.toFixed(2);
+   return `<div class="ei-row">
+    <div class="ei-name"><b>${name}</b><span>${who}${action} · ${esc(p.op)}</span></div>
+    <div class="ei-track ${urma?'':multi?'ei-multi':'ei-single'}" aria-hidden="true"><i style="width:${100*p.p50/longest}%"></i></div>
+    <div class="ei-val">${p.p50.toFixed(2)} <span>µs</span></div>
+    <div class="ei-val">${rate} <span>GB/s</span></div>
+   </div>`;
+  };
+  let insight='';
+  if(one&&many){
+   const diff=many.p50-one.p50;
+   const delta=Math.abs(diff)<0.005?'与单核用时相同':`比单核${diff<0?'少':'多'}用 ${Math.abs(diff).toFixed(2)} µs`;
+   const why=bytes<=65536?'数据少时，启动核函数和等待同步的时间也算在内，多核分工未必划算。':'数据多时，多颗向量核可以各搬一段，启动开销也能分摊到更多字节上。';
+   insight=`<div class="ei-result"><b>${label(bytes)} 分给 ${cores} 颗 AIV，每颗搬 ${label(bytes/cores)}。</b>这次 UBMem 多核${delta}。${why}</div>`;
+  }
+  root.querySelector('.ei-body').innerHTML=`<div class="ei-row ei-head"><strong>${esc(path)}</strong><span>耗时条越短，完成越快</span><span class="ei-val">耗时 P50</span><span class="ei-val">有效带宽</span></div>${rows.map(row).join('')}${insight}`;
+ }
+ root.onclick=e=>{
+  const button=e.target.closest('button[data-ei-size]');
+  if(button)show(Number(button.dataset.eiSize));
+ };
+ show(start);
 }
 // —— 搬运引擎实验室 ——
 // 一条边代表一个教学示例。未列出的组合不推断为硬件禁用。
