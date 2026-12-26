@@ -3090,11 +3090,12 @@ function drawMachine(){
  for(const y of [273,285,297])line(397,y,543,y,'#8daaf0',2.2);
  for(const x of [391,549]){rect(x-7,264,14,42,'#fff',blue,3);add('<circle cx="'+X(x)+'" cy="285" r="4.2" fill="#fff" stroke="'+blue+'" stroke-width="1.7"/>')}
  t(470,245,'UB 互联',blue,18.5);t(470,328,step>=4?(hostView?(h?'DDR → HBM':'HBM → DDR'):'NPU '+src+' → NPU '+dst):step>=5?'完成边界':'数据尚未跨端',step>=4?'#b4520b':step>=5?green:muted,16,570);add('</g>');
+ const hostLink='M'+X(316)+' 79.5 C'+X(365)+' 79.5 '+X(389)+' 94 '+X(454)+' 94 C'+X(519)+' 94 '+X(551)+' 79.5 '+X(616)+' 79.5';
  if(hostView){
-   signal('ctrl',[[178,110],[612,110]]);
+   signal('ctrl',hostLink);
    signal('data',h?[[730,117],[730,190],[730,450]]:[[730,450],[730,190],[730,117]]);
  }else{
-   signal('ctrl',[[178,110],[612,110]]);
+   signal('ctrl',hostLink);
    const smoothBus='M'+X(363)+' 477 C'+X(376)+' 477 '+X(384)+' 467 '+X(384)+' 450 L'+X(384)+' 322 C'+X(384)+' 300 '+X(397)+' 285 '+X(418)+' 285 H'+X(522)+' C'+X(543)+' 285 '+X(556)+' 300 '+X(556)+' 322 L'+X(556)+' 450 C'+X(556)+' 467 '+X(564)+' 477 '+X(578)+' 477';
    signal('data',smoothBus);
  }
