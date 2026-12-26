@@ -1520,7 +1520,10 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 .path-meter>div{background:#dfdfe4;border-radius:6px;height:5px}
 .path-meter i{display:block;height:100%;border-radius:6px;background:var(--blue)}
 .path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.path-card{padding:26px clamp(19px,2vw,30px) 22px;border-radius:22px;background:white}
+.path-card{padding:26px clamp(19px,2vw,30px) 22px;border:1px solid transparent;border-radius:22px;background:white;transition:background-color var(--motion),border-color var(--motion),box-shadow var(--motion),transform .16s ease}
+.path-card:hover{background:#fbfbfd;border-color:#d2d2d7;box-shadow:0 8px 22px rgba(0,0,0,.07);transform:translateY(-2px)}
+.path-card:active{box-shadow:0 3px 10px rgba(0,0,0,.06);transform:translateY(1px)}
+.path-card:focus-within{border-color:#b7d7fa;box-shadow:0 0 0 3px rgba(0,113,227,.12)}
 .path-top{justify-content:space-between;color:var(--muted);font-size:14px}
 .path-top svg{color:var(--blue)}
 .path-card h3{margin:16px 0 6px;letter-spacing:-.025em;font:600 25px/1.3 var(--display)}
@@ -1528,9 +1531,12 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 .path-card h3 span{font-weight:400;color:var(--blue)}
 .path-card p{margin:0;line-height:1.5;min-height:3em;text-wrap:pretty}
 .path-card>div{margin-top:15px;padding-top:12px;border-top:1px solid var(--rule)}
-.path-card>div a{display:flex;align-items:center;gap:12px;padding:7px 0;line-height:1.45;font-size:15px;color:var(--ink)}
+.path-card>div a{display:flex;align-items:center;gap:12px;margin-inline:-10px;padding:7px 10px;border-radius:10px;line-height:1.45;font-size:15px;color:var(--ink);transition:color var(--motion),background-color var(--motion),transform .16s ease,box-shadow var(--motion)}
 .path-card>div span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .path-card a:hover{color:var(--blue);text-decoration:none}
+.path-card>div a:hover{background:#f0f0f2;box-shadow:inset 0 0 0 1px #e1e1e5;transform:translateX(2px)}
+.path-card>div a:active{background:#e6e6eb;transform:translate(2px,1px)}
+.path-card a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .path-end{margin-top:24px;font-size:14px}
 /* 知识地图 */
 .map-area{padding-block:46px;max-width:1300px}
@@ -1539,9 +1545,10 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 .map-heading>a{white-space:nowrap}
 .map-filters,.trace-info div,.adjacent div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .map-filters{margin:26px 0 18px}
-.map-filters a,.layer a{color:var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:24px;padding:9px 20px;font-size:15px}
+.map-filters a,.layer a{color:var(--ink);background:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:24px;padding:9px 20px;font-size:15px;transition:color var(--motion),background-color var(--motion),border-color var(--motion),box-shadow var(--motion),transform .16s ease}
 .map-filters a[aria-current]{background:var(--ink);color:white}
-.map-filters a:hover,.layer a:hover{text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.map-filters a:hover,.layer a:hover{text-decoration:none;background:#f0f0f2;box-shadow:inset 0 0 0 1.5px var(--blue);transform:translateY(-1px)}
+.map-filters a:active,.layer a:active{background:#e6e6eb;transform:translateY(1px)}
 .map-layout{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(310px,1fr);gap:18px;align-items:start}
 .atlas,.concept,.trace-info{background:white;border-radius:22px;padding:12px 28px}
 .layer{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;min-height:57px}
