@@ -3011,8 +3011,9 @@ function drawMachine(){
  }
  function line(x,y,x2,y2,c=edge,w=2){add('<path d="M'+X(x)+' '+y+'L'+X(x2)+' '+y2+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>')}
  function signal(c,pts){
-   const path='M'+pts.map(([x,y])=>X(x)+' '+y).join('L');
-   routes.push('<g data-flow="'+c+'"><path d="'+path+'" fill="none" stroke="#f9fbfd" stroke-width="8" stroke-linejoin="round"/><path d="'+path+'" fill="none" stroke="'+pal[c]+'" stroke-linejoin="round" stroke-width="3.6" marker-end="url(#flow-'+c+')"/><path class="walk-stream" d="'+path+'" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.2" stroke-dasharray="3 17" />'+(c==='data'&&Math.abs(pts[0][0]-pts[pts.length-1][0])+Math.abs(pts[0][1]-pts[pts.length-1][1])>55?'<path class="walk-payload" d="'+path+'" fill="none" stroke="#ce5307" stroke-linecap="round" stroke-width="8" stroke-dasharray="4 56"/>':'')+'</g>')
+   const path=typeof pts==='string'?pts:'M'+pts.map(([x,y])=>X(x)+' '+y).join('L');
+   const long=typeof pts==='string'||(Math.abs(pts[0][0]-pts[pts.length-1][0])+Math.abs(pts[0][1]-pts[pts.length-1][1])>55);
+   routes.push('<g data-flow="'+c+'"><path d="'+path+'" fill="none" stroke="#f9fbfd" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="'+path+'" fill="none" stroke="'+pal[c]+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6" marker-end="url(#flow-'+c+')"/><path class="walk-stream" d="'+path+'" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.2" stroke-dasharray="3 17" />'+(c==='data'&&long?'<path class="walk-payload" d="'+path+'" fill="none" stroke="#ce5307" stroke-linecap="round" stroke-width="8" stroke-dasharray="4 56"/>':'')+'</g>')
  }
  function glow(x,y,w,h,c,rad=10){
    if(!c)return;
@@ -3085,16 +3086,17 @@ function drawMachine(){
    part(759,251,144,67,'目标内存','写入 HBM','mem',step===6?'done':step>=4?'data':'');
    mem(578,450,325,55,'HBM · 目标',step===6?'1 MiB · 可用':step>=4?'写入中':'等待写入',step===6?'done':step>=4?'data':'',false);
  }
- startLabel('UB 互联');rect(397,228,146,81,'transparent');
- for(const y of [274,285,296])line(391,y,549,y,'#8daaf0',2);
- for(const x of [391,549])rect(x-7,264,14,42,'#fff',blue,3);
+ startLabel('UB 互联');rect(381,258,178,58,'#f7faff','#9db7e6',15,1.6);
+ for(const y of [273,285,297])line(397,y,543,y,'#8daaf0',2.2);
+ for(const x of [391,549]){rect(x-7,264,14,42,'#fff',blue,3);add('<circle cx="'+X(x)+'" cy="285" r="4.2" fill="#fff" stroke="'+blue+'" stroke-width="1.7"/>')}
  t(470,245,'UB 互联',blue,18.5);t(470,328,step>=4?(hostView?(h?'DDR → HBM':'HBM → DDR'):'NPU '+src+' → NPU '+dst):step>=5?'完成边界':'数据尚未跨端',step>=4?'#b4520b':step>=5?green:muted,16,570);add('</g>');
  if(hostView){
    signal('ctrl',[[178,110],[612,110]]);
    signal('data',h?[[730,117],[730,190],[730,450]]:[[730,450],[730,190],[730,117]]);
  }else{
    signal('ctrl',[[178,110],[612,110]]);
-   signal('data',[[363,477],[391,477],[391,285],[549,285],[578,285],[578,477]]);
+   const smoothBus='M'+X(363)+' 477 C'+X(376)+' 477 '+X(384)+' 467 '+X(384)+' 450 L'+X(384)+' 322 C'+X(384)+' 300 '+X(397)+' 285 '+X(418)+' 285 H'+X(522)+' C'+X(543)+' 285 '+X(556)+' 300 '+X(556)+' 322 L'+X(556)+' 450 C'+X(556)+' 467 '+X(564)+' 477 '+X(578)+' 477';
+   signal('data',smoothBus);
  }
  if(step>=5)signal('done',hostView?[[730,450],[730,190],[178,110]]:[[730,477],[730,190],[178,110]]);
  add(routes.join(''));add('</svg>');return art.join('')
