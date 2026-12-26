@@ -45,7 +45,11 @@
 - `block_sizes=16K,128K,512K,1M,4M,16M,64M,1G`。对应 descriptor 批量为 65536、8192、2048、1024、256、64、16、1。
 - 每个点的带宽是 5 次完整 `TransferSync` 的官方 runner 平均值。`avg_latency_us` 是官方结果里的兼容字段。源码把它写成 `time_us / trans_num`，因此这里把它解释为单个 descriptor 的平均耗时，不能当作 P95。
 
-完整 16 点见 [official_ub_summary.csv](official_ub_summary.csv)。官方结果的 `consistency` 为 `not_checked`，这组数据用于吞吐和耗时比较，没有把它宣称为逐字节校验结果。64 MiB 前向第一次尝试遇到端口占用，16 KiB 反向第一次尝试遇到设备资源初始化失败，两个失败点都被排除并用新端口重跑。官方重跑没有设置 `A5_CPUS`，所以主机线程亲和性由系统调度。
+完整 16 点见 [official_ub_summary.csv](official_ub_summary.csv)。官方结果的 `consistency` 为 `not_checked`，这组数据用于吞吐和耗时比较，没有把它宣称为逐字节校验结果。
+
+为了和页面原来的单次 HIXL 实测直接对照，又按同一官方 runner 增加了 [official_ub_single_descriptor.csv](official_ub_single_descriptor.csv)。这组数据保持 `transport=ub`、`buffer_size=1 GiB`、`loops=5` 和设备方向不变，每档令 `transfer_size=block_size`，所以每次 `TransferSync` 只提交 1 个 descriptor。比如 128 KiB 点的总量就是 128 KiB，descriptor 批量是 1。
+
+两组数据的含义可以这样读。批量官方口径里，`block_size` 是每个 descriptor 的块大小，`transfer_size` 是一次 `TransferSync` 的总量，descriptor 批量为 `transfer_size ÷ block_size`。单 descriptor 对照里，`block_size = transfer_size`，descriptor 批量固定为 1。64 MiB 前向第一次尝试遇到端口占用，16 KiB 反向第一次尝试遇到设备资源初始化失败，两个失败点都被排除并用新端口重跑。官方重跑没有设置 `A5_CPUS`，所以主机线程亲和性由系统调度。
 
 官方源码对应关系。
 
@@ -67,6 +71,16 @@
 ```
 
 实际复测按同样参数顺序跑完 8 个 block size，每个点使用一对新的回环端口。
+
+单 descriptor 对照只需把同一命令中的总量改成当前 block size。例如 128 KiB。
+
+```bash
+./hixl_comm_bench --role=initiator --device_id=1 \
+  --local_engine=127.0.0.1:49400 --remote_engine=127.0.0.1:49401 \
+  --memory=device --remote_memory=device --op=write --transport=ub \
+  --transfer_size=128K --buffer_size=1G \
+  --block_sizes=128K --loops=5
+```
 
 ## 本地复算与设备复现
 

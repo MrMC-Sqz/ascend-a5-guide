@@ -1,0 +1,17 @@
+date,profile,src,dst,block_size,transfer_size,mode,method,op,loops,buffer_size,descriptor_batch,avg_latency_us,bandwidth_GB_s,consistency,result_jsonl
+2026-12-26,single,npu0,npu1,16384,16384,urma,hixl,WRITE,5,1073741824,1,242.8,0.143949,not_checked,comm_result_1962333.jsonl
+2026-12-26,single,npu0,npu1,131072,131072,urma,hixl,WRITE,5,1073741824,1,262.6,1.214235,not_checked,comm_result_1965980.jsonl
+2026-12-26,single,npu0,npu1,524288,524288,urma,hixl,WRITE,5,1073741824,1,283.6,3.658716,not_checked,comm_result_1970263.jsonl
+2026-12-26,single,npu0,npu1,1048576,1048576,urma,hixl,WRITE,5,1073741824,1,335.6,4.208686,not_checked,comm_result_1974823.jsonl
+2026-12-26,single,npu0,npu1,4194304,4194304,urma,hixl,WRITE,5,1073741824,1,389.4,14.01715,not_checked,comm_result_1978667.jsonl
+2026-12-26,single,npu0,npu1,16777216,16777216,urma,hixl,WRITE,5,1073741824,1,586.0,32.82352,not_checked,comm_result_1985934.jsonl
+2026-12-26,single,npu0,npu1,67108864,67108864,urma,hixl,WRITE,5,1073741824,1,1544.4,44.38756,not_checked,comm_result_1993310.jsonl
+2026-12-26,single,npu0,npu1,1073741824,1073741824,urma,hixl,WRITE,5,1073741824,1,20508.4,52.36326,not_checked,comm_result_1997953.jsonl
+2026-12-26,single,npu1,npu0,16384,16384,urma,hixl,WRITE,5,1073741824,1,230.8,0.147367,not_checked,comm_result_2001704.jsonl
+2026-12-26,single,npu1,npu0,131072,131072,urma,hixl,WRITE,5,1073741824,1,279.2,1.140826,not_checked,comm_result_2004701.jsonl
+2026-12-26,single,npu1,npu0,524288,524288,urma,hixl,WRITE,5,1073741824,1,265.8,3.971556,not_checked,comm_result_2008814.jsonl
+2026-12-26,single,npu1,npu0,1048576,1048576,urma,hixl,WRITE,5,1073741824,1,286.0,6.923542,not_checked,comm_result_2011980.jsonl
+2026-12-26,single,npu1,npu0,4194304,4194304,urma,hixl,WRITE,5,1073741824,1,369.2,14.20167,not_checked,comm_result_2015219.jsonl
+2026-12-26,single,npu1,npu0,16777216,16777216,urma,hixl,WRITE,5,1073741824,1,609.4,30.76562,not_checked,comm_result_2018911.jsonl
+2026-12-26,single,npu1,npu0,67108864,67108864,urma,hixl,WRITE,5,1073741824,1,1524.2,44.91704,not_checked,comm_result_2022245.jsonl
+2026-12-26,single,npu1,npu0,1073741824,1073741824,urma,hixl,WRITE,5,1073741824,1,20577.2,52.1877,not_checked,comm_result_2025668.jsonl
