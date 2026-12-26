@@ -4,6 +4,21 @@
 
 这组实验回答一个具体问题。程序在一台昇腾 950DT 服务器上发起一笔搬运，等到可以发下一笔，一共过去了多久？所有数值来自 2026-12-25 的复测，程序选用的用户设备 ID 为 0、1。每次只测一条通路。网页离线读取这批结果。
 
+> **先看比较边界**　这里的 URMA、UBMem 和 HIXL 数据使用了不同的入口 API、发起方、执行引擎和计时范围。它们用于解释数据路径和实验方法，不能直接当成协议性能排名。只有计时边界、数据方向、内存分配和完成条件一致时，数值才适合放在同一组比较。
+
+## 版本和证据矩阵
+
+| 项目 | 本次记录 | 证据状态 |
+| --- | --- | --- |
+| 设备 | 昇腾 950DT，用户设备 0、1 | 实机 |
+| CANN | 9.2.1 | 实机 |
+| HIXL | 固定提交 `1cdc56e1` | 源码与实机诊断 |
+| Driver | 固定提交 `44955dd9` | 源码与实机诊断 |
+| SHMEM | 固定提交 `21f67933` | 源码核对，未逐次采集硬件轨迹 |
+| 测试方式 | 单通路、同步调用、101 次样本或官方 runner 5 次 | 实验方法 |
+
+网页中的结论分别使用“实机”“源码”“架构推演”和“假设模型”标记。实机结果只适用于上表设备、软件版本和测试条件。源码链接固定到提交号，避免后续分支变化悄悄改变结论。
+
 ## 先分清数据方向和发起方
 
 箭头始终指向接收数据的内存。WRITE 由源端发起，READ 由目标端发起。主机发起的写和 NPU 发起的读，可以把同一份数据送到同一片 HBM。
@@ -32,11 +47,13 @@
 - 101 个用时升序排列，P50 取第 51 个，P95 取第 96 个。纳秒除以 1,000 得微秒。有效带宽按单份载荷字节数除以 P50 纳秒数，结果为十进制 GB/s。无异常值剔除、插值或读写流量加倍。
 - 4 个主机方向各 3 组，2 个卡间方向各 4 组，共 20 组 × 11 档 × 101 次 = 22,220 个计时值。`samples.csv` 中 `ns_001` 至 `ns_101` 保留原采样顺序。网页数据由这些计时值生成。
 
+> 下面的数字属于“单次同步调用”组。官方批量和单 descriptor 数据在后文单独说明，不与这组数字混合。
+
 复测后，0 卡向 1 卡写入 1 MiB 时，HIXL 中位耗时 71.18 µs，有效带宽为 14.73 GB/s。16 AIV 映射写入为 44.59 µs，对应 23.52 GB/s。换成 4 MiB，HIXL 为 31.06 GB/s，16 AIV 为 43.60 GB/s。HIXL 16 MiB 为 45.06 GB/s，64 MiB 为 50.58 GB/s。此前 64 MiB 约 10 GB/s 的曲线来自设备缓冲区使用 `ACL_MEM_MALLOC_NORMAL_ONLY` 的旧测试，复测改用 HIXL 官方示例采用的 `ACL_MEM_MALLOC_HUGE_ONLY` 后消失。它说明页分配策略会改变端到端结果，不能把旧曲线解释成链路在大包时只有 10 GB/s。这里比较的是具体软件栈、分配策略和单请求的完成速度，不能直接推算物理链路峰值或多请求并发吞吐。
 
 ## 官方 HIXL benchmark 口径复测
 
-页面里的“官方口径”数据集来自同一台 A5 实机上的官方 HIXL `comm_benchmark`。这里选择 `transport=ub`，因为它使用 HIXL 的 UB LocalCommRes，和本教程的设备侧 UB 通路对应。官方 runner 的 `TransferOneBlockStep` 会把固定总量拆成多个 `TransferOpDesc`，再在一次 `TransferSync` 中提交。
+页面里的“官方口径”数据集来自同一台 A5 实机上的固定提交 HIXL `comm_benchmark`。这里选择 `transport=ub`，因为它使用 HIXL 的 UB LocalCommRes，和本教程的设备侧 UB 通路对应。官方 runner 的 `TransferOneBlockStep` 会把固定总量拆成多个 `TransferOpDesc`，再在一次 `TransferSync` 中提交。
 
 固定参数如下。
 
@@ -55,7 +72,7 @@
 
 - [benchmark README](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/README.md)
 - [TransferOneBlockStep 与 TransferSync](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/comm_benchmark/common/client_runner.cc#L461)
-- [官方 950 性能表](https://gitcode.com/cann/hixl/blob/master/benchmarks/performance.md)
+- [官方 950 性能表](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/performance.md)
 
 复现实验命令。
 
@@ -92,7 +109,7 @@ cmp summary.csv /tmp/a5-summary.csv
 python3 aggregate.py --json samples.csv > /tmp/a5-points.json
 ```
 
-重测需要 Linux、CANN 9.2.1、HIXL 开发库、g++、bisheng、两张空闲的逻辑卡 0 和 1，以及连续 8 个可用的本地回环端口。确认卡号与 NUMA 亲和性后，在 `bench` 目录执行。按本机安装位置调整环境脚本。
+重测需要 Linux、CANN 9.2.1、HIXL 开发库、g++、bisheng、两张空闲的逻辑卡 0 和 1，以及连续 8 个可用的本地回环端口。网页里的纯阅读和数据复算不需要设备，只有下面的设备重测需要这些条件。确认卡号与 NUMA 亲和性后，在 `bench` 目录执行。按本机安装位置调整环境脚本。
 
 ```bash
 source /usr/local/Ascend/cann/set_env.sh
