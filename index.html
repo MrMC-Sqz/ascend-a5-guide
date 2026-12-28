@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>读懂一台 A5 服务器 · 昇腾 950DT 计算与通信图解</title><meta name="color-scheme" content="light"><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>读懂Ascend950 · 昇腾 950DT 计算与通信图解</title><meta name="color-scheme" content="light"><style>
 @media print{
 *{box-sizing:border-box}
 :root{--ink:#132e35;--meta:#577175;--green:#046c5c;--rule:#dbe5e3;--font:17px;--side:268px;--blue:#265da8;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -1815,7 +1815,7 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 <div class="chapter-count"><span id="counter"></span><div class="track"><div class="progress"></div></div></div>
 </aside>
 <main>
-<section class="toc"><div class="kicker"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c7667"/><g stroke="#fff" stroke-width="1.8" fill="none"><path d="M6 13L18 6L30 13L18 20Z M6 18L18 25L30 18 M6 23L18 30L30 23"/></g></svg> ASCEND　950DT　 /　系统图解</div><h1>读懂一台 A5 服务器</h1><p class="lead">从 CPU 和 NPU 如何分工，到 URMA 的队列与 UBMem 的地址访问。</p><div class="tocgrid"><details open><summary><span>第一篇</span>认识整机</summary><a href="#lesson-01"><span>01</span>一台 NPU 服务器</a><a href="#lesson-02"><span>02</span>CPU 与 NPU 协作</a><a href="#lesson-03"><span>03</span>NPU 内部架构</a><a href="#lesson-04"><span>04</span>三种存储的分工</a></details>
+<section class="toc"><div class="kicker"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c7667"/><g stroke="#fff" stroke-width="1.8" fill="none"><path d="M6 13L18 6L30 13L18 20Z M6 18L18 25L30 18 M6 23L18 30L30 23"/></g></svg> ASCEND　950DT　 /　系统图解</div><h1>读懂Ascend950</h1><p class="lead">从 CPU 和 NPU 如何分工，到 URMA 的队列与 UBMem 的地址访问。</p><div class="tocgrid"><details open><summary><span>第一篇</span>认识整机</summary><a href="#lesson-01"><span>01</span>一台 NPU 服务器</a><a href="#lesson-02"><span>02</span>CPU 与 NPU 协作</a><a href="#lesson-03"><span>03</span>NPU 内部架构</a><a href="#lesson-04"><span>04</span>三种存储的分工</a></details>
 <details open><summary><span>第二篇</span>理解计算</summary><a href="#lesson-05"><span>05</span>AI Core、AIC 与 AIV</a><a href="#lesson-06"><span>06</span>MTE 与核内数据搬运</a><a href="#lesson-07"><span>07</span>向量加法</a><a href="#lesson-08"><span>08</span>矩阵乘法</a></details>
 <details open><summary><span>第三篇</span>理解通信</summary><a href="#lesson-09"><span>09</span>多卡通信的目的</a><a href="#lesson-10"><span>10</span>UB、PCIe 与 HCCS</a><a href="#lesson-11"><span>11</span>URMA 与 UBMem</a><a href="#lesson-12"><span>12</span>URMA 的 Jetty 与队列</a><a href="#lesson-13"><span>13</span>UBMem 的映射与权限</a><a href="#lesson-14"><span>14</span>MTE、UDMA 与 SDMA</a></details>
 <details open><summary><span>第四篇</span>理解通信软件栈</summary><a href="#lesson-15"><span>15</span>CANN 通信软件全景</a><a href="#lesson-16"><span>16</span>HCCL 与 HCOMM</a><a href="#lesson-17"><span>17</span>SHMEM 与 HIXL</a><a href="#lesson-18"><span>18</span>主机与设备的通信分工</a><a href="#lesson-19"><span>19</span>通信算法与硬件选路</a></details>
@@ -2835,7 +2835,7 @@ $('#saveSample').onclick=()=>{
  link.href=URL.createObjectURL(new Blob([$('#queryExample').textContent],{type:'text/plain;charset=utf-8'}));
  link.download='inspect_a5.cpp';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),20000)
 };
-window.addEventListener('beforeprint',()=>{document.title='读懂一台 A5 服务器 · 昇腾 950DT 计算与通信图解';document.body.style.setProperty('--font','18px')});
+window.addEventListener('beforeprint',()=>{document.title='读懂Ascend950 · 昇腾 950DT 计算与通信图解';document.body.style.setProperty('--font','18px')});
 window.addEventListener('afterprint',()=>{document.body.style.removeProperty('--font')});
 </script>
 <script>
@@ -7013,7 +7013,7 @@ function home(){
  const goals=['找到主机、设备和数据各自的位置。','跟着两个算例，看核内怎样搬数和计算。','把接口、通信端点和搬运引擎分开看。','从一次通信的目标，找到负责执行的组件。','沿着代码看参数怎样变成硬件动作。','查拓扑，读曲线，判断证据能说明什么。'];
  library.innerHTML=`<div class="hero"><div class="hero-inner"><div>
   <div class="overline">昇腾 950DT　/　计算与通信</div>
-  <h1>读懂一台 A5 服务器</h1>
+  <h1>读懂Ascend950</h1>
   <p>从 CPU 发出任务，到 NPU 算出结果。跟着一份数据，看它怎样在主机、计算核和另一张卡之间移动。</p>
   <div class="hero-actions"><a class="action" href="${lesson(last??0)}">${resume?'继续学习 · 第 '+book[last].num+' 章':'从第一章开始'}　›</a><a href="#map">探索知识地图　›</a></div>
   ${resume?`<div class="resume-text">上次读到　${book[last].title}</div>`:''}
