@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>读懂一台 A5 服务器 · 昇腾 950DT 计算与通信图解</title><meta name="color-scheme" content="light"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230066cc%27/%3E%3Cpath d=%27M4 8h8M8 4v8%27 stroke=%27white%27 stroke-width=%271.5%27/%3E%3C/svg%3E"><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>读懂 Ascend 950 · NPU 计算与通信图解</title><meta name="color-scheme" content="light"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230066cc%27/%3E%3Cpath d=%27M4 8h8M8 4v8%27 stroke=%27white%27 stroke-width=%271.5%27/%3E%3C/svg%3E"><style>
 @media print{
 *{box-sizing:border-box}
 :root{--ink:#132e35;--meta:#577175;--green:#046c5c;--rule:#dbe5e3;--font:17px;--side:268px;--blue:#265da8;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -1196,7 +1196,7 @@ body.lab-focus .lab-shell{padding-bottom:12px}
 .en-boundary{display:flex;align-items:center;gap:9px;padding:12px 15px;border:1px solid var(--rule);border-radius:13px;background:#fff;color:var(--muted);font-size:14px;line-height:1.45}
 .en-boundary b{color:var(--ink);font-weight:600}
 .en-boundary i{font-style:normal;color:#86868b}
-.en-boundary a{color:var(--blue);font-weight:600;white-space:nowrap}
+.en-boundary a{color:var(--blue);font-weight:600;white-space:nowrap}.en-schematic,.walk-schematic{font-style:normal;color:#8a5b19;background:#fff3df;border-radius:6px;padding:3px 7px;white-space:nowrap;font-size:12px}.walk-boundary{flex-wrap:wrap}.walk-schematic{margin-left:auto}
 @media(max-width:640px){.en-boundary{align-items:flex-start;flex-wrap:wrap;font-size:13px}.en-boundary a{flex-basis:100%}}
 .en .en-tools,.en .en-pair,.en .en-pair label,.en .en-shortcuts,.en .en-bar,.en .en-steps,.en .en-legend,.en .en-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .en-tools{scroll-margin-top:62px}
@@ -1815,7 +1815,7 @@ body.in-lab:not(.lab-focus)>.lab-links{display:flex;align-items:center;justify-c
 <div class="chapter-count"><span id="counter"></span><div class="track"><div class="progress"></div></div></div>
 </aside>
 <main>
-<section class="toc"><div class="kicker"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c7667"/><g stroke="#fff" stroke-width="1.8" fill="none"><path d="M6 13L18 6L30 13L18 20Z M6 18L18 25L30 18 M6 23L18 30L30 23"/></g></svg> ASCEND　950DT　 /　系统图解</div><h1>读懂一台 A5 服务器</h1><p class="lead">从 CPU 和 NPU 如何分工，到 URMA 的队列与 UBMem 的地址访问。</p><div class="tocgrid"><details open><summary><span>第一篇</span>认识整机</summary><a href="#lesson-01"><span>01</span>一台 NPU 服务器</a><a href="#lesson-02"><span>02</span>CPU 与 NPU 协作</a><a href="#lesson-03"><span>03</span>NPU 内部架构</a><a href="#lesson-04"><span>04</span>三种存储的分工</a></details>
+<section class="toc"><div class="kicker"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c7667"/><g stroke="#fff" stroke-width="1.8" fill="none"><path d="M6 13L18 6L30 13L18 20Z M6 18L18 25L30 18 M6 23L18 30L30 23"/></g></svg> ASCEND　950DT　 /　系统图解</div><h1>读懂 Ascend 950</h1><p class="lead">从 CPU 和 NPU 如何分工，到 URMA 的队列与 UBMem 的地址访问。</p><div class="tocgrid"><details open><summary><span>第一篇</span>认识整机</summary><a href="#lesson-01"><span>01</span>一台 NPU 服务器</a><a href="#lesson-02"><span>02</span>CPU 与 NPU 协作</a><a href="#lesson-03"><span>03</span>NPU 内部架构</a><a href="#lesson-04"><span>04</span>三种存储的分工</a></details>
 <details open><summary><span>第二篇</span>理解计算</summary><a href="#lesson-05"><span>05</span>AI Core、AIC 与 AIV</a><a href="#lesson-06"><span>06</span>MTE 与核内数据搬运</a><a href="#lesson-07"><span>07</span>向量加法</a><a href="#lesson-08"><span>08</span>矩阵乘法</a></details>
 <details open><summary><span>第三篇</span>理解通信</summary><a href="#lesson-09"><span>09</span>多卡通信的目的</a><a href="#lesson-10"><span>10</span>UB、PCIe 与 HCCS</a><a href="#lesson-11"><span>11</span>URMA 与 UBMem</a><a href="#lesson-12"><span>12</span>URMA 的 Jetty 与队列</a><a href="#lesson-13"><span>13</span>UBMem 的映射与权限</a><a href="#lesson-14"><span>14</span>MTE、UDMA 与 SDMA</a></details>
 <details open><summary><span>第四篇</span>理解通信软件栈</summary><a href="#lesson-15"><span>15</span>CANN 通信软件全景</a><a href="#lesson-16"><span>16</span>HCCL 与 HCOMM</a><a href="#lesson-17"><span>17</span>SHMEM 与 HIXL</a><a href="#lesson-18"><span>18</span>主机与设备的通信分工</a><a href="#lesson-19"><span>19</span>通信算法与硬件选路</a></details>
@@ -2383,7 +2383,7 @@ int main(int argc, char** argv)
   <div class="walk-top"><div class="walk-wrap">
     <a id="walk-back" href="#lesson-01">←　返回手册</a>
     <div class="walk-heading">搬运路径演示 <span> / </span> <b id="walk-pair">HBM 到 HBM</b></div>
-    <div class="walk-boundary" role="note"><b>本页重点</b><span>端到端数据路径与入口接口</span><i>硬件执行细节见</i><a data-engine-link href="#engines">搬运引擎实验室&nbsp;→</a></div>
+    <div class="walk-boundary" role="note"><b>本页重点</b><span>端到端数据路径与入口接口</span><em class="walk-schematic">概念示意 · 方向已核对，外观和物理布线未按比例还原</em><i>硬件执行细节见</i><a data-engine-link href="#engines">搬运引擎实验室&nbsp;→</a></div>
     <div class="walk-paths" role="group" aria-label="选择搬运方向">
       <button data-pathway="d2d" aria-label="HBM 到另一张卡的 HBM">HBM → HBM</button>
       <button data-pathway="h2d" aria-label="CPU 的 DDR 到 NPU 的 HBM">DDR → HBM</button>
@@ -2835,7 +2835,7 @@ $('#saveSample').onclick=()=>{
  link.href=URL.createObjectURL(new Blob([$('#queryExample').textContent],{type:'text/plain;charset=utf-8'}));
  link.download='inspect_a5.cpp';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),20000)
 };
-window.addEventListener('beforeprint',()=>{document.title='读懂一台 A5 服务器 · 昇腾 950DT 计算与通信图解';document.body.style.setProperty('--font','18px')});
+window.addEventListener('beforeprint',()=>{document.title='读懂 Ascend 950 · NPU 计算与通信图解';document.body.style.setProperty('--font','18px')});
 window.addEventListener('afterprint',()=>{document.body.style.removeProperty('--font')});
 </script>
 <script>
@@ -4606,7 +4606,7 @@ register('explore', (root, ui) => {
 .sp-dock output{font:600 13px var(--code);color:#53677d;min-width:42px}
 .sp-zoom{min-width:45px;text-align:center}
 .sp-guide{margin-top:12px}
-.sp-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;border:1px solid var(--lab-edge);border-radius:14px;background:#fff}
+.sp-transfer-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border:1px solid var(--lab-edge);border-radius:14px;background:#fff}.sp-transfer-select{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.sp-transfer-select label{display:flex;align-items:center;gap:6px}.sp-transfer-select select{min-height:34px;border:1px solid #cbd8e5;border-radius:9px;background:#fff;padding:6px 9px;color:var(--ink)}.sp-path-key{display:flex;align-items:center;gap:12px;margin-top:9px;color:var(--muted);font-size:12px}.sp-path-key span{display:inline-flex;align-items:center;gap:5px}.sp-path-key i{display:inline-block;width:22px;height:3px;border-radius:2px;background:#e95c00}.sp-path-key i.control{height:0;border-top:2px dashed #235ae2;background:none}.sp-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;border:1px solid var(--lab-edge);border-radius:14px;background:#fff}
 .sp-control>div:first-child{display:grid;gap:2px}.sp-control b{font-size:15px}.sp-control small{font-size:13px;color:var(--muted)}
 .sp-control button{min-height:36px;border:1px solid #cbd8e5;border-radius:999px;background:#fff;padding:7px 14px;color:var(--ink)}
 .sp-control button:hover{border-color:#8fb1d6;background:#eaf4ff;color:var(--blue)}
@@ -4982,18 +4982,18 @@ register('explore', (root, ui) => {
       const engine=transferEngine==='ubmem'?'UBMem · AIV / MTE':'URMA · UDMA / Jetty';
       const endpoint=`${source} → ${target}`;
       const pages=[
-        {tab:'入口',title:'选择入口',actor:'CPU · Runtime',active:['src','engine'],track:[['src',0,0],['engine',0,0]],summary:`先确定 ${endpoint} 的端点。${transferEngine==='urma'?'URMA 入口准备通信请求。':'UBMem 入口准备可访问的映射地址。'}`},
-        {tab:'提交',title:'提交请求',actor:engine,active:['src','engine','link'],track:[['src',0,0],['engine',0,0],['link',0,0]],summary:transferEngine==='urma'?'请求进入队列，descriptor、Jetty 和 UDMA 的执行细节转到搬运引擎实验室。':'映射后的地址交给设备侧访问，正文由 AIV 按分块配合 MTE 读写。'},
-        {tab:'互联',title:'穿过 UB 互联',actor:'UB · 端到端路径',active:['engine','link','dst'],track:[['engine',0,0],['link',0,0],['dst',0,0]],summary:`数据沿端到端通路从 ${source} 走向 ${target}。这张图只表示端点和方向，不推断物理布线。`},
-        {tab:'完成',title:'目标落地',actor:'目标内存 · 完成',active:['link','dst'],track:[['link',0,0],['dst',0,0]],summary:`${target} 收到这次搬运。主机或设备侧还要按所选接口完成同步和状态检查。`}
+        {tab:'入口',title:'选择入口',actor:'CPU · Runtime',active:['src','engine'],track:[['src',0,0],['engine',0,0]],control:[['engine',0,0],['port0',0,0]],summary:`先确定 ${endpoint} 的端点。${transferEngine==='urma'?'URMA 入口准备通信请求。':'UBMem 入口准备可访问的映射地址。'}`},
+        {tab:'提交',title:'提交请求',actor:engine,active:['src','engine','link'],track:[['src',0,0],['engine',0,0],['link',0,0]],control:[['engine',0,0],['port0',0,0],['port1',0,0]],summary:transferEngine==='urma'?'请求进入队列，descriptor、Jetty 和 UDMA 的执行细节转到搬运引擎实验室。':'映射后的地址交给设备侧访问，正文由 AIV 按分块配合 MTE 读写。'},
+        {tab:'互联',title:'穿过 UB 互联',actor:'UB · 端到端路径',active:['engine','link','dst'],track:[['engine',0,0],['link',0,0],['dst',0,0]],control:[['port0',0,0],['port1',0,0]],summary:`数据沿端到端通路从 ${source} 走向 ${target}。这张图只表示端点和方向，不推断物理布线。`},
+        {tab:'完成',title:'目标落地',actor:'目标内存 · 完成',active:['link','dst'],track:[['link',0,0],['dst',0,0]],control:[['port1',0,0],['dst',0,0]],summary:`${target} 收到这次搬运。主机或设备侧还要按所选接口完成同步和状态检查。`}
       ];
       const page=pages[index], route=transferEngine==='urma'?`${source} → URMA / UDMA → UB 互联 → ${target}`:`${source} → UBMem 映射 → AIV / MTE → ${target}`;
       const code=transferEngine==='urma'
         ?['// URMA / HIXL 端点请求',`// ${source} → ${target}`,'TransferSync(transfer_desc, 1);','// descriptor、Jetty、UDMA 见搬运引擎实验室']
         :['// UBMem 映射访问',`// ${source} → ${target}`,'aclrtMemMapNoAccess(devPtr, bytes);','// AIV + MTE 分块读写，接口细节见搬运引擎实验室'];
       q('.sp-guide').innerHTML=`<div class="sp-transfer-switch"><div class="lab-seg" role="group" aria-label="探索类型"><button data-sp-mode="compute" aria-pressed="false">计算路径</button><button data-sp-mode="transfer" aria-pressed="true">搬运路径</button></div><div class="sp-transfer-select"><label>端点<select data-sp-route aria-label="选择搬运端点"><option value="peer" ${transferRoute==='peer'?'selected':''}>NPU ${card} HBM → NPU ${peer} HBM</option><option value="host-to-device" ${hostToDevice?'selected':''}>CPU DDR → NPU ${card} HBM</option><option value="device-to-host" ${deviceToHost?'selected':''}>NPU ${card} HBM → CPU DDR</option></select></label><div class="lab-seg" role="group" aria-label="搬运入口"><button data-sp-engine="urma" aria-pressed="${transferEngine==='urma'}">URMA</button><button data-sp-engine="ubmem" aria-pressed="${transferEngine==='ubmem'}">UBMem</button></div></div></div><div class="sp-steps">${pages.map((p,i)=>`<button data-sp-jump="${i}" ${index===i?'aria-current="step"':''}><b>${i+1}</b>${p.tab}</button>`).join('')}</div><div class="sp-control"><div><b>${page.title}</b><small>${page.actor}</small></div><div><button data-sp-act="replay" title="重播本步路径">重播路径</button><button data-sp-act="prev" ${index?'':'disabled'}>上一步</button><button class="lab-primary" data-sp-act="next">${index===3?'从头开始':'下一步 →'}</button></div></div>`;
-      q('.sp-panel').innerHTML=`<div class="sp-section"><div class="sp-kicker">端到端搬运　·　${page.actor}</div><h2 aria-live="polite">${index+1} / 4　${page.title}</h2><p>${page.summary}</p><div class="sp-route">${route}</div><div class="sp-result">路径证据 · ${transferEngine==='urma'?'接口与端点示意，未展开 descriptor 执行细节':'映射与设备侧访问示意，未把示意时序当作实测'}。</div></div><div class="sp-section"><h3>接口示意 <small>端到端路径</small> <a href="#engines">搬运引擎细节 ›</a></h3><div class="sp-source">${code.map((line,i)=>`<div class="sp-lines"><button class="${line.startsWith('//')?'comment':''}" aria-pressed="${i===Math.min(index,code.length-1)}"><span>${String(i+1).padStart(2,'0')}</span><code>${esc(line)}</code></button></div>`).join('')}</div><p class="sp-muted">本视图只画源内存、入口、UB 互联和目标内存。UDMA、SDMA、MTE、Jetty、descriptor、完成队列的执行细节集中在搬运引擎实验室。</p><a class="sp-continue" href="#transfer">打开端到端搬运演示 →</a></div>`;
-      return {active:page.active,track:page.track,index,total:3};
+      q('.sp-panel').innerHTML=`<div class="sp-section"><div class="sp-kicker">端到端搬运　·　${page.actor}</div><h2 aria-live="polite">${index+1} / 4　${page.title}</h2><p>${page.summary}</p><div class="sp-route">${route}</div><div class="sp-result">路径证据 · ${transferEngine==='urma'?'接口与端点示意，未展开 descriptor 执行细节':'映射与设备侧访问示意，未把示意时序当作实测'}。<div class="sp-path-key"><span><i></i>数据搬运</span><span><i class="control"></i>控制 / 同步</span></div></div></div><div class="sp-section"><h3>接口示意 <small>端到端路径</small> <a href="#engines">搬运引擎细节 ›</a></h3><div class="sp-source">${code.map((line,i)=>`<div class="sp-lines"><button class="${line.startsWith('//')?'comment':''}" aria-pressed="${i===Math.min(index,code.length-1)}"><span>${String(i+1).padStart(2,'0')}</span><code>${esc(line)}</code></button></div>`).join('')}</div><p class="sp-muted">本视图只画源内存、入口、UB 互联和目标内存。UDMA、SDMA、MTE、Jetty、descriptor、完成队列的执行细节集中在搬运引擎实验室。</p><a class="sp-continue" href="#transfer">打开端到端搬运演示 →</a></div>`;
+      return {active:page.active,track:page.track,control:page.control,index,total:3};
     }
     const data=computeData('vec','urma',inputs);
     const steps=data.plan().slice(0,5);
@@ -7656,7 +7656,7 @@ register('engines',(root,ui)=>{
    return kind?`<button data-en-pair="${s}:${t}" aria-pressed="${s===from&&t===to}" title="${desc}" aria-label="${desc}">${matrixText[kind]}</button>`:'<i aria-hidden="true">·</i>'
   }).join('')}`).join('')}</div>`;
  root.innerHTML=`<div class="en">
-  <div class="en-boundary" role="note"><b>本页看执行单元</b><span>把入口接口拆成 descriptor、payload、队列、门铃、MTE、UDMA、SDMA 和完成通知。</span><i>路径选择回到</i><a href="#transfer">搬运路径演示&nbsp;→</a></div>
+  <div class="en-boundary" role="note"><b>本页看执行单元</b><span>把入口接口拆成 descriptor、payload、队列、门铃、MTE、UDMA、SDMA 和完成通知。</span><em class="en-schematic">概念示意 · 功能关系已按公开资料核对，不代表实物外观或版图</em><i>路径选择回到</i><a href="#transfer">搬运路径演示&nbsp;→</a></div>
   <div class="en-tools">
    <div class="en-pair">
     <label>起点<select id="en-from" aria-label="起点"></select></label><button id="en-swap" aria-label="交换起点和终点" title="交换方向">⇄</button>
@@ -7889,7 +7889,7 @@ function home(){
  const goals=['找到主机、设备和数据各自的位置。','跟着两个算例，看核内怎样搬数和计算。','把接口、通信端点和搬运引擎分开看。','从一次通信的目标，找到负责执行的组件。','沿着代码看参数怎样变成硬件动作。','查拓扑，读曲线，判断证据能说明什么。'];
  library.innerHTML=`<div class="hero"><div class="hero-inner"><div>
   <div class="overline">昇腾 950DT　/　计算与通信</div>
-  <h1>读懂一台 A5 服务器</h1>
+  <h1>读懂 Ascend 950</h1>
   <p>从 CPU 发出任务，到 NPU 算出结果。跟着一份数据，看它怎样在主机、计算核和另一张卡之间移动。</p>
   <div class="hero-actions"><a class="action" href="${lesson(last??0)}">${resume?'继续学习 · 第 '+book[last].num+' 章':'从第一章开始'}　›</a><a href="#map">探索知识地图　›</a></div>
   ${resume?`<div class="resume-text">上次读到　${book[last].title}</div>`:''}
