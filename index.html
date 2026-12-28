@@ -1196,7 +1196,7 @@ body.lab-focus .lab-shell{padding-bottom:12px}
 .en-boundary{display:flex;align-items:center;gap:9px;padding:12px 15px;border:1px solid var(--rule);border-radius:13px;background:#fff;color:var(--muted);font-size:14px;line-height:1.45}
 .en-boundary b{color:var(--ink);font-weight:600}
 .en-boundary i{font-style:normal;color:#86868b}
-.en-boundary a{color:var(--blue);font-weight:600;white-space:nowrap}.en-schematic,.walk-schematic{font-style:normal;color:#8a5b19;background:#fff3df;border-radius:6px;padding:3px 7px;white-space:nowrap;font-size:12px}.walk-boundary{flex-wrap:wrap}.walk-schematic{margin-left:auto}
+.en-boundary a{color:var(--blue);font-weight:600;white-space:nowrap}.en-statebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}.en-statebar div{display:grid;gap:2px;padding:9px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);min-width:0}.en-statebar small{color:var(--muted);font-size:11px}.en-statebar b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.en-statebar .en-state-done{color:var(--green)}@media(max-width:640px){.en-statebar{grid-template-columns:repeat(2,minmax(0,1fr))}}.en-schematic,.walk-schematic{font-style:normal;color:#8a5b19;background:#fff3df;border-radius:6px;padding:3px 7px;white-space:nowrap;font-size:12px}.walk-boundary{flex-wrap:wrap}.walk-schematic{margin-left:auto}
 @media(max-width:640px){.en-boundary{align-items:flex-start;flex-wrap:wrap;font-size:13px}.en-boundary a{flex-basis:100%}}
 .en .en-tools,.en .en-pair,.en .en-pair label,.en .en-shortcuts,.en .en-bar,.en .en-steps,.en .en-legend,.en .en-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .en-tools{scroll-margin-top:62px}
@@ -7678,6 +7678,7 @@ register('engines',(root,ui)=>{
     <div class="lab-boxhead"><h2 id="en-title"></h2><div class="en-legend"></div></div>
     <div class="en-graph"></div>
     <div class="en-steps" role="group" aria-label="点击查看步骤"></div>
+    <div class="en-statebar" aria-live="polite" aria-label="当前执行状态"></div>
     <div class="en-bar"><button id="en-play" class="lab-plain">自动播放</button><small class="en-count"></small><button id="en-prev">上一步</button><button id="en-next" class="lab-primary">下一步</button></div>
    </section>
    <section class="lab-card en-detail" aria-live="polite" aria-atomic="true"></section>
@@ -7734,6 +7735,10 @@ register('engines',(root,ui)=>{
   const [,who,title,explain,snippet,ref,note]=current;
   legendRow();q('.en-graph').innerHTML=diagram();
   q('.en-steps').innerHTML=frames.map(([label],i)=>`<button data-en-step="${i}" aria-current="${i===index?'step':'false'}">${i?'<small>'+i+'</small>':''}${label}</button>`).join('');
+  const statePayload=peer()&&mode==='urma'?(index>=3?'正文数据':'工作描述 WQE'):(mode==='mem'||mode==='mte'?'分块数据':'任务数据');
+  const stateUb=peer()&&mode==='urma'?(index>=3?'不经过核内 UB':'UB 暂存 WQE'):(mode==='mem'||mode==='mte'?'核内 UB 暂存':'无需用户 UB');
+  const stateDone=index===frames.length-1?'完成记录 / 同步':'等待执行';
+  q('.en-statebar').innerHTML=`<div><small>当前步骤</small><b>${index+1} / ${frames.length} · ${esc(title)}</b></div><div><small>谁搬正文</small><b>${esc(who)}</b></div><div><small>核内 UB</small><b>${stateUb}</b></div><div><small>完成通知</small><b class="${index===frames.length-1?'en-state-done':''}">${stateDone}</b></div>`;
   q('#en-prev').disabled=!index;
   q('#en-next').textContent=end?'回到全程':'下一步';
   q('#en-play').textContent=timer?'暂停':'自动播放';
