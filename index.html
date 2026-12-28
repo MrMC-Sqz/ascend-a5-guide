@@ -3997,7 +3997,7 @@ function spatialRenderer(canvas, tags, camera, onPick, onError){
   }
 
   // x,y are board coordinates. z is height. Each part has a separate travel distance.
-  function build(level,card,lane){
+  function build(level,card,lane,mode='compute',route='peer',engine='urma'){
     const parts=[],markers=[];
     function add(id,x,y,z,w,h,t,type,travel,label='',pattern='',sub='',shift=0){
       parts.push({id,x,y,z,w,h,t,type,travel,label,pattern,sub,shift})
@@ -4063,6 +4063,22 @@ function spatialRenderer(canvas, tags, camera, onPick, onError){
       add('cube',0,38,9,174,124,16,'unit',146,'CUBE','','MATRIX');
       add('l0c',0,138,9,174,61,12,'buffer',98,'L0C');
       mark('vector1','AIV 1',-1);mark('cube','AIC · Cube',-1);mark('vector0','AIV 0  ›',1);mark('reg0','寄存器',1)
+    }else if(mode==='transfer'){
+      // 端到端搬运视图。这里画源内存、执行入口、UB 互联和目标内存，
+      // descriptor、Jetty、MTE/UDMA 的内部拆解统一放到搬运引擎实验室。
+      const peer=card===0?1:0, hostToDevice=route==='host-to-device', deviceToHost=route==='device-to-host';
+      const sourceLabel=hostToDevice?'Host DDR':`NPU ${card} HBM`;
+      const targetLabel=deviceToHost?'Host DDR':`NPU ${hostToDevice?card:peer} HBM`;
+      const sourceType=hostToDevice?'unit':'mem', targetType=deviceToHost?'unit':'mem';
+      const engineLabel=engine==='ubmem'?'UBMem · AIV':'URMA · UDMA';
+      add('src',-280,-50,4,186,82,17,sourceType,45,sourceLabel,'',hostToDevice?'主机内存':'源内存');
+      add('engine',-77,92,23,154,70,16,'logic',112,engineLabel,'',engine==='ubmem'?'映射访问':'队列请求');
+      add('link',0,-8,4,344,46,12,'buffer',76,'UB 互联','','端到端');
+      add('port0',-178,-8,20,40,48,11,'buffer',56,'UB 端口');
+      add('port1',178,-8,20,40,48,11,'buffer',56,'UB 端口');
+      add('dst',280,-50,4,186,82,17,targetType,45,targetLabel,'',deviceToHost?'主机内存':'目标内存');
+      mark('src',hostToDevice?'Host DDR':'源 HBM',-1);mark('engine','执行入口',-1);mark('link','UB 互联',-1);
+      mark('dst',deviceToHost?'Host DDR':'目标 HBM',1)
     }else{
       // Host and device memory are separate from the AIV carrier.
       add('cpu',-210,-180,-5,106,70,17,'steel',35,'CPU');
@@ -4312,10 +4328,10 @@ function spatialRenderer(canvas, tags, camera, onPick, onError){
   reduced.addEventListener?.('change',schedule);
   return {
     update(next,origin){
-      const changed=state&&state.level!==next.level;
+      const changed=state&&(state.level!==next.level||state.mode!==next.mode||state.route!==next.route||state.engine!==next.engine);
       if(!model||changed||state.card!==next.card||state.lane!==next.lane){
         textures.clear();hot='';hits=[];
-        model=build(next.level,next.card,next.lane);
+        model=build(next.level,next.card,next.lane,next.mode,next.route,next.engine);
         tags.innerHTML=model.markers.map(m=>`<button data-sp-pick="${m.id}" style="${m.side<0?'left':'right'}:14px">${m.label}</button>`).join('');
         if(changed&&!reduced.matches){
           const [x,y]=origin||[canvas.clientWidth/2,canvas.clientHeight/2];
@@ -4860,16 +4876,18 @@ register('explore', (root, ui) => {
 
   // The 3D layer shares card, focus, descriptions and the flat explorer's entry points.
   const q=s=>root.querySelector(s);
-  const limits=v=>Math.max(0,Math.min(4,v));
   const views=['整机','NPU','AI Core','向量加法'];
   const originalView=new URLSearchParams(location.search).get('view');
   let spaceOn=originalView!=='flat',failed=false,renderer,level=0,index=0,lane=0,unit=0,playing=null,selected='',line=-1;
+  let opMode='compute',transferRoute='peer',transferEngine='urma';
+  const maxStep=()=>opMode==='transfer'?3:4;
+  const limits=v=>Math.max(0,Math.min(maxStep(),v));
   let inputs=defaults.vec.map(a=>a.slice());
   const pose=n=>({yaw:[-14,31,8,-9][n],tilt:[54,35,65,64][n],zoom:1});
   const camera={...pose(0),split:12,labels:true};
   const names={machine:'整机',cpu:'CPU',ddr:'DDR',bus:'灵衢 UB',device:'NPU',die:'AI Die',io:'I/O Die',hbm:'HBM',
     balls:'焊球阵列',substrate:'封装载板',interposer:'中介层',core:'AI Core',aic:'AIC',l1:'L1',l0a:'L0A',l0b:'L0B',l0c:'L0C',cube:'Cube',
-    scalar:'Scalar',ub:'核内 UB',reg:'向量寄存器',vector:'Vector',aiv:'AIV',mte2:'MTE2',mte3:'MTE3'};
+    scalar:'Scalar',ub:'核内 UB',reg:'向量寄存器',vector:'Vector',aiv:'AIV',mte2:'MTE2',mte3:'MTE3',src:'源内存',dst:'目标内存',engine:'执行入口',link:'UB 互联',port0:'UB 端口',port1:'UB 端口'};
   const alias=id=>isCard(id)?'device':(names[id]?id:id.replace(/\d$/,''));
   const tag=id=>isCard(id)?'NPU '+id.slice(-1):names[alias(id)]+(/\d$/.test(id)?' '+id.slice(-1):'');
   const structural={
@@ -4918,7 +4936,7 @@ register('explore', (root, ui) => {
     const groups=[
       ['cpu','ddr','bus'],['die','io','hbm','interposer','substrate','balls'],
       ['vector1','ub1','reg1','cube','l1','l0a','l0b','l0c','scalar','vector0','ub0','reg0'],
-      ['cpu','ddr','hbm','mte2','ub','reg','vector','mte3']
+      opMode==='transfer'?['src','engine','link','port0','port1','dst']:['cpu','ddr','hbm','mte2','ub','reg','vector','mte3']
     ];
     const list=ids=>ids.map(id=>`<button data-sp-pick="${id}" aria-pressed="${id===selected}">${tag(id)}</button>`).join('');
     return `<div class="sp-parts">${list(groups[level])}</div>`+(level===0?`<div class="sp-parts sp-four">${list(Array.from({length:8},(_,i)=>'card'+i))}</div>`:'')
@@ -4957,6 +4975,26 @@ register('explore', (root, ui) => {
     out0:[['ub','mte3','hbm'],'核内 UB → MTE3 → HBM',[['ub',85,29],['mte3',0,29],['mte3',0,-42],['hbm',55,22]]]
   };
   function trace(){
+    if(opMode==='transfer'){
+      const peer=card===0?1:0,hostToDevice=transferRoute==='host-to-device',deviceToHost=transferRoute==='device-to-host';
+      const source=hostToDevice?'CPU DDR':`NPU ${card} HBM`;
+      const target=deviceToHost?'CPU DDR':`NPU ${hostToDevice?card:peer} HBM`;
+      const engine=transferEngine==='ubmem'?'UBMem · AIV / MTE':'URMA · UDMA / Jetty';
+      const endpoint=`${source} → ${target}`;
+      const pages=[
+        {tab:'入口',title:'选择入口',actor:'CPU · Runtime',active:['src','engine'],track:[['src',0,0],['engine',0,0]],summary:`先确定 ${endpoint} 的端点。${transferEngine==='urma'?'URMA 入口准备通信请求。':'UBMem 入口准备可访问的映射地址。'}`},
+        {tab:'提交',title:'提交请求',actor:engine,active:['src','engine','link'],track:[['src',0,0],['engine',0,0],['link',0,0]],summary:transferEngine==='urma'?'请求进入队列，descriptor、Jetty 和 UDMA 的执行细节转到搬运引擎实验室。':'映射后的地址交给设备侧访问，正文由 AIV 按分块配合 MTE 读写。'},
+        {tab:'互联',title:'穿过 UB 互联',actor:'UB · 端到端路径',active:['engine','link','dst'],track:[['engine',0,0],['link',0,0],['dst',0,0]],summary:`数据沿端到端通路从 ${source} 走向 ${target}。这张图只表示端点和方向，不推断物理布线。`},
+        {tab:'完成',title:'目标落地',actor:'目标内存 · 完成',active:['link','dst'],track:[['link',0,0],['dst',0,0]],summary:`${target} 收到这次搬运。主机或设备侧还要按所选接口完成同步和状态检查。`}
+      ];
+      const page=pages[index], route=transferEngine==='urma'?`${source} → URMA / UDMA → UB 互联 → ${target}`:`${source} → UBMem 映射 → AIV / MTE → ${target}`;
+      const code=transferEngine==='urma'
+        ?['// URMA / HIXL 端点请求',`// ${source} → ${target}`,'TransferSync(transfer_desc, 1);','// descriptor、Jetty、UDMA 见搬运引擎实验室']
+        :['// UBMem 映射访问',`// ${source} → ${target}`,'aclrtMemMapNoAccess(devPtr, bytes);','// AIV + MTE 分块读写，接口细节见搬运引擎实验室'];
+      q('.sp-guide').innerHTML=`<div class="sp-transfer-switch"><div class="lab-seg" role="group" aria-label="探索类型"><button data-sp-mode="compute" aria-pressed="false">计算路径</button><button data-sp-mode="transfer" aria-pressed="true">搬运路径</button></div><div class="sp-transfer-select"><label>端点<select data-sp-route aria-label="选择搬运端点"><option value="peer" ${transferRoute==='peer'?'selected':''}>NPU ${card} HBM → NPU ${peer} HBM</option><option value="host-to-device" ${hostToDevice?'selected':''}>CPU DDR → NPU ${card} HBM</option><option value="device-to-host" ${deviceToHost?'selected':''}>NPU ${card} HBM → CPU DDR</option></select></label><div class="lab-seg" role="group" aria-label="搬运入口"><button data-sp-engine="urma" aria-pressed="${transferEngine==='urma'}">URMA</button><button data-sp-engine="ubmem" aria-pressed="${transferEngine==='ubmem'}">UBMem</button></div></div></div><div class="sp-steps">${pages.map((p,i)=>`<button data-sp-jump="${i}" ${index===i?'aria-current="step"':''}><b>${i+1}</b>${p.tab}</button>`).join('')}</div><div class="sp-control"><div><b>${page.title}</b><small>${page.actor}</small></div><div><button data-sp-act="replay" title="重播本步路径">重播路径</button><button data-sp-act="prev" ${index?'':'disabled'}>上一步</button><button class="lab-primary" data-sp-act="next">${index===3?'从头开始':'下一步 →'}</button></div></div>`;
+      q('.sp-panel').innerHTML=`<div class="sp-section"><div class="sp-kicker">端到端搬运　·　${page.actor}</div><h2 aria-live="polite">${index+1} / 4　${page.title}</h2><p>${page.summary}</p><div class="sp-route">${route}</div><div class="sp-result">路径证据 · ${transferEngine==='urma'?'接口与端点示意，未展开 descriptor 执行细节':'映射与设备侧访问示意，未把示意时序当作实测'}。</div></div><div class="sp-section"><h3>接口示意 <small>端到端路径</small> <a href="#engines">搬运引擎细节 ›</a></h3><div class="sp-source">${code.map((line,i)=>`<div class="sp-lines"><button class="${line.startsWith('//')?'comment':''}" aria-pressed="${i===Math.min(index,code.length-1)}"><span>${String(i+1).padStart(2,'0')}</span><code>${esc(line)}</code></button></div>`).join('')}</div><p class="sp-muted">本视图只画源内存、入口、UB 互联和目标内存。UDMA、SDMA、MTE、Jetty、descriptor、完成队列的执行细节集中在搬运引擎实验室。</p><a class="sp-continue" href="#transfer">打开端到端搬运演示 →</a></div>`;
+      return {active:page.active,track:page.track,index,total:3};
+    }
     const data=computeData('vec','urma',inputs);
     const steps=data.plan().slice(0,5);
     const sum=data.calc().c;
@@ -5003,19 +5041,19 @@ register('explore', (root, ui) => {
   }
   function renderSpace(origin){
     if(!renderer)layout();
-    const labels=['整机','NPU '+card,'AI Core','AIV '+unit+' · Add'];
+    const labels=['整机','NPU '+card,'AI Core',opMode==='transfer'?'搬运路径':'AIV '+unit+' · Add'];
     q('.sp-crumb').innerHTML=`${level?icon('back','返回上一级'):''}${labels.slice(0,level+1).map((v,i)=>i===level?`<b aria-current="page">${v}</b>`:`<button data-sp-level="${i}">${v}</button> <span>›</span>`).join('')}`;
-    q('.sp-mini').innerHTML=`<select aria-label="选择 NPU">${Array.from({length:8},(_,i)=>`<option value="${i}" ${card===i?'selected':''}>NPU ${i}</option>`).join('')}</select><span>${['整机示意','封装示意','功能分组','单卡加法'][level]}</span>`;
+    q('.sp-mini').innerHTML=`<select aria-label="选择 NPU">${Array.from({length:8},(_,i)=>`<option value="${i}" ${card===i?'selected':''}>NPU ${i}</option>`).join('')}</select><span>${['整机示意','封装示意','功能分组',opMode==='transfer'?'端到端搬运':'单卡加法'][level]}</span>`;
     let status={};
     if(level===3)status=trace();
     else{
+      const guideButton=level===2?`<div class="sp-guide-actions"><button data-sp-mode="transfer" data-sp-level="3">演示搬运路径 →</button><button class="lab-primary ex-next" data-sp-mode="compute" data-sp-level="3">演示向量加法 →</button></div>`:`<button class="lab-primary ex-next" data-sp-level="${level+1}">${['进入 NPU '+card,'进入 AI Core'][level]} →</button>`;
       q('.sp-guide').innerHTML=`<div class="sp-control"><div><b>${['一台 A5 服务器','昇腾 950DT','一组 AI 子系统'][level]}</b>
-        <small>${['点选任一 NPU，查看封装','点击 AI Die，进入计算子系统','点击金色 Vector，跟踪一次加法'][level]}</small></div>
-        <button class="lab-primary ex-next" data-sp-level="${level+1}">${['进入 NPU '+card,'进入 AI Core','演示向量加法'][level]} →</button></div>`;
+        <small>${['点选任一 NPU，查看封装','点击 AI Die，进入计算子系统','选择计算或搬运，继续追踪端到端路径'][level]}</small></div>${guideButton}</div>`;
       q('.sp-panel').innerHTML=inspector()
     }
     q('.sp-frame').dataset.level=level;
-    renderer.update({level,card,lane:unit,selected,...status},origin)
+    renderer.update({level,card,lane:unit,mode:opMode,route:transferRoute,engine:transferEngine,selected,...status},origin)
   }
   function pause(){clearInterval(playing);playing=null}
   function unload(){pause();renderer?.dispose();renderer=null}
@@ -5050,6 +5088,11 @@ register('explore', (root, ui) => {
     if(!fromCode&&level===1&&id==='die'){go(2,origin);return}
     if(!fromCode&&level===2&&/^vector\d$/.test(id)){unit=Number(id.at(-1));go(3,origin);return}
     if(level===3){
+      if(opMode==='transfer'){
+        const dest={src:0,engine:1,link:2,port0:2,port1:2,dst:3};
+        jump(dest[id]??index,id);
+        return
+      }
       const dest={cpu:0,ddr:0,hbm:index===4?4:1,mte2:2,mte3:4,reg:3,ub:2,vector:3};
       const page=computeData('vec','urma',inputs).plan()[index];
       jump(flows[page.route][0].includes(id)?index:dest[id]??index,id);
@@ -5061,12 +5104,12 @@ register('explore', (root, ui) => {
   }
   function play(){
     if(playing){pause();renderSpace();return}
-    if(index===4)jump(0);
-    playing=setInterval(()=>{if(index>=3)pause();jump(index+1)},3300);
+    if(index>=maxStep())jump(0);
+    playing=setInterval(()=>{if(index>=maxStep()){pause();return}jump(index+1)},3300);
     renderSpace();renderer.replay()
   }
   const act={
-    home(){inputs=defaults.vec.map(a=>a.slice());unit=lane=card=0;camera.labels=true;go(0)},
+    home(){inputs=defaults.vec.map(a=>a.slice());unit=lane=card=0;opMode='compute';transferRoute='peer';transferEngine='urma';camera.labels=true;go(0)},
     back(){go(Math.max(level-1,0))},
     reset(){renderer.adjust(pose(level),380)},
     turn(){renderer.adjust({yaw:camera.yaw+45},520)},
@@ -5074,7 +5117,7 @@ register('explore', (root, ui) => {
     minus(){renderer.zoom(camera.zoom/1.15)},plus(){renderer.zoom(camera.zoom*1.15)},
     labels(){renderer.adjust({labels:!camera.labels})},
     explode(){renderer.adjust({split:camera.split>=50?0:100},900)},
-    play,replay(){pause();jump(index)},prev(){pause();jump(index-1)},next(){pause();jump((index+1)%5)}
+    play,replay(){pause();jump(index)},prev(){pause();jump(index-1)},next(){pause();jump((index+1)%(maxStep()+1))}
   };
   root.addEventListener('click',e=>{
     const el=e.target.closest('button,a');if(!spaceOn||!el||!root.contains(el))return;
@@ -5082,6 +5125,8 @@ register('explore', (root, ui) => {
     if('spResume' in d){addResume={inputs:inputs.map(a=>a.slice()),step:index,lane};return}
     if(el.hash==='#transfer'){window.a5Transfer.prepare({from:-1,to:card,mode:'urma',index:0});return}
     if(d.spAct)act[d.spAct]();
+    else if(d.spMode){opMode=d.spMode;index=0;selected='';if(d.spLevel)go(+d.spLevel);else renderSpace()}
+    else if(d.spEngine){transferEngine=d.spEngine;index=0;selected='';renderSpace()}
     else if(d.spLevel)go(+d.spLevel);
     else if(d.spPick)pick(d.spPick);
     else if(d.codePart)pick(d.codePart,null,true);
@@ -5097,6 +5142,7 @@ register('explore', (root, ui) => {
   });
   root.addEventListener('change',e=>{
     if(!spaceOn)return;
+    if(e.target.matches('[data-sp-route]')){transferRoute=e.target.value;index=0;selected='';renderSpace();return}
     if(e.target.matches('.sp-mini select')){
       card=+e.target.value;pause();line=-1;
       if(level===3)index=0;
