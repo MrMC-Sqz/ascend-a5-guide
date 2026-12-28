@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>读懂一台 A5 服务器 · 昇腾 950DT 计算与通信图解</title><meta name="color-scheme" content="light"><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>读懂一台 A5 服务器 · 昇腾 950DT 计算与通信图解</title><meta name="color-scheme" content="light"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230066cc%27/%3E%3Cpath d=%27M4 8h8M8 4v8%27 stroke=%27white%27 stroke-width=%271.5%27/%3E%3C/svg%3E"><style>
 @media print{
 *{box-sizing:border-box}
 :root{--ink:#132e35;--meta:#577175;--green:#046c5c;--rule:#dbe5e3;--font:17px;--side:268px;--blue:#265da8;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -3544,7 +3544,7 @@ window.addEventListener('hashchange',route);route()
 'use strict';
 const pages={
  labs:['A5 交互实验室','从整机里选一块芯片，跟着一份数据，看计算与通信怎样配合。','实验室'],
- explore:['整机探索','从主机和八张 NPU 出发，逐层查看芯片、计算核和内存。','整机探索'],
+ explore:['整机探索','旋转整机，拆开一张卡，在 AI Core 里追踪一次向量加法。','整机探索'],
  compute:['计算实验室','亲手换一组数字，跟着加法、跨卡传输和矩阵乘法看数据怎样变化。','计算'],
  transfer:['搬运路径演示','选择源和目标，追踪端到端数据路径与入口接口。','搬运'],
  engines:['搬运引擎实验室','拆开 descriptor、队列、MTE、UDMA、SDMA 和完成通知，查看谁真正执行搬运。','搬运引擎'],
@@ -3776,7 +3776,7 @@ function routeLab(event){
 }
 window.appendLabResults=(q,res)=>{
  for(const [k,[title,summary]] of Object.entries(pages)){
-   if(q&&![title,summary,k,({engines:'MTE MTE1 MTE2 MTE3 SDMA UDMA AICPU AIV CCU URMA UBMem Jetty 复制 DataCopy Fixpipe LoadData HBM DDR 硬件通路矩阵 aclrtMemcpyAsync',mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ RQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线 延时 实测 延迟 测速 传输 基准 URMA UBMem HIXL AIV P50 P95 DDR HBM CSV',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'AIV AIC CPU AI Core'})[k]||''].join(' ').toLowerCase().includes(q))continue;
+   if(q&&![title,summary,k,({engines:'MTE MTE1 MTE2 MTE3 SDMA UDMA AICPU AIV CCU URMA UBMem Jetty 复制 DataCopy Fixpipe LoadData HBM DDR 硬件通路矩阵 aclrtMemcpyAsync',mapping:'IPC VA PA aclrtMemMapNoAccess aclrtMemSetAccess',jetty:'JFC JFS JFR SQ RQ CQ WR WQE CQE 门铃 Doorbell',performance:'双缓冲 带宽 流水线 延时 实测 延迟 测速 传输 基准 URMA UBMem HIXL AIV P50 P95 DDR HBM CSV',source:'PyTorch AllReduce torch.add HCCL',compute:'MatMul Add ReLU Cube',explore:'3D 空间探索 钻取 拆解 AIV AIC CPU AI Core Vector 向量加法'})[k]||''].join(' ').toLowerCase().includes(q))continue;
    const a=document.createElement('a');a.href='#'+k;a.innerHTML=`<b>实验室　${title}</b><small>${summary}</small>`;a.onclick=()=>$('#find').close();res.append(a)
  }
 };
@@ -3814,7 +3814,528 @@ register('labs',root=>{
 
 
 
+  const defaults={vec:[[-2,3],[1,4]],mat:[[1,2,3,4],[2,0,1,2]]};
+let addResume=null;
+function computeData(mode,path,inputs){
+  const vector=()=>mode==='vec';
+  const math='https://gitcode.com/cann/ops-math/blob/30e83887638d88056b6a4162c71292bcd699a348/';
+  const add=math+'examples/add_example/op_kernel/add_example.h#L';
+  const cube=math+'math/cholesky/op_kernel/arch35/cholesky_arch35.h#L';
+  const relu='https://gitcode.com/cann/ops-nn/blob/d19f966190ff0954ac050439e65361e81a375639/matmul/common/cmct/epilogue/block_epilogue_fixpipe.h#L98';
+  const shm='https://gitcode.com/cann/shmem/blob/21f679339e8f940a7bd662eaddcc59c5101969b0/';
+  const sample='https://github.com/MrMC-Sqz/ascend-a5-guide/blob/839814f4cd0431ef5ad277c4fc1bd045286b6267/host_transfer.asc#L';
+  function calc(){
+    const [a,b]=inputs;
+    const sum=a.map((x,i)=>x+b[i]), c=vector()?sum:a.map((_,i)=>a[i&2]*b[i%2]+a[(i&2)+1]*b[2+i%2]);
+    const returned=vector()?sum.map(x=>Math.max(0,x)):c.slice();
+    const expected=vector()?a.map((x,i)=>x+b[i]>0?x+b[i]:0):[0,1].flatMap(i=>[0,1].map(j=>[0,1].reduce((v,k)=>v+a[2*i+k]*b[2*k+j],0)));
+    const pass=returned.every((x,i)=>x===expected[i]);
+    return {c,returned,pass};
+  }
+  const show=xs=>'['+xs.join(', ')+']';
+  function plan(){
+    const u=path==='urma',v=vector(),{c,returned,pass}=calc();
+    const entry=(tab,title,summary,actor,part,route,lines,detail,ref)=>({tab,title,summary,actor,part,route,lines:lines.map(([part,label])=>({label,part})),detail,ref});
+    return [
+      entry('输入','先在 CPU 准备两个输入',v?'把两个数组对应位置的数相加，再把负数变成 0。加法交给 NPU 0，去掉负数的 ReLU 交给 NPU 1。':'算一遍 2 × 2 矩阵乘法。取 A 的一行和 B 的一列，对应相乘再求和，就得到 C 中的一格。','CPU · DDR','cpu','start',
+        [['cpu','// CPU 填入主机内存'],['ddr','A = '+show(inputs[0])],['ddr','B = '+show(inputs[1])]],
+        v?'两张卡分工仅用于展示通信。前提是双方已建立运行上下文、任务流和通信资源，源卡知道目的卡的参与者编号。':'这里按行展示逻辑元素。实际矩阵核以更大的分块和规定布局工作，需要处理对齐和尾块。', v?'#lesson-07':'#lesson-08'),
+      entry('H2D','先把输入送进设备','CPU 依次拷贝 A 和 B。主机 DDR 仍有原数组，NPU 0 的 HBM 多了两份可供计算的输入。','CPU → NPU 0','h0','in',
+        [['ddr','// src 是主机指针'],['h0','aclrtMemcpy(dev, bytes, src, bytes,'],['h0','    ACL_MEMCPY_HOST_TO_DEVICE);']],
+        '这是两个输入分别调用的同步拷贝。在此版本接口中，源与目标地址决定复制方向。设备侧数据就绪后，再在 NPU 0 的流上启动核函数。',sample+81),
+      ...(v?[
+        entry('读入','把两组数读进核内','MTE2 从 HBM 对应的全局地址读入 A 和 B，放进向量核的 Unified Buffer。这里先搬数据，下一步才计算。','NPU 0 · MTE2','ub0','read0',
+          [['h0','// aGM、bGM 在设备全局内存'],['ub0','DataCopyPad(aUB, aGM, copy, pad);'],['ub0','DataCopyPad(bUB, bGM, copy, pad);']],
+          '示意 Ascend C 的输入阶段。示例用队列传递就绪状态，DataCopyPad 按实际长度和填充规则处理尾块。',add+82),
+        entry('相加','AIV 把对应位置相加','A 和 B 的同一列配成一对。向量单元同时处理多个位置，得到 '+show(c)+'。结果还留在核内。','NPU 0 · Vector','v0','add',
+          [['ub0','// aUB、bUB 为局部张量'],['v0','AscendC::Add(zUB, aUB, bUB, n);']],
+          'n 是参与加法的元素数。这里展示手写内核的运算语义，省略分块、队列和内部指令。不要把核内 UB 和卡间互联 UB 混用。',add+107),
+        entry('写回','把和写回本卡 HBM','MTE3 将 '+show(c)+' 从核内缓冲区写回 NPU 0 的设备内存。写完以后，通信任务就能取到这份结果。','NPU 0 · MTE3','h0','out0',
+          [['ub0','// zUB 已计算完成'],['h0','DataCopyPad(zGM, zUB, copy);']],
+          '示例通过输出队列协调计算与写回。这里假设计算核和通信核在同一流上依次执行，跨流时需显式建立依赖。',add+97),
+        entry('跨卡',u?'UDMA 按队列描述搬运':'通过映射地址分块写入',u?'NPU 0 提交工作请求。它的 UDMA 按描述从 HBM 读取结果，经 UB 互联写进 NPU 1 的 HBM。':'NPU 0 的 MTE2 把和读进核内 UB，MTE3 通过映射地址将它写入 NPU 1 的 HBM。MTE 位于发起卡的向量核内。',u?'NPU 0 · UDMA':'NPU 0 · MTE','link','send',
+          u?[['h0','// src 为 NPU 0 的结果'],['link','aclshmemx_udma_put_nbi('],['h1','  dst, src, scratch, n, peer, id);']]:[['h0','// src 为 NPU 0 的结果'],['link','aclshmemx_mte_put_nbi('],['h1','  dst, src, buf, size, n, peer, id);']],
+          '参照 SHMEM 单边 put，假设已分配对称内存并满足对齐要求。'+(u?'scratch 暂存工作描述。提交成功并不保证已完成。':'buf 暂存实际数据。目标位置由本地对应的对称地址和 peer 决定。'),shm+(u?'examples/udma_demo/udma_demo_kernel.cpp#L54':'examples/shmem_perftest/mte_perftest/mte_perftest_kernel.cpp#L72')),
+        entry('同步','对端何时可以使用结果？','先确认源卡发起的写入已经完成。两边再按约定同步，NPU 1 才开始读这份数据。绿色箭头表示完成信号。','两卡 · 等待完成','h1','wait',
+          [['link',u?'aclshmemx_udma_quiet(peer);':'// 在核内等最后一次 MTE3 完成'],['cpu','// 以下由双方主机进程调用'],['cpu','aclrtSynchronizeStream(stream);'],['h1','aclshmem_barrier_all();']],
+          '主机侧屏障要求所有参与进程按同样顺序到达。本例假设每卡各一个进程，设备侧完成等待发生在相应通信核函数内部。','#lesson-23'),
+        entry('激活','NPU 1 把负数改成 0','MTE2 读入 '+show(c)+'。Vector 对每个数执行 max(0, x)，MTE3 把 '+show(returned)+' 写回这张卡的 HBM。','NPU 1 · AIV','v1','relu',
+          [['ub1','DataCopyPad(inUB, dst, copy, pad);'],['v1','AscendC::Relu(outUB, inUB, n);'],['h1','DataCopyPad(outGM, outUB, copy);']],
+          '这里把第二张卡的读、算、写合并成一个步骤。参考实现展示带 ReLU 的向量尾处理，实际核代码需要处理搬运和计算的同步。',relu),
+      ]:[
+        entry('L1','先把矩阵块放入 L1','NPU 0 先将两个输入块从全局内存搬到 AIC 的 L1。下一步可以按矩阵核要求的布局分别取用。','NPU 0 · MTE2','l1','l1',
+          [['h0','// 从设备全局地址读入'],['l1','DataCopy(aL1, aGM, paramsA);'],['l1','DataCopy(bL1, bGM, paramsB);']],
+          '这里展示一条经 L1 的路径。AIC 可按分块重复使用输入。二维矩阵的排布、补齐和转换由具体算子决定。',cube+2199),
+        entry('L0','分成两组乘法输入','MTE1 把 A 从 L1 送到 L0A，B 送到 L0B。后面的 Cube 单元从这两块局部存储中读取操作数。','NPU 0 · MTE1','l0a','load',
+          [['l1','// 等 MTE2 写完 L1'],['l0a','LoadData(aL0, aL1, paramsA);'],['l0b','LoadData(bL0, bL1, paramsB);']],
+          '参考源码中 MTE2_MTE1 事件协调输入读写，MTE1_M 事件协调加载与矩阵乘加。',cube+2221),
+        entry('乘加','一行乘一列，累加到 L0C','点 C 的任意一格。蓝色高亮 A 的一行和 B 的一列，下面展示这一格的乘加过程。硬件可以并行处理多个格子。','NPU 0 · Cube','cube','mm',
+          [['l0a','// aL0 提供左矩阵'],['l0b','// bL0 提供右矩阵'],['cube','Mmad(cL0, aL0, bL0, params);'],['l0c','// cL0 中保留累加结果']],
+          '此处按零初值展示一次矩阵乘法。大规模计算可沿 K 维拆块，累加结果保存在 L0C。参考源码中的尺寸与本例不同。',cube+2281),
+        entry('写回','把 L0C 的结果写回 HBM','Fixpipe 按输出布局把乘积矩阵写回设备全局内存。CPU 还不能通过自己的指针直接读到这份结果。','NPU 0 · Fixpipe','h0','fix',
+          [['l0c','// 等 Cube 完成累加'],['h0','Fixpipe(cGM, cL0, params);']],
+          '参考源码把矩阵乘加用于更大算子的局部更新，另设了原子累加。此处只讲 L0C 的输出路径。',cube+2289)
+      ]),
+      entry('D2H','把结果带回主机','CPU 等待 '+(v?'NPU 1':'NPU 0')+' 完成，再从设备内存读回结果。现在 DDR 里有一份输出 '+show(returned)+'。','设备 → CPU','ddr','back',
+        [['cpu','aclrtSynchronizeStream(stream);'],[v?'h1':'h0','aclrtMemcpy(out, bytes, outGM, bytes,'],['ddr','    ACL_MEMCPY_DEVICE_TO_HOST);']],
+        '等待的是执行最后一个计算核的设备流。这里使用同步 D2H，返回成功后主机缓冲区才供校验使用。',sample+99),
+      entry('校验',pass?'每个位置都和预期一致':'发现不同的值','主机按照相同的数学规则独立计算，再把每一项与回读结果比较。'+(pass?(v?'两个元素都对上了。':'四个矩阵元素都对上了。'):'请再确认输入和输出。'),'CPU · 逐项比对','check','check',
+        [['ddr','// 回读 '+show(returned)],['check','std::equal(out, out+n, expected);']],
+        '这里的比较在浏览器中完成。为便于手算只取小整数，不模拟硬件精度、溢出、带宽或真实的核函数调度。',v?'#lesson-07':'#lesson-08')
+    ];
+  }
+
+  return {calc,plan};
+}
+
 // —— explore ——
+
+// Orthographic solid model. Coordinates and surface patterns are illustrative, never telemetry.
+// A reusable texture per top face keeps interaction independent of the detail density.
+function spatialRenderer(canvas, tags, camera, onPick, onError){
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('Canvas 2D unavailable');
+  const textures=new Map(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+  const colors={
+    pcb:['#0e3b40','#278078','#93d0bd'], base:['#172337','#405573','#889ab0'],
+    shell:['#273547','#7f90a7','#c5d2df'], steel:['#63738b','#c7d5df','#f9fdff'],
+    gold:['#8d4d19','#f0ad4b','#ffe99b'], die:['#1b253e','#296db3','#8fd9ff'],
+    mem:['#322d51','#735992','#c5a6e9'], unit:['#113c42','#189987','#9ff2d7'],
+    buffer:['#132f60','#2d63ac','#8dc7fe'], logic:['#352c57','#7066b5','#beaee9'],
+    black:['#121a27','#2c3a4c','#8691a6'], copper:['#803f13','#c98224','#ffda84']
+  };
+  function texture(o){
+    const {w,h,type,label,sub,pattern}=o,key=[w,h,type,label,sub,pattern].join('|');
+    if(textures.has(key))return textures.get(key);
+    const tex=document.createElement('canvas');
+    tex.width=w*2;tex.height=h*2;
+    const c=tex.getContext('2d');c.scale(2,2);
+    let seed=137;
+    const rand=()=>((seed=(seed*16807)%2147483647)/2147483647);
+    const [dark,mid,light]=colors[type];
+    const gradient=(cols,x=0,y=0,dx=w,dy=h)=>{
+      const g=c.createLinearGradient(x,y,dx,dy);
+      cols.forEach((col,i)=>g.addColorStop(i/(cols.length-1),col));return g
+    };
+    const rect=(x,y,a,b,f)=>{c.fillStyle=f;c.fillRect(x,y,a,b)};
+    const rim=(x,y,a,b,s,l=1)=>{c.lineWidth=l;c.strokeStyle=s;c.strokeRect(x,y,a,b)};
+    const dot=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+    const bolt=(x,y,r=3.8)=>{
+      dot(x+.6,y+1,r+1,'#0a0d17');dot(x,y,r,'#e5b964');dot(x,y,r*.72,'#593621');dot(x-.5,y-.8,r*.44,'#fff4cb');
+      rect(x-r*.6,y-.6,r*1.2,1.2,'#23273b')
+    };
+    const pins=(x,y,a,b)=>{
+      for(let i=6;i<a-4;i+=4)for(const j of [y,y+b-5])rect(x+i,j,2.2,5,'#efc672');
+      for(let i=6;i<b-4;i+=4)for(const j of [x,x+a-5])rect(j,y+i,5,2.2,'#edbd67')
+    };
+    const metal=type==='steel'||type==='shell';
+    rect(0,0,w,h,gradient(metal?[mid,light,mid,dark,mid,light,mid]:[mid,dark,dark,mid]));
+    if(metal){
+      for(let i=0;i<h;i+=.8)rect(rand()*w*.1,i,w*.9,.4,rand()>.5?'#ffffff23':'#0000001a')
+    }else if(pattern==='board'||pattern==='pads'){
+      // Board etch, via rows, gold edge contacts and alignment marks.
+      for(let i=0;i<110;i++){
+        const x=rand()*w,y=rand()*h,n=rand()*30;
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+23,y);c.lineTo(x+23+n,y-n);c.lineTo(x+80+n,y-n);
+        c.strokeStyle=i%3?'#98dac52b':'#f7ca7842';c.lineWidth=.8;c.stroke();dot(x,y,1.2,'#edca817a')
+      }
+      pins(3,3,w-6,h-6);
+      if(pattern==='pads')for(let x=18;x<w-14;x+=10)for(let y=18;y<h-14;y+=10)
+        rect(x,y,4,4,(x+y)%30?'#e9b863':'#fde4a1')
+    }else if(pattern==='balls'){
+      for(let x=5;x<w;x+=12)for(let y=5;y<h;y+=12){
+        dot(x,y,4.6,'#445069');dot(x-.5,y-.5,3.8,'#a5b6c8');dot(x-1.5,y-1.6,2.2,'#ffffff')
+      }
+    }else if(type==='die'){
+      rect(0,0,w,h,gradient(['#214266','#4970a1','#459995','#b38cb2','#4567a4','#204579']));
+      for(let i=0;i<6;i++)for(let j=0;j<8;j++){
+        const a=(w-12)/6,b=(h-12)/8,x=6+i*a,y=6+j*b;
+        rect(x,y,a-1,b-1,rand()>.55?'#eef7ff38':'#0108273d');
+        rim(x,y,a,b,'#09122d99',1);
+        for(let k=2;k<b-1;k+=2)rect(x+2,y+k,a-4,.5,'#faf4de72')
+      }
+    }else if(type==='gold'||pattern==='vector'){
+      // Distinct lane banks with metallic highlights.
+      const cols=w>220?8:2,a=(w-12)/cols;
+      for(let i=0;i<cols;i++){
+        const x=6+i*a;
+        rect(x,4,a-2,h-8,'#312319');
+        for(let y=6;y<h-7;y+=6){
+          rect(x+1,y,a-4,4.8,gradient(['#ac5d1c','#ffc65b','#ffe7a0','#e09738','#ab5d18'],x,y,x+a,y+3));
+          rect(x+1,y,a-4,.8,'#fffbd2');
+          for(let j=1;j<5;j++)rect(x+j*(a-2)/5,y,1,4,'#65361580')
+        }
+      }
+    }else if(pattern==='vent'){
+      for(let x=3;x<w-4;x+=4)rect(x,2,1.8,h-4,'#080f17')
+    }else{
+      const cell=type==='unit'?14:19;
+      for(let x=5;x<w-8;x+=cell)for(let y=5;y<h-7;y+=12){
+        const a=Math.min(cell-1,w-x-4),b=Math.min(11,h-y-4);
+        rect(x,y,a,b,dark);rim(x,y,a,b,light+'77',.6);
+        for(let j=1;j<a-1;j+=2)rect(x+j,y+1,.9,b-2,mid);
+        rect(x+1,y+2,a-2,2,rand()>.4?'#ffffff22':'#0003')
+      }
+    }
+    rim(1,1,w-2,h-2,light,1.4);rim(3,3,w-6,h-6,'#050c1960',.9);
+    if(w>42&&h>28&&pattern!=='balls'){
+      for(const x of [7,w-7])for(const y of [7,h-7])bolt(x,y,pattern==='board'?4:2.4)
+    }
+    if(label){
+      const size=Math.max(10,Math.min(label.startsWith('NPU')?16:23,h*.49,(w-10)/(label.length*.68)));
+      const bar=Math.min(h-3,sub?size+20:size+7);
+      c.font=`bold ${size}px -apple-system,BlinkMacSystemFont,Arial,sans-serif`;
+      const bw=Math.min(w-4,Math.max(c.measureText(label).width+22,sub?sub.length*7+14:0));
+      const bx=(w-bw)/2,by=(h-bar)/2;
+      rect(bx,by,bw,bar,'#101c2eed');rim(bx,by,bw,bar,light+'a0',1);
+      c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';
+      c.fillText(label,w/2,h/2+(sub?-5:1),bw-6);
+      if(sub){c.fillStyle=light;c.font='bold 11px Arial';c.fillText(sub,w/2,h/2+size/2+3,bw-5)}
+    }
+    textures.set(key,tex);return tex
+  }
+
+  // x,y are board coordinates. z is height. Each part has a separate travel distance.
+  function build(level,card,lane){
+    const parts=[],markers=[];
+    function add(id,x,y,z,w,h,t,type,travel,label='',pattern='',sub='',shift=0){
+      parts.push({id,x,y,z,w,h,t,type,travel,label,pattern,sub,shift})
+    }
+    const mark=(id,label,side)=>markers.push({id,label,side});
+    if(level===0){
+      add('machine',0,0,-29,706,486,28,'shell',0);
+      add('machine',0,0,-1,690,462,8,'pcb',4,'','board');
+      for(const d of [-1,1]){
+        add('machine',d*349,0,-2,12,484,22,'steel',0);
+        for(let i=0;i<2;i++){
+          add('machine',d*(250+i*56),-216,8,46,22,16,'black',6,'','vent');
+        }
+        add('cpu',d*94,-159,7,150,106,8,'black',23,'','pads');
+        add('cpu',d*94,-159,15,130,93,13,'steel',58,'CPU '+(d<0?0:1));
+        for(let j=0;j<8;j++){
+          const x=d*(197+16*j);
+          add('ddr',x,-148,8,10,89,24,j%2?'unit':'black',32,'','vent')
+        }
+      }
+      add('bus',0,-77,8,630,30,9,'buffer',22,'UnifiedBus');
+      for(let i=0;i<8;i++){
+        const x=(i%4-1.5)*161,y=i<4?8:141,id='card'+i,dist=i===card?120:48;
+        add(id,x,y,7,150,121,6,'base',15,'','board');
+        add(id,x,y,13,135,110,8,'steel',dist);
+        add(id,x,y,21,122,96,4,'black',dist,'','pads');
+        for(const sign of [-1,1]){
+          add(id,x+sign*27,y,25,50,56,8,'die',dist);
+          for(const q of [-1,1])add(id,x+sign*27,y+q*37,25,48,12,6,'mem',dist)
+        }
+        add(id,x,y,33,81,27,1,'black',dist,'NPU '+i)
+      }
+      for(let i=-3;i<=3;i++)add('machine',i*97,221,7,91,22,15,'black',5,'','vent');
+      mark('cpu','CPU × 2',-1);mark('bus','灵衢 UB',-1);mark('ddr','DDR',1);mark('card'+card,'NPU '+card+'  ›',1)
+    }else if(level===1){
+      add('balls',0,0,-16,435,355,8,'shell',0,'','balls');
+      add('substrate',0,0,-8,490,410,14,'pcb',51,'','board');
+      add('interposer',0,0,6,442,362,9,'black',117,'','pads');
+      for(const s of [-1,1]){
+        add('die',s*84,0,15,160,173,16,'die',209,'AI Die '+(s<0?0:1),'','AI CORE  ›');
+        add('io',s*187,0,15,39,173,12,'buffer',205,'I/O');
+        for(const d of [-1,1]){
+          add('hbm',s*84,d*125,15,152,65,6,'copper',173,'','pads', '',d*28);
+          add('hbm',s*84,d*125,21,152,65,13,'mem',173,'HBM','','',d*28)
+        }
+      }
+      mark('die','AI Die  ›',-1);mark('interposer','中介层',-1);mark('substrate','封装载板',-1);
+      mark('io','I/O Die',1);mark('hbm','HBM',1);mark('balls','焊球阵列',1)
+    }else if(level===2){
+      add('core',0,0,-16,550,402,16,'base',0,'','board');
+      for(const s of [-1,1]){
+        const x=184*s,n=s>0?0:1;
+        add('aiv'+n,x,0,0,174,377,9,'black',37,'','board');
+        add('scalar',x,-152,9,164,39,10,'logic',82,'Scalar');
+        add('ub'+n,x-s*62,21,9,39,292,12,'buffer',103,'UB');
+        add('vector'+n,x+s*22,-13,9,115,224,16,'gold',143,'VECTOR '+n,'vector','SIMD   /   SIMT');
+        add('reg'+n,x+s*22,136,9,115,57,12,'logic',94,'REG '+n);
+      }
+      add('aic',0,0,0,182,377,9,'black',28,'','board');
+      add('aic',0,-152,9,174,39,10,'logic',78,'Scalar');
+      add('l1',0,-105,9,174,46,12,'buffer',89,'L1');
+      for(const s of [-1,1])add(s<0?'l0a':'l0b',s*44,-53,9,85,47,12,'buffer',101,s<0?'L0A':'L0B');
+      add('cube',0,38,9,174,124,16,'unit',146,'CUBE','','MATRIX');
+      add('l0c',0,138,9,174,61,12,'buffer',98,'L0C');
+      mark('vector1','AIV 1',-1);mark('cube','AIC · Cube',-1);mark('vector0','AIV 0  ›',1);mark('reg0','寄存器',1)
+    }else{
+      // Host and device memory are separate from the AIV carrier.
+      add('cpu',-210,-180,-5,106,70,17,'steel',35,'CPU');
+      add('ddr',-85,-180,-5,127,70,17,'unit',35,'DDR');
+      add('hbm',142,-180,-5,236,70,17,'mem',35,'HBM','','NPU '+card);
+      add('aiv',0,53,-12,532,354,15,'base',0,'','board');
+      add('mte2',-197,-58,3,107,101,18,'buffer',68,'MTE2');
+      add('mte3',197,-58,3,107,101,18,'buffer',68,'MTE3');
+      add('ub',0,-58,3,262,101,18,'buffer',68,'UB','','UNIFIED BUFFER');
+      add('reg',0,32,3,500,53,18,'logic',87,'REG '+lane);
+      add('vector',0,141,3,500,140,19,'gold',120,'VECTOR '+lane,'vector','SIMD');
+      mark('ddr','主机内存',-1);mark('mte2','读入',-1);mark('vector','向量计算',-1);
+      mark('hbm','设备内存',1);mark('mte3','写回',1);mark('reg','寄存器',1)
+    }
+    return {parts,markers}
+  }
+
+
+  let model, state, hits=[], hot='', raf=0, dead=false, visible=true, tween=null, fly=null, pulse=0;
+  const tau=Math.PI/180;
+  function path(points,fill,stroke,width=1,closed=true){
+    ctx.beginPath();
+    points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    if(closed)ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill()}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+  }
+  function inside(q,x,y){
+    let hit=false;
+    for(let i=0,j=q.length-1;i<q.length;j=i++){
+      const [a,b]=q[i],[c,d]=q[j];
+      if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+    }
+    return hit
+  }
+  function paint(now){
+    raf=0;if(dead||!visible||document.hidden||!state)return;
+    try{
+      const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+      if(!W||!H)return;
+      if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){
+        canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)
+      }
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+      ctx.lineJoin=ctx.lineCap='round';
+      const ease=t=>1-(1-clamp(t,0,1))**3;
+      if(tween){
+        const f=reduced.matches?1:ease((now-tween.start)/tween.ms);
+        for(const key in tween.to)camera[key]=tween.from[key]+(tween.to[key]-tween.from[key])*f;
+        if(f>=1)tween=null;
+        reflect()
+      }
+      const yaw=camera.yaw*tau,tilt=camera.tilt*tau,c=Math.cos(yaw),s=Math.sin(yaw),a=Math.sin(tilt),b=Math.cos(tilt);
+      const z=camera.split/100;
+      const project=(x,y,h)=>[x*c-y*s,(x*s+y*c)*a-h*b];
+      const footprint=(p,d)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>project(p.x+p.w*i/2,p.y+p.h*j/2,d));
+      const solids=model.parts.map(o=>{
+        const p={...o,y:o.y+o.shift*z,top:o.z+o.t+o.travel*z};
+        p.lid=footprint(p,p.top);p.base=footprint(p,p.top-o.t);
+        return p
+      }).sort((l,r)=>l.top-r.top||((l.x-r.x)*s+(l.y-r.y)*c));
+      const points=solids.flatMap(p=>[...p.lid,...p.base]);
+      const xs=points.map(v=>v[0]),ys=points.map(v=>v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+      const labelSpace=camera.labels&&W>630&&camera.zoom<=1.08;
+      const fit=Math.min((W-(labelSpace?186:24))/(x1-x0),(H-55)/(y1-y0));
+      let ox=W/2,oy=H/2,scale=fit*camera.zoom;
+      if(fly){
+        const f=reduced.matches?1:ease((now-fly.start)/490);
+        ctx.globalAlpha=f;
+        scale*=.62+.38*f;ox+=(fly.x-W/2)*(1-f);oy+=(fly.y-H/2)*(1-f);
+        if(f>=1)fly=null
+      }
+      const pos=([x,y])=>[ox+scale*(x-(x0+x1)/2),oy+scale*(y-(y0+y1)/2)];
+      const at=(x,y,h)=>pos(project(x,y,h));
+      const rect=(q,f,s,w)=>path(q,f,s,w);
+      hits=[];
+      const primary=state.active||[],anchor={};
+      for(const p of solids){
+        const bottom=p.base.map(pos),top=p.lid.map(pos);
+        const [dark,mid,light]=colors[p.type],active=primary.includes(p.id),over=hot===p.id||state.selected===p.id;
+        const highlight=over?'#18c8ff':active?'#ffad28':'';
+        ctx.save();
+        ctx.shadowColor='#13233e52';ctx.shadowBlur=p.t>=8?10:3;ctx.shadowOffsetY=4;
+        rect(bottom,'#17233875');ctx.restore();
+        if(z>.25&&p.travel>30&&p.w>100&&p.t>8){
+          ctx.setLineDash([3,4]);
+          for(const i of [0,2]){
+            const [x,y]=bottom[i];path([[x,y],[x,y+p.travel*z*scale*b]],null,'#5d7b994d',1,false)
+          }
+          ctx.setLineDash([])
+        }
+        for(let j=0;j<4;j++){
+          const k=(j+1)%4;
+          if(top[j][0]<=top[k][0])continue;
+          const side=[top[j],top[k],bottom[k],bottom[j]];
+          const grad=ctx.createLinearGradient(...top[j],...bottom[j]);
+          [light,mid,dark,'#101725',dark].forEach((col,n)=>grad.addColorStop([0,.16,.47,.84,1][n],col));
+          rect(side,grad,'#16243b99',.6);hits.push([p.id,side]);
+          if(p.t>7&&p.type!=='shell'&&p.type!=='steel'){
+            const len=Math.hypot(top[j][0]-top[k][0],top[j][1]-top[k][1]);
+            if(len>24){
+              ctx.setLineDash([1.2,2.3]);path([j,k].map(n=>[top[n][0],top[n][1]*.22+bottom[n][1]*.78]),null,'#ffce78c9',1.8,false);ctx.setLineDash([])
+            }
+          }
+        }
+        ctx.save();
+        ctx.transform(c*scale,s*a*scale,-s*scale,c*a*scale,...top[0]);
+        ctx.drawImage(texture(p),0,0,p.w,p.h);
+        ctx.restore();
+        hits.push([p.id,top]);
+        if(highlight){
+          ctx.save();ctx.shadowColor=highlight;ctx.shadowBlur=7;
+          rect(top,highlight+'16',highlight,2.3);ctx.restore()
+        }
+        const loc=at(p.x,p.y,p.top);
+        if(!anchor[p.id])anchor[p.id]=[];
+        anchor[p.id].push(loc)
+      }
+      // Annotations are screen-aligned. Determine the visible end of each leader from the hit polygons.
+      const pick=(x,y)=>{for(let i=hits.length-1;i>=0;i--)if(inside(hits[i][1],x,y))return hits[i][0];return ''};
+      tags.hidden=!labelSpace;
+      if(labelSpace){
+        for(const side of [-1,1]){
+          const entries=[];
+          for(const m of model.markers.filter(m=>m.side===side)){
+            const button=tags.querySelector('[data-sp-pick="'+m.id+'"]');
+            const coords=anchor[m.id].filter(([x,y])=>pick(x,y)===m.id);
+            if(!coords.length){
+              for(const [id,q] of hits)if(m.id===id){
+                for(const [x,y] of q){
+                  const X=x*.95+q.reduce((v,w)=>v+w[0],0)*.0125,Y=y*.95+q.reduce((v,w)=>v+w[1],0)*.0125;
+                  if(pick(X,Y)===id)coords.push([X,Y])
+                }
+              }
+            }
+            button.hidden=!coords.length;
+            if(coords.length)entries.push({button,point:coords.sort((u,v)=>side*(v[0]-u[0]))[0]})
+          }
+          let last=8;
+          entries.sort((u,v)=>u.point[1]-v.point[1]).forEach(({button,point:[x,y]},i)=>{
+            const end=side<0?15+button.offsetWidth:W-15-button.offsetWidth;
+            const ty=last=clamp(y,last+37,H-36-(entries.length-i-1)*38);
+            button.style.top=ty+'px';
+            path([[x,y],[end-side*16,ty],[end,ty]],null,'#6d839dbd',1.1,false);
+            ctx.fillStyle='#0071e3';ctx.beginPath();ctx.arc(x,y,3.6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()
+          })
+        }
+      }
+      if(state.track){
+        const nodes=state.track.map(([id,x,y])=>{
+          const p=solids.find(o=>o.id===id);
+          return at(p.x+x,p.y+y,p.top+4)
+        });
+        const lengths=[0];
+        for(let i=1;i<nodes.length;i++){
+          lengths.push(lengths[i-1]+Math.hypot(nodes[i][0]-nodes[i-1][0],nodes[i][1]-nodes[i-1][1]))
+        }
+        const point=t=>{
+          const d=lengths.at(-1)*t;
+          let j=1;while(j<nodes.length-1&&d>lengths[j])j++;
+          return nodes[j-1].map((v,i)=>v+(nodes[j][i]-v)*(d-lengths[j-1])/(lengths[j]-lengths[j-1]||1))
+        };
+        const ink='#e95c00';
+        path(nodes,null,'#442815aa',7,false);path(nodes,null,'white',5.5,false);path(nodes,null,ink,3.1,false);
+        const [x,y]=nodes.at(-1),[px,py]=nodes.at(-2);
+        ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y-py,x-px));
+        rect([[6,0],[-8,-6],[-6,0],[-8,6]],ink,'white',1.2);ctx.restore();
+        const t=reduced.matches?1:clamp((now-pulse)/1950,0,1);
+        for(const u of [0,t<1?t*2%1:.94]){
+          ctx.beginPath();ctx.arc(...point(u),4.8,0,Math.PI*2);ctx.fillStyle=u?'#009c98':ink;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
+        }
+        if(t<1)schedule()
+      }
+      ctx.globalAlpha=1;
+      if(fly||tween)schedule()
+    }catch(e){onError(e)}
+  }
+  function schedule(){if(!dead&&visible&&!raf)raf=requestAnimationFrame(paint)}
+  const parent=canvas.closest('.sp-frame');
+  function reflect(){
+    parent.querySelector('input[type=range]').value=camera.split;
+    parent.querySelector('.sp-percent').textContent=Math.round(camera.split)+'%';
+    parent.querySelector('.sp-zoom').textContent=Math.round(camera.zoom*100)+'%';
+    parent.querySelector('[data-sp-act=labels]').setAttribute('aria-pressed',camera.labels);
+    parent.querySelector('[data-sp-act=explode]').textContent=camera.split>=50?'组装':'拆解';
+    parent.querySelector('[data-sp-act=explode]').setAttribute('aria-pressed',camera.split>=50)
+  }
+  function adjust(to,ms=0){
+    if(ms&&!reduced.matches)tween={from:{...camera},to,start:performance.now(),ms};
+    else{tween=null;Object.assign(camera,to);reflect()}
+    schedule()
+  }
+  const pointer=new Map();
+  let moved=false,initial=null;
+  function coord(e){
+    const bounds=canvas.getBoundingClientRect();
+    return [e.clientX-bounds.left,e.clientY-bounds.top]
+  }
+  function locate(e){const xy=coord(e);return hits.findLast(([id,q])=>inside(q,...xy))?.[0]||''}
+  function hover(id){
+    if(hot===id)return;hot=id;
+    canvas.style.cursor=id?'pointer':'grab';schedule()
+  }
+  function zoom(v){adjust({zoom:clamp(v,.6,2.25)})}
+  function dist(){const [a,b]=[...pointer.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
+  canvas.onpointerdown=e=>{
+    if(e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    initial=coord(e);pointer.set(e.pointerId,initial);
+    moved=pointer.size>1;canvas.classList.add('holding')
+  };
+  canvas.onpointermove=e=>{
+    const prev=pointer.get(e.pointerId);
+    if(!prev){if(e.pointerType==='mouse')hover(locate(e));return}
+    const xy=coord(e);
+    if(!moved&&Math.hypot(xy[0]-initial[0],xy[1]-initial[1])<4)return;
+    moved=true;hover('');
+    if(pointer.size===2){
+      const old=dist();pointer.set(e.pointerId,xy);if(old>0)zoom(camera.zoom*dist()/old)
+    }else{
+      pointer.set(e.pointerId,xy);
+      adjust({yaw:camera.yaw+(xy[0]-prev[0])*.38,tilt:clamp(camera.tilt-(xy[1]-prev[1])*.3,20,90)})
+    }
+  };
+  canvas.onpointerleave=()=>hover('');
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(!pointer.delete(e.pointerId))return;
+    if(pointer.size===0)canvas.classList.remove('holding');
+    if(e.type==='pointerup'&&!moved){
+      const id=locate(e);if(id)onPick(id,coord(e))
+    }
+  };
+  canvas.onwheel=e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    const v=clamp(camera.zoom*Math.exp(-e.deltaY*(e.deltaMode?.04:.0014)),.6,2.25);
+    if(v!==camera.zoom){e.preventDefault();zoom(v)}
+  };
+  canvas.onkeydown=e=>{
+    const moves={ArrowLeft:{yaw:camera.yaw-10},ArrowRight:{yaw:camera.yaw+10},ArrowUp:{tilt:Math.min(90,camera.tilt+8)},ArrowDown:{tilt:Math.max(20,camera.tilt-8)}};
+    if(moves[e.key]){e.preventDefault();adjust(moves[e.key])}
+    if(['+','=','-'].includes(e.key)){e.preventDefault();zoom(camera.zoom*(e.key==='-'?.9:1.1))}
+  };
+  const resize=new ResizeObserver(schedule);resize.observe(canvas);
+  const observe=window.IntersectionObserver&&new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)schedule()});
+  observe?.observe(canvas);
+  document.addEventListener('visibilitychange',schedule);
+  reduced.addEventListener?.('change',schedule);
+  return {
+    update(next,origin){
+      const changed=state&&state.level!==next.level;
+      if(!model||changed||state.card!==next.card||state.lane!==next.lane){
+        textures.clear();hot='';hits=[];
+        model=build(next.level,next.card,next.lane);
+        tags.innerHTML=model.markers.map(m=>`<button data-sp-pick="${m.id}" style="${m.side<0?'left':'right'}:14px">${m.label}</button>`).join('');
+        if(changed&&!reduced.matches){
+          const [x,y]=origin||[canvas.clientWidth/2,canvas.clientHeight/2];
+          fly={x,y,start:performance.now()}
+        }
+      }
+      if(next.track&&(!state?.track||state.index!==next.index))pulse=performance.now();
+      state=next;reflect();schedule()
+    },adjust,zoom,hover,
+    replay(){pulse=performance.now();schedule()},
+    dispose(){
+      dead=true;cancelAnimationFrame(raf);resize.disconnect();observe?.disconnect();
+      document.removeEventListener('visibilitychange',schedule);
+      reduced.removeEventListener?.('change',schedule);textures.clear();pointer.clear()
+    }
+  }
+}
+
+
+
 register('explore', (root, ui) => {
   // 每层分别表达一个问题。封装与功能分组使用独立视图，避免把逻辑部件当成裸片位置。
   let scene = 'system', focus = 'machine', card = 0;
@@ -4033,6 +4554,89 @@ register('explore', (root, ui) => {
   };
   const css = `<style>
   .ex-map {container-type:inline-size}
+
+.sp-wrap{container-type:inline-size;color:var(--ink)}
+.sp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 13px;flex-wrap:wrap}
+.sp-crumb{display:flex;align-items:center;gap:7px;min-height:36px;font-size:16px;color:var(--muted)}
+.sp-crumb b{font-size:18px;color:var(--ink)}
+.sp-crumb button{padding:5px 0;min-height:30px;border:0;background:none;color:var(--muted)}
+.sp-crumb button:hover{color:var(--blue);text-decoration:none}
+.sp-crumb span{color:#a8b0bb}
+.sp-view{display:flex;align-items:center;gap:8px}
+.sp-view>button{border:1px solid var(--lab-edge);border-radius:999px;background:#fff;padding:8px 14px;color:var(--ink)}
+.sp-view>button:hover{border-color:#9bb8d8;color:var(--blue)}
+.sp-grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(330px,.9fr);gap:16px;align-items:start}
+.sp-left{min-width:0}
+.sp-frame{position:relative;overflow:hidden;border:1px solid var(--lab-edge);border-radius:20px;background:#f4f7fb;box-shadow:0 10px 30px #17304d0d}
+.sp-top{position:absolute;left:0;right:0;top:0;height:54px;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;pointer-events:none}
+.sp-mini{pointer-events:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.sp-mini select{min-height:34px;border:1px solid #cbd8e5;border-radius:9px;background:#fff;padding:6px 10px;color:var(--ink)}
+.sp-mini span{padding-left:7px;border-left:1px solid #d6dfe8}
+.sp-tools{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.sp-tools button{display:inline-flex;align-items:center;justify-content:center;min-width:35px;min-height:34px;border:1px solid #d2dce6;border-radius:9px;background:#fff;color:#43566e;padding:6px 9px}
+.sp-tools button:hover{border-color:#8fb1d6;background:#eaf4ff;color:var(--blue)}
+.sp-viewport{position:relative;height:clamp(510px,58vh,660px);min-height:450px;overflow:hidden;background-color:#f4f7fb;background-image:linear-gradient(#d7e1ea55 1px,transparent 1px),linear-gradient(90deg,#d7e1ea55 1px,transparent 1px);background-size:64px 64px;background-position:center top}
+.sp-viewport:after{content:"";position:absolute;left:50%;bottom:12%;width:48%;height:10%;transform:translateX(-50%);border-radius:50%;background:#17304d1b;filter:blur(18px);pointer-events:none}
+.sp-canvas{position:absolute;inset:50px 0 0;width:100%;height:calc(100% - 50px);touch-action:none;cursor:grab;outline:none}
+.sp-canvas.holding{cursor:grabbing}
+.sp-canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
+.sp-tags{position:absolute;inset:50px 0 0;z-index:3;pointer-events:none}
+.sp-tags button{position:absolute;min-width:88px;min-height:34px;padding:6px 10px;border:1px solid #c9d8e7;border-radius:9px;background:#fff;color:#1d324a;box-shadow:0 4px 12px #17304d18;font-size:13px;white-space:nowrap;pointer-events:auto}
+.sp-tags button:hover,.sp-tags button:focus-visible{border-color:#5e9ae0;background:#eaf4ff;color:#065db8;outline:none}
+.sp-tags button[aria-pressed=true]{border-color:#0071e3;box-shadow:0 0 0 3px #0071e324,0 5px 14px #17304d20}
+.sp-dock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;background:#ffffffdf;border-top:1px solid #d8e1eb;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sp-dock .sp-split{flex:1;max-width:370px}
+.sp-dock .sp-split input{width:210px;accent-color:#e43b45;cursor:pointer}
+.sp-dock output{font:600 13px var(--code);color:#53677d;min-width:42px}
+.sp-zoom{min-width:45px;text-align:center}
+.sp-guide{margin-top:12px}
+.sp-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;border:1px solid var(--lab-edge);border-radius:14px;background:#fff}
+.sp-control>div:first-child{display:grid;gap:2px}.sp-control b{font-size:15px}.sp-control small{font-size:13px;color:var(--muted)}
+.sp-control button{min-height:36px;border:1px solid #cbd8e5;border-radius:999px;background:#fff;padding:7px 14px;color:var(--ink)}
+.sp-control button:hover{border-color:#8fb1d6;background:#eaf4ff;color:var(--blue)}
+.sp-control .lab-primary{background:var(--blue);border-color:transparent;color:#fff}
+.sp-control .lab-primary:hover{background:var(--focus);color:#fff}
+.sp-panel{min-width:0;overflow:hidden;border:1px solid var(--lab-edge);border-radius:20px;background:#fff;box-shadow:0 10px 30px #17304d0d}
+.sp-section{padding:18px 20px;border-bottom:1px solid var(--lab-edge)}
+.sp-section:last-child{border-bottom:0}
+.sp-kicker{font-size:12px;color:var(--muted);letter-spacing:.02em;margin-bottom:9px}
+.sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0 16px}
+.sp-stats div{display:grid;gap:1px;padding:9px 7px;border-radius:9px;background:#f3f6fa;color:var(--muted);font-size:11px}
+.sp-stats strong{color:var(--ink);font-size:18px;font-weight:600}
+.sp-panel h2{margin:0 0 9px;font-size:25px;letter-spacing:-.03em}
+.sp-panel h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:17px 0 8px;font-size:15px}
+.sp-panel h3 small{color:var(--muted);font-weight:400;font-size:12px}
+.sp-panel p{margin:0;color:var(--ink);font-size:14px;line-height:1.6}
+.sp-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sp-parts.sp-four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}
+.sp-parts button{min-width:0;min-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d9e1e9;border-radius:8px;background:#f8fafc;color:#3c536c;padding:6px 5px;font-size:12px}
+.sp-parts button:hover{border-color:#8db2dc;background:#eaf4ff;color:#075db5}
+.sp-parts button[aria-pressed=true]{border-color:#087d6e;background:#e2f7f1;color:#056e60;font-weight:600}
+.sp-muted{color:var(--muted)!important;font-size:13px!important;margin-top:10px!important}
+.sp-refs{display:flex;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--lab-edge);font-size:13px}
+.sp-refs a{color:var(--blue)}
+.sp-lines{display:grid;border:1px solid #dce3ea;border-radius:9px;background:#f4f6f9;overflow:hidden;margin-top:7px}
+.sp-lines button{display:grid;grid-template-columns:28px 1fr;align-items:center;text-align:left;gap:8px;width:100%;min-height:29px;border:0;border-left:3px solid transparent;border-bottom:1px solid #e4e8ed;background:transparent;padding:4px 8px;color:#21344b;font:12px/1.45 var(--code)}
+.sp-lines button:last-child{border-bottom:0}
+.sp-lines button span{color:#7b8c9f;text-align:right}.sp-lines button:hover{background:#e8f2ff;color:#075db5}.sp-lines button[aria-pressed=true]{background:#dceeff;border-left-color:#0071e3;color:#064f99}.sp-lines button.comment{color:#617588}
+.sp-route{margin:12px 0;padding:9px 11px;border-radius:9px;background:#edf7f5;color:#086d60;font:600 13px var(--code)}
+.sp-math{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center;color:#8391a2;font-size:13px;text-align:center}
+.sp-math>div{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0}
+.sp-math input,.sp-math button{width:31px;height:31px;border:1px solid #cad6e3;border-radius:7px;background:#fff;text-align:center;padding:0;font:600 13px var(--code);color:var(--ink)}
+.sp-math input.active,.sp-math button[aria-pressed=true]{border-color:#e06620;background:#fff1e6;color:#a4460a;box-shadow:0 0 0 2px #e066201a}
+.sp-result{margin-top:10px;padding:10px 11px;border-radius:9px;background:#f4f6fa;color:#243a53;font-size:13px}
+.sp-source{margin-top:7px}
+.sp-info{margin-top:12px;padding:10px 11px;border-radius:10px;background:#f3f6fa;color:var(--muted);font-size:13px;line-height:1.5}
+.sp-info b{color:var(--ink)}
+.sp-continue,.sp-foot{font-size:13px;color:var(--muted)}
+.sp-continue{display:block;margin-top:14px;color:var(--blue)}
+.sp-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:0 4px}
+.sp-foot a{color:var(--blue)}
+@container (max-width:980px){.sp-grid{grid-template-columns:minmax(0,1fr)}.sp-panel{display:grid;grid-template-columns:1fr 1fr}.sp-panel .sp-section{border-bottom:0}.sp-panel .sp-section+ .sp-section{border-left:1px solid var(--lab-edge)}}
+@container (max-width:650px){.sp-head{align-items:flex-start}.sp-view{width:100%;justify-content:space-between}.sp-viewport{height:480px;min-height:420px}.sp-dock{padding:7px 8px}.sp-dock .sp-split{max-width:250px}.sp-dock .sp-split input{width:120px}.sp-panel{display:block}.sp-panel .sp-section+ .sp-section{border-left:0;border-top:1px solid var(--lab-edge)}.sp-parts.sp-four{grid-template-columns:repeat(4,minmax(0,1fr))}.sp-panel{border-radius:16px}.sp-section{padding:15px}.sp-foot{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.sp-viewport:after{display:none}.sp-control button,.sp-tags button{transition:none}}
+
+
   .ex-top,.ex-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;justify-content:space-between}
   .ex-top{margin:-5px 0 14px}
   .ex-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px}
@@ -4253,6 +4857,284 @@ register('explore', (root, ui) => {
   }
 
 
+
+  // The 3D layer shares card, focus, descriptions and the flat explorer's entry points.
+  const q=s=>root.querySelector(s);
+  const limits=v=>Math.max(0,Math.min(4,v));
+  const views=['整机','NPU','AI Core','向量加法'];
+  const originalView=new URLSearchParams(location.search).get('view');
+  let spaceOn=originalView!=='flat',failed=false,renderer,level=0,index=0,lane=0,unit=0,playing=null,selected='',line=-1;
+  let inputs=defaults.vec.map(a=>a.slice());
+  const pose=n=>({yaw:[-14,31,8,-9][n],tilt:[54,35,65,64][n],zoom:1});
+  const camera={...pose(0),split:12,labels:true};
+  const names={machine:'整机',cpu:'CPU',ddr:'DDR',bus:'灵衢 UB',device:'NPU',die:'AI Die',io:'I/O Die',hbm:'HBM',
+    balls:'焊球阵列',substrate:'封装载板',interposer:'中介层',core:'AI Core',aic:'AIC',l1:'L1',l0a:'L0A',l0b:'L0B',l0c:'L0C',cube:'Cube',
+    scalar:'Scalar',ub:'核内 UB',reg:'向量寄存器',vector:'Vector',aiv:'AIV',mte2:'MTE2',mte3:'MTE3'};
+  const alias=id=>isCard(id)?'device':(names[id]?id:id.replace(/\d$/,''));
+  const tag=id=>isCard(id)?'NPU '+id.slice(-1):names[alias(id)]+(/\d$/.test(id)?' '+id.slice(-1):'');
+  const structural={
+    balls:['焊球阵列','封装与板卡之间的连接示意。圆点用来说明连接层，无法据此推断焊点数量或引脚分配。'],
+    substrate:['封装载板','承托封装内的部件，并与板卡相连。图中走线是示意，层数与材料未核实。'],
+    interposer:['中介层','这里用一层板表示裸片与载板之间的互联关系。实际封装工艺、尺寸和布线未核实。'],
+    reg:['向量寄存器','运算时可以将核内 UB 的一部分数据装入寄存器，交给 Vector，结果再存回 UB。这里合并显示读写，未跟踪具体指令。']
+  };
+  const switcher=()=>failed?'<small role="status">当前浏览器无法绘制空间模型，已启用平面结构。</small>':`<div class="lab-seg" role="group" aria-label="结构视图"><button data-ex-view="spatial" aria-pressed="${spaceOn}">3D 探索</button><button data-ex-view="flat" aria-pressed="${!spaceOn}">平面结构</button></div>`;
+  const icons={
+    reset:'M4 10a8 8 0 1 1 2 8M4 4v6h6',home:'M3 11l9-8 9 8M5 9v11h5v-6h4v6h5V9',
+    labels:'M3 4h9l9 9-8 8-10-10z M7 8h.1',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+    top:'M4 4h16v16H4zM8 9l4-3 4 3M12 6v10',back:'M10 5l-7 7 7 7M4 12h17',
+    turn:'M3 12c0-6 18-6 18 0s-14 5-16 2M7 10l-4 3-2-5M12 4v16'
+  };
+  const icon=(key,text)=>`<button data-sp-act="${key}" aria-label="${text}" title="${text}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[key]}"/></svg></button>`;
+  function layout(){
+    root.innerHTML=css+`<div class="sp-wrap">
+      <div class="sp-head"><div class="sp-crumb" aria-label="探索层级"></div>
+        <div class="sp-view">${switcher()}<button data-sp-act="home">全部重置</button></div>
+      </div>
+      <div class="sp-grid">
+        <div class="sp-left">
+          <div class="sp-frame">
+            <div class="sp-top"><div class="sp-mini"></div><div class="sp-tools">${icon('turn','旋转 45°')}${icon('top','正上方俯视')}${icon('reset','重置视角')}</div></div>
+            <div class="sp-viewport">
+              <canvas class="sp-canvas" tabindex="0" aria-label="三维结构示意，可拖动或用方向键旋转，加减键缩放。下方可用按钮选择部件。"></canvas>
+              <div class="sp-tags"></div>
+            </div>
+            <div class="sp-dock">
+              <div class="sp-tools sp-split"><button data-sp-act="explode">拆解</button>
+                <input type="range" min="0" max="100" aria-label="拆解程度"><output class="sp-percent"></output>
+              </div>
+              <div class="sp-tools">${icon('minus','缩小')}<output class="sp-zoom"></output>${icon('plus','放大')}${icon('labels','显示或隐藏部件标注')}</div>
+            </div>
+          </div>
+          <div class="sp-guide"></div>
+        </div>
+        <aside class="sp-panel"></aside>
+      </div>
+      <div class="sp-foot"><span>结构示意 · 非实际版图，尺寸、走线、拆解方向和动画时长仅供教学。</span><span>实机记录见 <a href="#lesson-25">拓扑</a>、<a href="#lesson-26">设备属性</a>　<a href="inspect_a5.cpp" target="_blank" rel="noopener">查询代码 ↗</a></span></div>
+    </div>`;
+    renderer=spatialRenderer(q('canvas'),q('.sp-tags'),camera,pick,useFlat)
+  }
+  function parts(){
+    const groups=[
+      ['cpu','ddr','bus'],['die','io','hbm','interposer','substrate','balls'],
+      ['vector1','ub1','reg1','cube','l1','l0a','l0b','l0c','scalar','vector0','ub0','reg0'],
+      ['cpu','ddr','hbm','mte2','ub','reg','vector','mte3']
+    ];
+    const list=ids=>ids.map(id=>`<button data-sp-pick="${id}" aria-pressed="${id===selected}">${tag(id)}</button>`).join('');
+    return `<div class="sp-parts">${list(groups[level])}</div>`+(level===0?`<div class="sp-parts sp-four">${list(Array.from({length:8},(_,i)=>'card'+i))}</div>`:'')
+  }
+  function inspector(){
+    const k=alias(selected||home[scene]||'machine'),extra=structural[k],d=desc[k],chapter=extra?k==='reg'?5:3:d.page;
+    const link=chapters[chapter===3?2:4].querySelector('footer a[href*="#page='+(chapter===3?12:17)+'"]')?.href;
+    const info=level===0?[['2','主机 CPU'],['8','可见 NPU'],['UB','主机连接']]:
+      level===1?[['28','AIC'],['56','AIV'],['7','AI CPU']]:[['1','AIC'],['2','AIV'],['2','独立 UB']];
+    const facts=level===0?'实机记录 · 系统与 Runtime 查询':level===1?'实机记录 · 每卡可见核数':'架构示意 · 一组 AI 子系统';
+    const body=extra?extra[1]:k==='device'?'每张卡有自己的计算资源与设备内存。点一颗 AI Die，放大观察一组 AI Core 的功能分工。':k==='core'?'矩阵乘加交给中间的 Cube，逐元素加法交给两侧的向量核。点任一 Vector，跟踪本次加法。':k==='machine'?'CPU 从主机内存取出输入，安排 NPU 执行计算。点下方任意一张卡，查看它的封装。':d.job;
+    const codes=extra?[]:[...new Set([k,...examples[scene]])].filter(id=>id!=='device'||level>0||k!=='machine').slice(0,3);
+    const detail=k==='device'?'本机报告的核数属于软件可见资源，不能据此推断制造核数。':k==='machine'?'8 张卡之间的 28 对设备均报告 UB，无法从拓扑表推断实际交换跳数。':d?.extra;
+    return `<div class="sp-section">
+      <div class="sp-kicker">${facts}</div>
+      <div class="sp-stats">${info.map(([n,t])=>`<div><strong>${n}</strong>${t}</div>`).join('')}</div>
+      <h3>选择部件</h3>${parts()}
+      </div>
+      <div class="sp-section">
+        <div class="sp-kicker">${extra&&k!=='reg'?'封装示意 · 细节待核实':level===0?'整机结构示意':'NPU '+card+'　/　功能说明'}</div>
+        <h2 class="ex-name" aria-live="polite">${extra?extra[0]:selectedName()}</h2>
+        <p>${withTerms(body)}</p>
+        ${!extra&&ui.advanced?`<p class="sp-muted">${d.user}${d.memory}</p>`:''}
+        ${codes.length?`<h3>相关接口 <small>点代码定位 · 独立片段</small></h3>${ui.code(codes.map(id=>({part:id,label:desc[id].code.replace(/\bid\b/g,card)})),k)}`:''}
+        ${detail&&(ui.advanced||['machine','device','hbm','ub','core'].includes(k))?`<p class="sp-muted">${detail}</p>`:''}
+        <div class="sp-refs"><a href="#lesson-${String(chapter).padStart(2,'0')}">第 ${chapter} 章 ›</a>${d?.source?external(d.source,'核函数源码'):level&&link?external(link,'950 白皮书'):''}
+        ${level===0?'<a href="#transfer">演示搬运 ›</a>':'<a href="#compute">计算实验室 ›</a>'}</div>
+      </div>`
+  }
+  // Route ids are the same as in the compute lab. The first five pages end at local writeback.
+  const flows={
+    start:[['cpu','ddr'],'CPU → DDR',[['cpu',34,19],['ddr',-38,19]]],
+    in:[['ddr','hbm'],'DDR → HBM',[['ddr',44,18],['hbm',-90,18]]],
+    read0:[['hbm','mte2','ub'],'HBM → MTE2 → 核内 UB',[['hbm',-73,15],['mte2',0,-46],['mte2',0,29],['ub',-86,29]]],
+    add:[['ub','reg','vector'],'UB → Reg → Vector → Reg → UB',[['ub',-86,23],['reg',-86,0],['vector',-86,24],['vector',86,24],['reg',86,0],['ub',86,23]]],
+    out0:[['ub','mte3','hbm'],'核内 UB → MTE3 → HBM',[['ub',85,29],['mte3',0,29],['mte3',0,-42],['hbm',55,22]]]
+  };
+  function trace(){
+    const data=computeData('vec','urma',inputs);
+    const steps=data.plan().slice(0,5);
+    const sum=data.calc().c;
+    const page=steps[index];
+    const [active,route,track]=flows[page.route];
+    const actor=['CPU · DDR','主机 → 设备','AIV · MTE2','AIV · Vector','AIV · MTE3'][index];
+    const summary=[
+      'CPU 在主机内存里准备 A 和 B。这里跟踪单卡加法，两个数组各有两个元素。',
+      '主机分别拷贝 A 和 B。输入在 DDR 中保留，所选卡的 HBM 也有了一份。',
+      page.summary,page.summary,
+      `MTE3 将 [${sum.join(', ')}] 写回 NPU ${card} 的 HBM。主机若要读取结果，还需同步并拷回。`
+    ][index];
+    const labels=['准备输入','拷入设备','读入核内','向量相加','写回显存'];
+    const map={cpu:'cpu',ddr:'ddr',h0:'hbm',ub0:'ub',v0:'vector'};
+    const code=steps.map((p,i)=>`<div class="sp-lines ${i===index?'active':''}">
+      ${p.lines.map(({part,label},j)=>`<button data-sp-line="${i}-${j}" data-sp-target="${map[part]}" class="${label.startsWith('//')?'comment':''}" aria-pressed="${i===index&&(line>=0?line===j:p.part===part)}"><span>${j?'':String(i+1).padStart(2,'0')}</span><code>${esc(label)}</code></button>`).join('')}
+    </div>`).join('');
+    const pair=(array,i)=>`<div>${['A','B','和'][i]}${array.map((v,j)=>i===2?
+      `<button data-sp-cell="${j}" aria-pressed="${j===lane}" aria-label="跟踪第 ${j+1} 个元素">${index>=3?v:'?'}</button>`:
+      `<input data-sp-input="${i}-${j}" class="${j===lane?'active':''}" type="number" min="-9" max="9" step="1" required value="${v}" aria-label="${i?'B':'A'} 的第 ${j+1} 个数">`).join('')}</div>`;
+    const part=alias(selected);
+    const partHelp=structural[part]?.[1]||desc[part]?.job;
+    const ref=page.ref.startsWith('#')?'<a href="#lesson-07">第 7 章 ›</a>':external(page.ref,'参考源码');
+    q('.sp-guide').innerHTML=`<div class="sp-steps">${steps.map((p,i)=>`<button data-sp-jump="${i}" ${index===i?'aria-current="step"':''}><b>${i+1}</b>${p.tab}</button>`).join('')}</div>
+      <div class="sp-control"><div><button data-sp-act="play">${playing?'暂停':'自动演示'}</button>
+      <button data-sp-act="replay" title="重播本步路径">重播路径</button></div>
+      <div><button data-sp-act="prev" ${index?'':'disabled'}>上一步</button><button class="lab-primary" data-sp-act="next">${index===4?'从头开始':'下一步 →'}</button></div></div>`;
+    q('.sp-panel').innerHTML=`<div class="sp-section">
+      <div class="sp-kicker">浏览器模拟　·　${actor}</div>
+      <h2 aria-live="polite">${index+1} / 5　${labels[index]}</h2>
+      <p>${summary}</p>
+      <div class="sp-route">${route}</div>
+      <div class="sp-math">${pair(inputs[0],0)} + ${pair(inputs[1],1)} = ${pair(sum,2)}</div>
+      <div class="sp-result" aria-live="polite">推导 · ${['DDR 中的输入','HBM 中的输入','UB 中的输入','UB 中的和','HBM 中的和'][index]}　${inputs[0][lane]} + (${inputs[1][lane]}) = ${index>=3?sum[lane]:'?'}</div>
+      <small>输入 −9 到 9 的整数会重回第 1 步。点结果格跟踪元素。</small>
+    </div><div class="sp-section">
+      <h3>接口示意 <small>点代码切换硬件</small> ${ref}</h3>
+      <div class="sp-source">${code}</div>
+      <p class="sp-muted">${ui.advanced&&index>=2?page.detail:'节选自计算实验室，省略初始化、核启动、对齐和部分同步。逻辑路径未展开缓存命中，未采集硬件轨迹。'}</p>
+      ${partHelp?`<div class="sp-info"><b>${tag(selected)}</b>　${partHelp}</div>`:''}
+      <a class="sp-continue" href="#compute" data-sp-resume>保留输入与步骤，在 0 → 1 卡继续双卡实验 ›</a>
+    </div>`;
+    return {active,track,index}
+  }
+  function renderSpace(origin){
+    if(!renderer)layout();
+    const labels=['整机','NPU '+card,'AI Core','AIV '+unit+' · Add'];
+    q('.sp-crumb').innerHTML=`${level?icon('back','返回上一级'):''}${labels.slice(0,level+1).map((v,i)=>i===level?`<b aria-current="page">${v}</b>`:`<button data-sp-level="${i}">${v}</button> <span>›</span>`).join('')}`;
+    q('.sp-mini').innerHTML=`<select aria-label="选择 NPU">${Array.from({length:8},(_,i)=>`<option value="${i}" ${card===i?'selected':''}>NPU ${i}</option>`).join('')}</select><span>${['整机示意','封装示意','功能分组','单卡加法'][level]}</span>`;
+    let status={};
+    if(level===3)status=trace();
+    else{
+      q('.sp-guide').innerHTML=`<div class="sp-control"><div><b>${['一台 A5 服务器','昇腾 950DT','一组 AI 子系统'][level]}</b>
+        <small>${['点选任一 NPU，查看封装','点击 AI Die，进入计算子系统','点击金色 Vector，跟踪一次加法'][level]}</small></div>
+        <button class="lab-primary ex-next" data-sp-level="${level+1}">${['进入 NPU '+card,'进入 AI Core','演示向量加法'][level]} →</button></div>`;
+      q('.sp-panel').innerHTML=inspector()
+    }
+    q('.sp-frame').dataset.level=level;
+    renderer.update({level,card,lane:unit,selected,...status},origin)
+  }
+  function pause(){clearInterval(playing);playing=null}
+  function unload(){pause();renderer?.dispose();renderer=null}
+  function useFlat(error){
+    unload();failed=true;spaceOn=false;focus=home[scene];
+    console.warn('3D 视图已切换到平面结构',error);render()
+  }
+  function changeView(mode){
+    if(spaceOn===(mode==='spatial'))return;
+    unload();spaceOn=mode==='spatial';
+    if(spaceOn){
+      if(scene==='comm'||scene==='host'||scene==='aic')enter(({host:'system',aic:'core',comm:'chip'})[scene]);
+      level=['system','chip','core','aiv'].indexOf(scene);
+      Object.assign(camera,pose(level));
+      selected=isCard(focus)?focus:level===2&&focus==='aiv'?'vector'+unit:focus;
+      if(level===3){index=({mte2:2,vector:3,mte3:4,ub:2,hbm:1})[focus]??index;selected=''}
+    }else if(level===3||!desc[focus])focus=home[scene];
+    render()
+  }
+  function go(n,origin){
+    pause();level=n;line=-1;index=0;
+    enter(['system','chip','core','aiv'][level]);selected='';
+    Object.assign(camera,pose(n),{split:[10,72,16,6][n]});
+    renderer.adjust({});renderSpace(origin)
+  }
+  function jump(i,id='',row=-1){
+    index=limits(i);selected=id;line=row;renderSpace();renderer.replay()
+  }
+  function pick(id,origin,fromCode=false){
+    pause();
+    if(isCard(id)){card=Number(id[4]);go(1,origin);return}
+    if(!fromCode&&level===1&&id==='die'){go(2,origin);return}
+    if(!fromCode&&level===2&&/^vector\d$/.test(id)){unit=Number(id.at(-1));go(3,origin);return}
+    if(level===3){
+      const dest={cpu:0,ddr:0,hbm:index===4?4:1,mte2:2,mte3:4,reg:3,ub:2,vector:3};
+      const page=computeData('vec','urma',inputs).plan()[index];
+      jump(flows[page.route][0].includes(id)?index:dest[id]??index,id);
+      return
+    }
+    selected=id;focus=desc[alias(id)]?alias(id):home[scene];
+    if(/^aiv\d$/.test(id))unit=Number(id.at(-1));
+    renderSpace()
+  }
+  function play(){
+    if(playing){pause();renderSpace();return}
+    if(index===4)jump(0);
+    playing=setInterval(()=>{if(index>=3)pause();jump(index+1)},3300);
+    renderSpace();renderer.replay()
+  }
+  const act={
+    home(){inputs=defaults.vec.map(a=>a.slice());unit=lane=card=0;camera.labels=true;go(0)},
+    back(){go(Math.max(level-1,0))},
+    reset(){renderer.adjust(pose(level),380)},
+    turn(){renderer.adjust({yaw:camera.yaw+45},520)},
+    top(){renderer.adjust({yaw:0,tilt:90,zoom:1},480)},
+    minus(){renderer.zoom(camera.zoom/1.15)},plus(){renderer.zoom(camera.zoom*1.15)},
+    labels(){renderer.adjust({labels:!camera.labels})},
+    explode(){renderer.adjust({split:camera.split>=50?0:100},900)},
+    play,replay(){pause();jump(index)},prev(){pause();jump(index-1)},next(){pause();jump((index+1)%5)}
+  };
+  root.addEventListener('click',e=>{
+    const el=e.target.closest('button,a');if(!spaceOn||!el||!root.contains(el))return;
+    const d=el.dataset;
+    if('spResume' in d){addResume={inputs:inputs.map(a=>a.slice()),step:index,lane};return}
+    if(el.hash==='#transfer'){window.a5Transfer.prepare({from:-1,to:card,mode:'urma',index:0});return}
+    if(d.spAct)act[d.spAct]();
+    else if(d.spLevel)go(+d.spLevel);
+    else if(d.spPick)pick(d.spPick);
+    else if(d.codePart)pick(d.codePart,null,true);
+    else if(d.spLine){pause();const [i,j]=d.spLine.split('-').map(Number);jump(i,d.spTarget,j)}
+    else if(d.spJump){pause();jump(+d.spJump)}
+    else if(d.spCell){pause();lane=+d.spCell;renderSpace()}
+    else return;
+    if(e.detail===0&&!el.isConnected){
+      const attr=Array.from(el.attributes).find(x=>/^data-(sp-|code-part)/.test(x.name));
+      const same=attr&&q('['+attr.name+'="'+attr.value+'"]');
+      (same||q('canvas'))?.focus({preventScroll:true})
+    }
+  });
+  root.addEventListener('change',e=>{
+    if(!spaceOn)return;
+    if(e.target.matches('.sp-mini select')){
+      card=+e.target.value;pause();line=-1;
+      if(level===3)index=0;
+      if(!level){selected='card'+card;focus='device'}
+      if(level===3)selected='';
+      renderSpace();q('.sp-mini select').focus({preventScroll:true})
+    }
+  });
+  root.addEventListener('input',e=>{
+    if(!spaceOn)return;
+    const input=e.target;
+    if(input.matches('.sp-split input'))renderer.adjust({split:+input.value});
+    if(input.dataset.spInput){
+      pause();q('[data-sp-act=play]').textContent='自动演示';
+      if(!input.validity.valid){q('.sp-result').textContent='请输入 −9 到 9 的整数，暂时保留原值';return}
+      const [i,j]=input.dataset.spInput.split('-').map(Number);
+      inputs[i][j]=input.valueAsNumber;lane=j;jump(0);
+      q('[data-sp-input="'+i+'-'+j+'"]').focus({preventScroll:true})
+    }
+  });
+  root.addEventListener('focusout',e=>{
+    const el=e.target;
+    if(el.dataset.spInput&&!el.validity.valid){
+      const [i,j]=el.dataset.spInput.split('-').map(Number);el.value=inputs[i][j]
+    }
+  });
+  for(const type of ['pointerover','pointerout','focusin','focusout'])root.addEventListener(type,e=>{
+    if(!spaceOn)return;
+    const el=e.target.closest('[data-sp-pick],[data-code-part],[data-sp-target]');if(!el)return;
+    const id=el.dataset.spPick||el.dataset.codePart||el.dataset.spTarget;
+    renderer?.hover(type.endsWith('out')?'':id)
+  });
+  function visibility(){if(document.hidden&&playing){pause();renderSpace()}}
+  document.addEventListener('visibilitychange',visibility);
+  ui.cleanup(()=>{unload();document.removeEventListener('visibilitychange',visibility)});
+  useKeys(root,by=>{if(spaceOn&&level===3){pause();jump(index+by)}});
+
+
   const guides = {
     system:['点 CPU 或任一 NPU。','device','打开 NPU'],
     host:['蓝线是控制，橙线是数据。','device','进入 NPU'],
@@ -4273,6 +5155,10 @@ register('explore', (root, ui) => {
   const selectedName = () => focus==='device'||isCard(focus)?'NPU '+card+' · 昇腾 950DT':desc[focus].name;
   const title = s => labNames[s]+(s==='chip'?' '+card:'');
   function render(){
+    if (spaceOn) {
+      try { renderSpace();return }
+      catch(error){useFlat(error)}
+    }
     const current = normalized(focus), d=desc[current], [help,path,btn]=guides[scene];
     const steps = paths[scene].map(l=>l===scene?`<b aria-current="page">${title(l)}</b>`:`<button data-ex-scene="${l}">${title(l)}</button>`).join('<span aria-hidden="true">›</span>');
     const pick = isDevice()?`<select class="ex-chooser" aria-label="切换查看的设备">${Array.from({length:8},(_,i)=>`<option value="${i}" ${card===i?'selected':''}>NPU ${i}</option>`).join('')}</select>`:'<small>昇腾 950DT</small>';
@@ -4290,6 +5176,7 @@ register('explore', (root, ui) => {
     root.innerHTML=css+`<div class="lab-grid">
       <div class="lab-card ex-map">
         <div class="ex-top"><div class="ex-breadcrumb" aria-label="当前位置">${steps}</div>${pick}</div>
+        <div class="ex-mode">${switcher()}</div>
         ${draw()}
         <div class="ex-bottom">
           <p class="ex-guide">${focus===home[scene]?help:`<b>${selectedName()}</b>`}</p>
@@ -4324,6 +5211,11 @@ register('explore', (root, ui) => {
     else focus=key;
   }
   function handle(e){
+    if(e.target.closest('[data-ex-view]')){
+      if(e.type==='click')changeView(e.target.closest('[data-ex-view]').dataset.exView);
+      return;
+    }
+    if(spaceOn)return;
     const dest=e.target.closest('a')?.hash;
     if(e.type==='click'&&(dest==='#transfer'||dest==='#compare')){
       const host=scene==='host'||focus==='ddr'||focus==='cpu';
@@ -4462,79 +5354,17 @@ register('compute', (root, ui) => {
     .cp-shell .cp-stepnums button{font-size:10px}
   }
   </style>`;
-  const defaults={vec:[[-2,3],[1,4]],mat:[[1,2,3,4],[2,0,1,2]]};
   let mode=['08','mat','aic','cube'].includes(launch)?'mat':'vec',path='urma',step=0,chosen=0,focus='',interval=null;
   let inputs=defaults[mode].map(xs=>xs.slice());
+  if (addResume && mode==='vec') {
+    inputs=addResume.inputs;step=addResume.step;chosen=addResume.lane;
+  }
+  addResume=null;
+  const calc=()=>computeData(mode,path,inputs).calc();
+  const plan=()=>computeData(mode,path,inputs).plan();
   const $=s=>root.querySelector(s);
   const vector=()=>mode==='vec';
   const stop=()=>{clearInterval(interval);interval=null};
-  const math='https://gitcode.com/cann/ops-math/blob/30e83887638d88056b6a4162c71292bcd699a348/';
-  const add=math+'examples/add_example/op_kernel/add_example.h#L';
-  const cube=math+'math/cholesky/op_kernel/arch35/cholesky_arch35.h#L';
-  const relu='https://gitcode.com/cann/ops-nn/blob/d19f966190ff0954ac050439e65361e81a375639/matmul/common/cmct/epilogue/block_epilogue_fixpipe.h#L98';
-  const shm='https://gitcode.com/cann/shmem/blob/21f679339e8f940a7bd662eaddcc59c5101969b0/';
-  const sample='https://github.com/MrMC-Sqz/ascend-a5-guide/blob/839814f4cd0431ef5ad277c4fc1bd045286b6267/host_transfer.asc#L';
-  function calc(){
-    const [a,b]=inputs;
-    const sum=a.map((x,i)=>x+b[i]), c=vector()?sum:a.map((_,i)=>a[i&2]*b[i%2]+a[(i&2)+1]*b[2+i%2]);
-    const returned=vector()?sum.map(x=>Math.max(0,x)):c.slice();
-    const expected=vector()?a.map((x,i)=>x+b[i]>0?x+b[i]:0):[0,1].flatMap(i=>[0,1].map(j=>[0,1].reduce((v,k)=>v+a[2*i+k]*b[2*k+j],0)));
-    const pass=returned.every((x,i)=>x===expected[i]);
-    return {c,returned,pass};
-  }
-  const show=xs=>'['+xs.join(', ')+']';
-  function plan(){
-    const u=path==='urma',v=vector(),{c,returned,pass}=calc();
-    const entry=(tab,title,summary,actor,part,route,lines,detail,ref)=>({tab,title,summary,actor,part,route,lines:lines.map(([part,label])=>({label,part})),detail,ref});
-    return [
-      entry('输入','先在 CPU 准备两个输入',v?'把两个数组对应位置的数相加，再把负数变成 0。加法交给 NPU 0，去掉负数的 ReLU 交给 NPU 1。':'算一遍 2 × 2 矩阵乘法。取 A 的一行和 B 的一列，对应相乘再求和，就得到 C 中的一格。','CPU · DDR','cpu','start',
-        [['cpu','// CPU 填入主机内存'],['ddr','A = '+show(inputs[0])],['ddr','B = '+show(inputs[1])]],
-        v?'两张卡分工仅用于展示通信。前提是双方已建立运行上下文、任务流和通信资源，源卡知道目的卡的参与者编号。':'这里按行展示逻辑元素。实际矩阵核以更大的分块和规定布局工作，需要处理对齐和尾块。', v?'#lesson-07':'#lesson-08'),
-      entry('H2D','先把输入送进设备','CPU 依次拷贝 A 和 B。主机 DDR 仍有原数组，NPU 0 的 HBM 多了两份可供计算的输入。','CPU → NPU 0','h0','in',
-        [['ddr','// src 是主机指针'],['h0','aclrtMemcpy(dev, bytes, src, bytes,'],['h0','    ACL_MEMCPY_HOST_TO_DEVICE);']],
-        '这是两个输入分别调用的同步拷贝。在此版本接口中，源与目标地址决定复制方向。设备侧数据就绪后，再在 NPU 0 的流上启动核函数。',sample+81),
-      ...(v?[
-        entry('读入','把两组数读进核内','MTE2 从 HBM 对应的全局地址读入 A 和 B，放进向量核的 Unified Buffer。这里先搬数据，下一步才计算。','NPU 0 · MTE2','ub0','read0',
-          [['h0','// aGM、bGM 在设备全局内存'],['ub0','DataCopyPad(aUB, aGM, copy, pad);'],['ub0','DataCopyPad(bUB, bGM, copy, pad);']],
-          '示意 Ascend C 的输入阶段。示例用队列传递就绪状态，DataCopyPad 按实际长度和填充规则处理尾块。',add+82),
-        entry('相加','AIV 把对应位置相加','A 和 B 的同一列配成一对。向量单元同时处理多个位置，得到 '+show(c)+'。结果还留在核内。','NPU 0 · Vector','v0','add',
-          [['ub0','// aUB、bUB 为局部张量'],['v0','AscendC::Add(zUB, aUB, bUB, n);']],
-          'n 是参与加法的元素数。这里展示手写内核的运算语义，省略分块、队列和内部指令。不要把核内 UB 和卡间互联 UB 混用。',add+107),
-        entry('写回','把和写回本卡 HBM','MTE3 将 '+show(c)+' 从核内缓冲区写回 NPU 0 的设备内存。写完以后，通信任务就能取到这份结果。','NPU 0 · MTE3','h0','out0',
-          [['ub0','// zUB 已计算完成'],['h0','DataCopyPad(zGM, zUB, copy);']],
-          '示例通过输出队列协调计算与写回。这里假设计算核和通信核在同一流上依次执行，跨流时需显式建立依赖。',add+97),
-        entry('跨卡',u?'UDMA 按队列描述搬运':'通过映射地址分块写入',u?'NPU 0 提交工作请求。它的 UDMA 按描述从 HBM 读取结果，经 UB 互联写进 NPU 1 的 HBM。':'NPU 0 的 MTE2 把和读进核内 UB，MTE3 通过映射地址将它写入 NPU 1 的 HBM。MTE 位于发起卡的向量核内。',u?'NPU 0 · UDMA':'NPU 0 · MTE','link','send',
-          u?[['h0','// src 为 NPU 0 的结果'],['link','aclshmemx_udma_put_nbi('],['h1','  dst, src, scratch, n, peer, id);']]:[['h0','// src 为 NPU 0 的结果'],['link','aclshmemx_mte_put_nbi('],['h1','  dst, src, buf, size, n, peer, id);']],
-          '参照 SHMEM 单边 put，假设已分配对称内存并满足对齐要求。'+(u?'scratch 暂存工作描述。提交成功并不保证已完成。':'buf 暂存实际数据。目标位置由本地对应的对称地址和 peer 决定。'),shm+(u?'examples/udma_demo/udma_demo_kernel.cpp#L54':'examples/shmem_perftest/mte_perftest/mte_perftest_kernel.cpp#L72')),
-        entry('同步','对端何时可以使用结果？','先确认源卡发起的写入已经完成。两边再按约定同步，NPU 1 才开始读这份数据。绿色箭头表示完成信号。','两卡 · 等待完成','h1','wait',
-          [['link',u?'aclshmemx_udma_quiet(peer);':'// 在核内等最后一次 MTE3 完成'],['cpu','// 以下由双方主机进程调用'],['cpu','aclrtSynchronizeStream(stream);'],['h1','aclshmem_barrier_all();']],
-          '主机侧屏障要求所有参与进程按同样顺序到达。本例假设每卡各一个进程，设备侧完成等待发生在相应通信核函数内部。','#lesson-23'),
-        entry('激活','NPU 1 把负数改成 0','MTE2 读入 '+show(c)+'。Vector 对每个数执行 max(0, x)，MTE3 把 '+show(returned)+' 写回这张卡的 HBM。','NPU 1 · AIV','v1','relu',
-          [['ub1','DataCopyPad(inUB, dst, copy, pad);'],['v1','AscendC::Relu(outUB, inUB, n);'],['h1','DataCopyPad(outGM, outUB, copy);']],
-          '这里把第二张卡的读、算、写合并成一个步骤。参考实现展示带 ReLU 的向量尾处理，实际核代码需要处理搬运和计算的同步。',relu),
-      ]:[
-        entry('L1','先把矩阵块放入 L1','NPU 0 先将两个输入块从全局内存搬到 AIC 的 L1。下一步可以按矩阵核要求的布局分别取用。','NPU 0 · MTE2','l1','l1',
-          [['h0','// 从设备全局地址读入'],['l1','DataCopy(aL1, aGM, paramsA);'],['l1','DataCopy(bL1, bGM, paramsB);']],
-          '这里展示一条经 L1 的路径。AIC 可按分块重复使用输入。二维矩阵的排布、补齐和转换由具体算子决定。',cube+2199),
-        entry('L0','分成两组乘法输入','MTE1 把 A 从 L1 送到 L0A，B 送到 L0B。后面的 Cube 单元从这两块局部存储中读取操作数。','NPU 0 · MTE1','l0a','load',
-          [['l1','// 等 MTE2 写完 L1'],['l0a','LoadData(aL0, aL1, paramsA);'],['l0b','LoadData(bL0, bL1, paramsB);']],
-          '参考源码中 MTE2_MTE1 事件协调输入读写，MTE1_M 事件协调加载与矩阵乘加。',cube+2221),
-        entry('乘加','一行乘一列，累加到 L0C','点 C 的任意一格。蓝色高亮 A 的一行和 B 的一列，下面展示这一格的乘加过程。硬件可以并行处理多个格子。','NPU 0 · Cube','cube','mm',
-          [['l0a','// aL0 提供左矩阵'],['l0b','// bL0 提供右矩阵'],['cube','Mmad(cL0, aL0, bL0, params);'],['l0c','// cL0 中保留累加结果']],
-          '此处按零初值展示一次矩阵乘法。大规模计算可沿 K 维拆块，累加结果保存在 L0C。参考源码中的尺寸与本例不同。',cube+2281),
-        entry('写回','把 L0C 的结果写回 HBM','Fixpipe 按输出布局把乘积矩阵写回设备全局内存。CPU 还不能通过自己的指针直接读到这份结果。','NPU 0 · Fixpipe','h0','fix',
-          [['l0c','// 等 Cube 完成累加'],['h0','Fixpipe(cGM, cL0, params);']],
-          '参考源码把矩阵乘加用于更大算子的局部更新，另设了原子累加。此处只讲 L0C 的输出路径。',cube+2289)
-      ]),
-      entry('D2H','把结果带回主机','CPU 等待 '+(v?'NPU 1':'NPU 0')+' 完成，再从设备内存读回结果。现在 DDR 里有一份输出 '+show(returned)+'。','设备 → CPU','ddr','back',
-        [['cpu','aclrtSynchronizeStream(stream);'],[v?'h1':'h0','aclrtMemcpy(out, bytes, outGM, bytes,'],['ddr','    ACL_MEMCPY_DEVICE_TO_HOST);']],
-        '等待的是执行最后一个计算核的设备流。这里使用同步 D2H，返回成功后主机缓冲区才供校验使用。',sample+99),
-      entry('校验',pass?'每个位置都和预期一致':'发现不同的值','主机按照相同的数学规则独立计算，再把每一项与回读结果比较。'+(pass?(v?'两个元素都对上了。':'四个矩阵元素都对上了。'):'请再确认输入和输出。'),'CPU · 逐项比对','check','check',
-        [['ddr','// 回读 '+show(returned)],['check','std::equal(out, out+n, expected);']],
-        '这里的比较在浏览器中完成。为便于手算只取小整数，不模拟硬件精度、溢出、带宽或真实的核函数调度。',v?'#lesson-07':'#lesson-08')
-    ];
-  }
-
   function diagram(page){
     const v=vector(),r=page.route,active=focus||page.part;
     const ink='#1d3244',muted='#506477',blue='#135bb8',green='#087461',orange='#c05a0c';
