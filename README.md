@@ -51,7 +51,7 @@
 
 ## 0、1 卡实测带宽与延迟
 
-实测结果暂不展示。可查阅[测试程序与计时方法](bench/)或在[性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance)中使用假设值模拟任务重叠。
+本站实测结果暂不展示。[第 28 章](https://ascend.mcsqz.com/#lesson-28)用同一份数据讲解 READ 与 WRITE 的发起方、页分配、描述符批量和向量核分工。对照 [HIXL 官方性能表](https://gitcode.com/cann/hixl/blob/master/benchmarks/performance.md)前，请先核对[测试方法与排除条件](bench/)。[性能实验室](https://ascend.mcsqz.com/#performance)使用假设值模拟任务重叠。
 
 ## 先跟着 1 MiB 数据走一遍
 

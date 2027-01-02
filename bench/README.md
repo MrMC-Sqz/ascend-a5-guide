@@ -22,7 +22,21 @@
 - **卡间 URMA**　[urma_hixl.cpp](urma_hixl.cpp) 在单进程中创建两个引擎，各自注册 HBM，仅启用 `ub_ctp:device`。设备 HBM 使用 `ACL_MEM_MALLOC_HUGE_ONLY`，这是 CANN HIXL 设备示例采用的分配方式。回环端口用于控制面。独立诊断检查 [HIXL 端点匹配](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/src/hixl/engine/endpoint_matcher.cc#L73) 的 `ub_ctp / device / UB_D2D` 和 [BatchTransferDeviceSync](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/src/hixl/cs/hixl_cs_client.cc#L933) 完成记录。`is_get=0` 为 WRITE，`is_get=1` 为 READ。每点两次探测，各一次校验。[check_pair.py](check_pair.py) 逐点检查共 44 项。发布版探测循环已从最初的 1 MiB 单点扩展到全部 11 档，正式计时逻辑相同。
 - **UBMem**　[mapped_bench.asc](mapped_bench.asc) 对 DDR 查询 AIV 映射支持，调用 `aclrtHostRegisterV2`、`aclrtHostGetDevicePointer`。跨卡时先确认 PeerAccess 能力并双向开启，用 `ACL_MEM_MALLOC_HUGE_FIRST_P2P` 分配 HBM。核函数对设备可访问的地址执行 `AscendC::DataCopy`。只有初始化和读回校验在计时外使用常规拷贝。
 
-**校验与排除**　建链超时或数据校验失败时，排除对应的测试结果。缺少有效样本不能推断带宽为零，也不能据此判断硬件是否支持该操作。
+## 怎样判断测试结果能否纳入比较
+
+- **建链或传输失败。** 记录端点、操作、失败阶段和返回码。建链超时不能当作一次传输耗时，失败的配置保留为缺测。
+- **校验失败。** 预热和正式计时分别在阶段结束后校验目标内容。任一阶段校验失败都应排除这组样本，修正问题后整组重测。仅凭阶段末尾的校验无法定位哪次调用出错。
+- **通路无法确认。** 若主机提交日志缺失或卡间端点、协议和预期不符，先检查诊断配置。[汇总脚本](aggregate.py)在收集阶段会检查通路证据、重复项、采样次数和配置覆盖范围，检查失败时停止汇总。
+
+缺测不等于带宽为零，也不能据此断定硬件不支持某项操作。通过校验的慢样本仍参与分位数计算。
+
+## 怎样分开比较页分配、描述符和核数
+
+固定源端、目标端、传输总量和计时边界，每轮只改变一项。以同一份数据从 0 号卡流向 1 号卡为例，0 号卡发起 WRITE 和 1 号卡发起 READ 应分开记录。
+
+- **页分配。** 页大小会改变同一缓冲区需要的映射条目数，可能影响地址转换开销。比较时记录分配标志和实际页类型。HIXL 和跨卡 AIV 示例同时改变了分配策略和搬运方式，不能把差异直接归因于页大小。
+- **描述符。** 单描述符覆盖整段，批量提交则将多段放入同一次 `TransferSync`。固定总量、改变每块大小，才能分开考察分块和提交次数。整批耗时除以描述符数量只表示每块分摊的时间。
+- **向量核。** 单核依次处理数据，多核可以并行处理不同区间。小载荷下，启动与同步开销可能占较大比例。增加核数后，内存或互联也可能限制吞吐。比较时记录实际启动的核数。
 
 ## 数值怎样得到
 
@@ -47,7 +61,11 @@
 
 如需对照单个描述符的开销，保持设备方向、缓冲区大小和循环次数不变，令 `transfer_size=block_size`，每次 `TransferSync` 就只提交一个描述符。
 
-官方源码对应关系。
+### 对照官方资料
+
+在 [HIXL 官方性能表](https://gitcode.com/cann/hixl/blob/master/benchmarks/performance.md)中，先选对应的平台、环境和协议。设备向远端设备写入看 `D2rD`，从远端设备读回看 `rD2D`。只交换卡号而保持 WRITE 时，方向列仍是 `D2rD`。
+
+官方主分支的表格会更新。复核时请记录表格所用的提交版本，核对软件版本、分块大小、总传输量和并发配置。下列源码链接固定到本教程使用的 HIXL v9.2.1。
 
 - [benchmark README](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/README.md)
 - [TransferOneBlockStep 与 TransferSync](https://gitcode.com/cann/hixl/blob/1cdc56e1cc2cc477cd62ac114741ef2cd282dfed/benchmarks/comm_benchmark/common/client_runner.cc#L461)
