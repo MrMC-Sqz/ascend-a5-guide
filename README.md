@@ -49,9 +49,9 @@
 
 图中代码按步骤简写，源码链接指向具体实现。通路矩阵覆盖 13 组起终点，空格只代表没有对应的教学示例。
 
-## 0、1 卡实测带宽与延迟
+## 怎样比较 0、1 卡之间的带宽与延迟
 
-本站实测结果暂不展示。[第 28 章](https://ascend.mcsqz.com/#lesson-28)用同一份数据讲解 READ 与 WRITE 的发起方、页分配、描述符批量和向量核分工。对照 [HIXL 官方性能表](https://gitcode.com/cann/hixl/blob/master/benchmarks/performance.md)前，请先核对[测试方法与排除条件](bench/)。[性能实验室](https://ascend.mcsqz.com/#performance)使用假设值模拟任务重叠。
+[第 28 章](https://ascend.mcsqz.com/#lesson-28)从一次跨卡搬运讲起，解释 READ 与 WRITE 的发起方、页分配、描述符批量和向量核分工。结合[测试方法与样本筛选](bench/)阅读 [HIXL 官方性能表](https://gitcode.com/cann/hixl/blob/master/benchmarks/performance.md)，或在[性能实验室](https://ascend.mcsqz.com/#performance)用假设值模拟任务重叠。
 
 ## 先跟着 1 MiB 数据走一遍
 
