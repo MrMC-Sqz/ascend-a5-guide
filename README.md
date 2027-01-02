@@ -15,11 +15,11 @@
 | [09–14　理解通信](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-09) | URMA 怎样通过 Jetty 提交请求？UBMem 怎样按地址访存？MTE、UDMA 和 SDMA 各管哪一步？ |
 | [15–19　理解通信软件栈](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-15) | HCCL 算子怎样用到 HCOMM 的通道？什么时候用 SHMEM 或 HIXL？ |
 | [20–24　从接口追到硬件](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-20) | 怎样从一行拷贝或集合通信调用追到执行分支？ |
-| [25–30　实机与性能](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25) | 进程选中了哪张卡？怎样核对拓扑、设备能力、实测曲线和时间线？ |
+| [25–30　实机与性能](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25) | 进程选中了哪张卡？怎样核对拓扑、设备能力、计时方法和时间线？ |
 
 **知识地图**从一张 NPU 卡出发，串起 41 个概念和 6 个示例。点开 [AI Core](https://mrmc-sqz.github.io/ascend-a5-guide/#map-core) 看矩阵核与向量核的分工，或跟着[向量加法](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-add-pytorch)从 PyTorch 走到设备端。图上数字表示讲解顺序，实际执行路径取决于版本、设备和运行配置。
 
-**动手验证理解**　试着在[第 2 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-02)去掉流间等待，看看加法何时可能抢先读取输入。在[第 25 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25)切换容器和裸机，对照同一个选卡号在两种环境里指向哪张卡。[第 27 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-27)从一笔实测记录讲起，介绍怎样用 msprof 时间线核对执行情况。
+**动手验证理解**　试着在[第 2 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-02)去掉流间等待，看看加法何时可能抢先读取输入。在[第 25 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-25)切换容器和裸机，对照同一个选卡号在两种环境里指向哪张卡。[第 27 章](https://mrmc-sqz.github.io/ascend-a5-guide/#lesson-27)从有效带宽的计算方法讲起，介绍怎样用 msprof 时间线核对执行情况。
 
 **通信模型**　UB 功能层提供 [URMA 异步访问](https://mrmc-sqz.github.io/ascend-a5-guide/#map-urma)和 [UBMem 同步访存](https://mrmc-sqz.github.io/ascend-a5-guide/#map-ubmem)。[Jetty](https://mrmc-sqz.github.io/ascend-a5-guide/#map-jetty) 是 URMA 的基本通信单元。可以按步骤比较[队列写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-put-shmem)和[映射写入](https://mrmc-sqz.github.io/ascend-a5-guide/#map-route-mapped-shmem)。
 
@@ -37,9 +37,9 @@
 | [UBMem 地址映射实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#mapping) | 先映射，跳过授权尝试读取。再授权、写值、读回，最后解除映射。 |
 | [URMA 的 Jetty 实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#jetty) | 通过标准 Jetty 试试 WRITE、READ 和 SEND。把发送队列填满，再让硬件执行，从完成队列取回记录。 |
 | [源码探索](https://mrmc-sqz.github.io/ascend-a5-guide/#source) | 分别跟读 torch.add、AllReduce 和 SHMEM 单边写。点击代码行定位对应提交和文件。 |
-| [性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) | 对比 0、1 卡和主机 DDR 的实测带宽、P50 与 P95 延迟，或切换到模拟时间轴观察任务重叠。 |
+| [性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) | 在模拟时间轴上调整分块、核数和队列深度，观察计算与通信如何重叠。 |
 
-**怎样看证据**　实机验证覆盖标明的属性、数据校验和计时。源码确认对应特定版本的实现。并排演示按教学阶段对齐，[模拟时间轴](https://mrmc-sqz.github.io/ascend-a5-guide/?view=sim#performance) 使用假设值。实测曲线单独取自设备测试，两者可以随时切换。
+**怎样看证据**　实机验证覆盖标明的属性和数据校验。源码确认对应特定版本的实现。并排演示按教学阶段对齐，[模拟时间轴](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) 使用假设值。
 
 ## 先看 MTE3 写到哪里
 
@@ -47,24 +47,11 @@
 2. 保持两端不变，切换到 [UBMem](https://mrmc-sqz.github.io/ascend-a5-guide/?engine=ubmem#engines)。MTE2 从源卡读入一块正文，MTE3 向映射的目标地址写出。核内 UB 是暂存区，卡间 UB 是互联。
 3. 切换到[同卡复制](https://mrmc-sqz.github.io/ascend-a5-guide/?engine=sdma#engines)，对照系统 SDMA 和向量核 MTE。打开[矩阵核](https://mrmc-sqz.github.io/ascend-a5-guide/?engine=mte1#engines)，观察 MTE2、MTE1 和 Fixpipe 各自连接的存储。
 
-图中代码按步骤简写，源码链接指向具体实现。通路矩阵覆盖 13 组起终点，空格只代表没有对应的教学示例。下方性能解读沿用已发布的 0、1 卡实测数据，跨卡实测使用 HIXL 和 AIV 搬运核，不能把耗时直接归给图中的 SHMEM 函数。
+图中代码按步骤简写，源码链接指向具体实现。通路矩阵覆盖 13 组起终点，空格只代表没有对应的教学示例。
 
 ## 0、1 卡实测带宽与延迟
 
-[打开双图](https://mrmc-sqz.github.io/ascend-a5-guide/#performance) · [测试程序与复现步骤](bench/) · [汇总 CSV](bench/summary.csv) · [逐次耗时 CSV](bench/samples.csv)
-
-在昇腾 950DT 上于 2026-12-25 复测 6 个数据方向、11 档大小（64 B 到 64 MiB）。220 个测量点各预热 8 次、计时 101 次。HIXL 设备缓冲区使用 `ACL_MEM_MALLOC_HUGE_ONLY`，跨卡 AIV 使用 `ACL_MEM_MALLOC_HUGE_FIRST_P2P`。下表取 1 MiB，分别列出主机端到端中位耗时与按该耗时换算的有效带宽。卡间对照使用源端写入。网页还可勾选 URMA 读、单 AIV 搬运，并导出全部测量点。
-
-| 数据方向 | URMA 耗时 / 带宽 | UBMem 16 AIV 耗时 / 带宽 |
-| --- | --- | --- |
-| DDR → NPU 0 | 38.88 μs / 26.97 GB/s | 34.49 μs / 30.40 GB/s |
-| NPU 0 → DDR | 38.89 μs / 26.96 GB/s | 32.02 μs / 32.75 GB/s |
-| DDR → NPU 1 | 38.81 μs / 27.02 GB/s | 34.35 μs / 30.53 GB/s |
-| NPU 1 → DDR | 29.52 μs / 35.52 GB/s | 31.85 μs / 32.92 GB/s |
-| NPU 0 → NPU 1 | 71.18 μs / 14.73 GB/s | 44.59 μs / 23.52 GB/s |
-| NPU 1 → NPU 0 | 78.57 μs / 13.35 GB/s | 35.03 μs / 29.93 GB/s |
-
-主机 URMA 测的是同步 `aclrtMemcpy`，卡间 URMA 测的是 HIXL 的设备端 UB CTP，设备 HBM 使用大页分配。UBMem 的计时包括核函数启动和等待流完成，跨卡 HBM 使用 P2P 大页策略。复核发现，HIXL 旧版 `ACL_MEM_MALLOC_NORMAL_ONLY` 在 16 MiB 以上出现约 10 GB/s 的慢路径。改用 HIXL 示例使用的 `ACL_MEM_MALLOC_HUGE_ONLY` 后，16 MiB 和 64 MiB 分别恢复到约 45.06 和 50.58 GB/s。结果只适用于这里的实现、内存分配策略和单笔同步调用，不能用来推断硬件峰值。
+实测结果暂不展示。可查阅[测试程序与计时方法](bench/)或在[性能实验室](https://mrmc-sqz.github.io/ascend-a5-guide/#performance)中使用假设值模拟任务重叠。
 
 ## 先跟着 1 MiB 数据走一遍
 
